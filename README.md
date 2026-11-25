@@ -1,0 +1,22 @@
+# 프로젝트 폴더 안내 (202232044 임준형)
+
+- input_data/: 원본 데이터. online_retail_II.xlsx (UCI 원본, 수정 금지), download_log.txt (출처·시각·SHA-256)
+- code/: 분석 코드. 번호 순서대로 실행합니다. 모든 데이터 처리는 코드로만 합니다(엑셀에서 손으로 고치지 않음).
+  - 00_download_data.py: UCI에서 원본 다운로드
+  - 01_profile_online_retail.py: 기초 프로파일링 → output/profile_report.md
+  - 02_make_ai_sample.py: AI 실험 예비 실행(2026-11-25)용 20행 익명 샘플 → etc/ai_experiment/pilot_20rows/
+  - 03_extreme_qty_candidates.py: S3 극단 수량 기준 후보 비교 → output/s3_extreme_qty_candidates.md
+  - 04_population_nk.py: 0단계 고정 전처리 뒤 분석 대상 U, N, k 계산 → output/population_nk.md
+  - rules_config.py: 사전 고정한 정제 규칙 값(0단계 공통 제외, S3 수량 상한 600, 적용 순서, 기준 시나리오). 다른 코드가 가져다 씀
+- codebook/: 변수 설명 (codebook.md)
+- output/: 코드가 만든 결과 (다시 실행하면 같은 결과가 나옴)
+- etc/: 기타 파일 (프로포절, AI 실험 기록, 감사 로그 등)
+- Manuscript: 논문 파일 하나만 유지하며 계속 수정
+
+실행 (프로젝트 폴더에서):
+    pip install duckdb pandas openpyxl
+    python code/00_download_data.py
+    python code/01_profile_online_retail.py input_data/online_retail_II.xlsx
+    python code/02_make_ai_sample.py
+    python code/03_extreme_qty_candidates.py
+    python code/04_population_nk.py
