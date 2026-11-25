@@ -10,6 +10,8 @@ from scipy.special import gammaln, hyp2f1
 
 START = np.array([1.0, 1.0, 1.0, 1.0])          # CLVTools 기본 초기값 (r, alpha, a, b)
 RETRY_START = np.array([0.5, 5.0, 0.5, 5.0])    # 수렴 실패 시 한 번 다시 시도할 초기값
+LL_TOL = 0.1                                    # D9: 두 최적화 단계의 로그우도 차이 허용치
+BOUNDARY_AB = 1e4                               # D9: a + b가 이보다 크면 경계 해로 표시
 
 
 def loglik(params, x, tx, T):
@@ -36,9 +38,13 @@ def fit(x, tx, T):
                       options={"maxiter": 4000, "xatol": 1e-6, "fatol": 1e-6, "adaptive": True})
         res = r2 if r2.fun <= r1.fun else r1
         p = np.exp(res.x)
-        if r2.success and np.all(np.isfinite(p)) and np.isfinite(res.fun):
-            return {"params": p, "converged": True, "attempts": attempts, "ll": -res.fun}
-    return {"params": p, "converged": False, "attempts": attempts, "ll": -res.fun}
+        # 수렴 판정(D9): Nelder-Mead가 정상 종료했거나, 두 단계의 로그우도 차이가 LL_TOL 미만이면 수렴.
+        # (a, b)가 a/(a+b)를 거의 고정한 채 함께 커지는 경계 해(이탈 확률의 이질성이 없는 극한)에서는
+        # 우도가 평평해 Nelder-Mead가 반복 한도에 닿지만 기대 구매 횟수 순위는 사실상 같다.
+        boundary = bool(p[2] + p[3] > BOUNDARY_AB)
+        if np.all(np.isfinite(p)) and np.isfinite(res.fun) and (r2.success or abs(r1.fun - r2.fun) < LL_TOL):
+            return {"params": p, "converged": True, "attempts": attempts, "ll": -res.fun, "boundary": boundary}
+    return {"params": p, "converged": False, "attempts": attempts, "ll": -res.fun, "boundary": boundary}
 
 
 def expected(params, t, x, tx, T):

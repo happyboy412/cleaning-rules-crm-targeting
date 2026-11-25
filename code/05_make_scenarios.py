@@ -38,7 +38,10 @@ from cleaning import match_cancels  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output"
-SC_DIR = OUT / "scenarios"
+# 민감도 분석(4.5): python code/05_make_scenarios.py 144 → 수량 상한 144로 output/scenarios_cap144/ 등에 따로 만든다
+CAP = int(sys.argv[1]) if len(sys.argv) > 1 else rc.QTY_CAP
+SUFFIX = "" if CAP == rc.QTY_CAP else f"_cap{CAP}"
+SC_DIR = OUT / f"scenarios{SUFFIX}"
 SC_DIR.mkdir(parents=True, exist_ok=True)
 
 DUP_COLS = ["invoice", "stock_code", "description", "quantity", "invoice_date", "price", "customer_id", "country"]
@@ -71,7 +74,7 @@ def pre_s1(s2: str, s3: str, s4: str) -> pd.DataFrame:
     q = f"SELECT * FROM ({stage_s4(s4)})"
     if s2 == "exclude":
         q += f" WHERE NOT {rc.non_product_sql('stock_code')}"
-    qty = rc.s3_cap_sql("quantity", cap=(s3 == "cap"), value=rc.QTY_CAP)
+    qty = rc.s3_cap_sql("quantity", cap=(s3 == "cap"), value=CAP)
     q = f"""SELECT line_id, invoice, stock_code, description, CAST({qty} AS BIGINT) AS quantity,
                    quantity AS orig_quantity, invoice_date, price, customer_id, country
             FROM ({q}) ORDER BY line_id"""
@@ -148,7 +151,7 @@ for n, (s1, s2, s3, s4) in enumerate(combos, start=1):
     print(f"{sid}: {len(out):,} rows, {cust_buy:,} customers with purchase day")
 
 man = pd.DataFrame(rows)
-man.to_csv(OUT / "scenarios_manifest.csv", index=False, encoding="utf-8")
+man.to_csv(OUT / f"scenarios_manifest{SUFFIX}.csv", index=False, encoding="utf-8")
 pd.concat(cdays_all).to_parquet(SC_DIR / "customer_days.parquet", index=False)
 mlog = pd.concat(logs_all)
 mlog.to_parquet(SC_DIR / "cancel_match_log.parquet", index=False)
@@ -188,11 +191,11 @@ check("S2 제거 행 수 = 비상품 행 수 (S4 유지)",
       f"코드: {', '.join(f'{c} {n}' for c, n in np_by['stock_code'].value_counts().items())}")
 
 # S3
-check("S3 cap 시나리오의 max|수량| ≤ 600", all(man.loc[man.S3 == "cap", "max_abs_qty"] <= rc.QTY_CAP))
+check(f"S3 cap 시나리오의 max|수량| ≤ {CAP}", all(man.loc[man.S3 == "cap", "max_abs_qty"] <= CAP))
 ref = pre_cache[("include", "cap", "keep")]
-capped = ref[ref["orig_quantity"].abs() > rc.QTY_CAP]
-check("S3 상한 대상 = 구매 358행·취소 42행 (04 코드 결과와 같음)",
-      int((~capped["is_cancel"]).sum()) == 358 and int(capped["is_cancel"].sum()) == 42,
+capped = ref[ref["orig_quantity"].abs() > CAP]
+check("S3 상한 대상 = 구매 358행·취소 42행 (04 코드 결과와 같음)" if CAP == rc.QTY_CAP else f"S3 상한 {CAP} 대상 (참고)",
+      (int((~capped["is_cancel"]).sum()) == 358 and int(capped["is_cancel"].sum()) == 42) if CAP == rc.QTY_CAP else True,
       f"구매 {int((~capped['is_cancel']).sum())}, 취소 {int(capped['is_cancel'].sum())}, 고객 {capped['customer_id'].nunique()}")
 check("S3 cap은 행 수를 바꾸지 않음 (S1 전)",
       all(len(pre_cache[(s2, "cap", s4)]) == len(pre_cache[(s2, "none", s4)]) for s2 in L["S2"] for s4 in L["S4"]))
@@ -268,7 +271,7 @@ for s2 in L["S2"]:
         lg = mlog[mlog["scenario"] == sid]
         touched = set(int(x) for s in lg["touched_buy_line_ids"] for x in s.split(",") if x)
         pre = pre_cache[(s2, "cap", s4)]
-        capped_ids = set(pre.loc[~pre["is_cancel"] & (pre["orig_quantity"] > rc.QTY_CAP), "line_id"])
+        capped_ids = set(pre.loc[~pre["is_cancel"] & (pre["orig_quantity"] > CAP), "line_id"])
         hit = touched & capped_ids
         cust = pre.loc[pre["line_id"].isin(hit), "customer_id"].nunique()
         cap_partial.append((f"S2-{s2}, S4-{s4}", len(hit), cust))
@@ -304,7 +307,7 @@ def md_table(df, fmt=None):
     return out
 
 
-lines = ["# 24개 정제 시나리오 생성 결과와 검증 (학습기간)", "",
+lines = [f"# 24개 정제 시나리오 생성 결과와 검증 (학습기간, 수량 상한 {CAP})", "",
          f"- 입력: 0단계 뒤 학습기간 {N_train0:,}행, U = {len(U):,}명",
          f"- 적용 순서: {' → '.join(rc.APPLY_ORDER)}",
          f"- 기준 시나리오: {bid}",
@@ -326,5 +329,5 @@ lines += ["", "## 수량 상한이 걸린 구매에 부분 취소가 차감된 �
 lines += [f"| {a} | {b} | {c} |" for a, b, c in cap_partial]
 lines += ["", "경계 취소(학습기간 주문이 평가기간에 취소된 경우)는 학습 자료에 반영하지 않았다. "
           "그 건수·금액은 평가 실적 Y를 계산하는 다음 단계 코드에서 따로 보고한다."]
-(OUT / "scenarios_check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+(OUT / f"scenarios_check{SUFFIX}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print("\n".join(lines[:12 + len(checks)]))

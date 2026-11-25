@@ -5,6 +5,7 @@
 결과:
   output/eval/eval_y.parquet        고객별 평가 실적 Y (주 참조 규칙, 강건성 참조 2개, 30·90일, 평가기간 구매일 수)
   output/eval/scores.parquet        시나리오 × 방법 × 고객 점수·순위
+  output/eval/populations.parquet   U와 U'(구매 행이 있는 고객) 표시
   output/eval/bgnbd_fits.csv        BG/NBD 적합 결과 (입력이 같은 시나리오는 재사용)
   output/metrics.csv                시나리오 × 방법 × 모집단(U, U') 지표
   output/metrics_report.md          요약 표와 점검 결과
@@ -25,15 +26,15 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import bgnbd  # noqa: E402
 import rules_config as rc  # noqa: E402
 from cleaning import match_cancels  # noqa: E402
+from targeting import METHODS, features, scores as score_fn, select as select_fn, tie_hash  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "output"
 EV = OUT / "eval"
 EV.mkdir(exist_ok=True)
-METHODS = ["past_sales", "purchase_days", "rfm", "bgnbd", "bgnbd_spend"]
+POP_FILE = EV / "populations.parquet"
 DUP_COLS = ["invoice", "stock_code", "description", "quantity", "invoice_date", "price", "customer_id", "country"]
 REF = pd.Timestamp(rc.REF_DATE)
 EVAL_START = pd.Timestamp(rc.TRAIN_END)
@@ -42,10 +43,6 @@ con = duckdb.connect()
 con.execute(f"CREATE VIEW raw AS SELECT * FROM read_parquet('{(OUT / 'raw.parquet').as_posix()}')")
 first_sheet = con.execute("SELECT sheet FROM raw GROUP BY sheet ORDER BY MIN(invoice_date) LIMIT 1").fetchone()[0]
 step0 = f"NOT (sheet = '{first_sheet}' AND invoice_date >= '2010-12-01') AND {rc.COMMON_FILTER}"
-
-
-def tie_hash(cid) -> int:
-    return int(hashlib.sha256(f"{rc.TIE_SEED}:{int(cid)}".encode()).hexdigest()[:15], 16)
 
 
 # ---------------- 고객 집합 U, U' ----------------
@@ -58,6 +55,7 @@ assert len(U) == rc.N_CUSTOMERS and math.ceil(0.1 * len(U)) == rc.K_TARGET
 assert (len(U_buy), math.ceil(0.1 * len(U_buy))) == rc.SENSITIVITY_U_PURCHASERS
 POPS = {"U": (U, rc.K_TARGET), "U_purchasers": (U_buy, rc.SENSITIVITY_U_PURCHASERS[1])}
 H = pd.Series([tie_hash(c) for c in U], index=U)
+pd.DataFrame({"customer_id": U, "in_U_purchasers": U.isin(U_buy)}).to_parquet(POP_FILE, index=False)
 
 
 # ---------------- 평가 실적 Y ----------------
@@ -114,51 +112,13 @@ scenarios = sorted(cd["scenario"].unique())
 base_sid = [s for s in scenarios if s.endswith(f"S1-{rc.BASELINE['S1']}_S2-{rc.BASELINE['S2']}_S3-{rc.BASELINE['S3']}_S4-{rc.BASELINE['S4']}")][0]
 
 
-def quintile(values: pd.Series) -> pd.Series:
-    """D5: (값, ID 해시) 오름차순 정렬 뒤 순위로 5등분 → 1~5 (값이 클수록 높은 점수)."""
-    order = pd.DataFrame({"v": values, "h": H.reindex(values.index)}).sort_values(["v", "h"]).index
-    n = len(order)
-    return pd.Series(np.floor(5 * np.arange(n) / n).astype(int) + 1, index=order).reindex(values.index)
-
-
 fit_cache, fit_rows, score_frames = {}, [], []
 for sid in scenarios:
-    d = cd[cd["scenario"] == sid]
-    pdays = d[d["is_purchase_day"]]
-    g = pdays.groupby("customer_id")["purchase_date"].agg(["min", "max", "count"])
-    feat = pd.DataFrame(index=U)
-    feat["F"] = g["count"].reindex(U).fillna(0).astype(int)
-    feat["M"] = d.groupby("customer_id")["net_amount"].sum().reindex(U).fillna(0.0)
-    act = feat["F"] > 0
-    feat.loc[act, "recency_days"] = (REF - g["max"]).dt.days.reindex(U[act]).values
-    feat.loc[act, "x"] = feat.loc[act, "F"] - 1
-    feat.loc[act, "tx"] = ((g["max"] - g["min"]).dt.days / 7).reindex(U[act]).values
-    feat.loc[act, "T"] = ((REF - g["min"]).dt.days / 7).reindex(U[act]).values
-
-    a = feat[act]
-    key = hashlib.sha256(pd.util.hash_pandas_object(a[["x", "tx", "T"]]).values.tobytes()
-                         + a.index.values.tobytes()).hexdigest()[:16]
-    if key not in fit_cache:
-        fit_cache[key] = bgnbd.fit(a["x"].values, a["tx"].values, a["T"].values)
-    f = fit_cache[key]
-    fit_rows.append({"scenario": sid, "input_key": key, "n_fit": int(act.sum()), "converged": f["converged"],
+    feat = features(cd[cd["scenario"] == sid], U)
+    sc, f = score_fn(feat, H, fit_cache)
+    fit_rows.append({"scenario": sid, "input_key": f["key"], "n_fit": int(feat["act"].sum()), "converged": f["converged"],
                      "attempts": f["attempts"], "r": f["params"][0], "alpha": f["params"][1],
                      "a": f["params"][2], "b": f["params"][3], "loglik": f["ll"]})
-    E = pd.Series(0.0, index=U)
-    if f["converged"]:
-        E[act] = bgnbd.expected(f["params"], rc.EVAL_WEEKS, a["x"].values, a["tx"].values, a["T"].values)
-
-    sc = pd.DataFrame(index=U)
-    sc["past_sales"] = feat["M"]
-    sc["purchase_days"] = feat["F"].astype(float)
-    rq = quintile(-a["recency_days"]); fq = quintile(a["F"].astype(float)); mq = quintile(a["M"])
-    mq[a["M"] < 0] = 1  # 순매출 음수 고객은 M 최하위 분위
-    sc["rfm"] = (rq + fq + mq).reindex(U).astype(float)
-    sc["bgnbd"] = E
-    sc["bgnbd_spend"] = E * (feat["M"] / feat["F"].where(act))
-    for m in METHODS:
-        sc.loc[~act, m] = np.nan  # 유효 구매일이 없는 고객은 최하위
-    sc["active"] = act
     sc["scenario"] = sid
     score_frames.append(sc.reset_index().rename(columns={"index": "customer_id"}))
 
@@ -166,18 +126,11 @@ scores = pd.concat(score_frames, ignore_index=True)
 pd.DataFrame(fit_rows).to_csv(EV / "bgnbd_fits.csv", index=False)
 
 
-def select(sc: pd.DataFrame, method: str, pop: pd.Index, k: int) -> list:
-    s = sc.set_index("customer_id").loc[pop]
-    o = pd.DataFrame({"act": s["active"].astype(int), "v": s[method].fillna(-np.inf), "h": H.reindex(pop)})
-    o = o.sort_values(["act", "v", "h"], ascending=[False, False, True])
-    return list(o.index[:k])
-
-
 rank_rows, sel = [], {}
 for (sid), sc in scores.groupby("scenario"):
     for m in METHODS:
         for pname, (pop, k) in POPS.items():
-            sel[(sid, m, pname)] = select(sc, m, pop, k)
+            sel[(sid, m, pname)] = select_fn(sc.set_index("customer_id"), H, m, pop, k)
             rank_rows += [{"scenario": sid, "method": m, "population": pname, "rank": i + 1, "customer_id": c}
                           for i, c in enumerate(sel[(sid, m, pname)])]
 pd.DataFrame(rank_rows).to_parquet(EV / "targets.parquet", index=False)
