@@ -1,0 +1,28 @@
+# 일자별 수정 기록 (한국 시간 기준)
+
+수업 제출이나 논문 부록 B를 쓸 때 이 파일에서 날짜별로 가져다 쓰면 됩니다.
+- 무엇을 왜 바꿨는지는 etc/deviation_log.md(D1~), 코드 이력은 git log에 더 자세히 있습니다.
+- 커밋 해시는 로컬 git 저장소(프로젝트 폴더) 기준이며 GitHub에 올려도 그대로 유지됩니다.
+- 시점 표기: "주 지표 전/후" = 24개 시나리오 × 5개 방법의 포착률·Jaccard를 처음 계산한 2026-11-25 18:15 KST(커밋 0a6c964) 기준.
+
+---
+
+## 2026-11-25 (수)
+
+| 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
+|---|---|---|---|---|---|
+| 16:06 | 사전 고정: 프로포절(최종 피드백 6개 반영본), 사전 예측표, rules_config.py, AI 실험 규약을 커밋하고 태그 prereg-v1을 붙임 | 평가기간 결과를 보기 전에 정했다는 증거 | etc/202232044_임준형_프로포절.docx, code/rules_config.py, etc/ai_experiment/PROTOCOL.md | d10cdbd (태그 prereg-v1) | 전 |
+| 16:20 | 비상품(S2) 코드 최종 목록 확정(PADS, SP1002, DCGS*는 상품으로 판정) | 프로포절에 "프로파일링으로 확정"으로만 되어 있었음. 학습기간 자료만 보고 정함 | code/rules_config.py | 8e9903f | 전 |
+| 16:20 | 24개 정제 시나리오 학습기간 데이터 생성 코드(05)와 검증 19개 항목 | 4.1~4.2 규칙 적용 | code/05_make_scenarios.py, output/scenarios_check.md | 8e9903f | 전 |
+| 17:55 | 수정 기록 D1~D7: L1 채점 방식, L2 표본 200→1,000행, 상한 600 근거 문장, 상한 가설 수치화, RFM 5분위 동점 처리, 68명 U 유지와 U' 민감도 추가, 용어 | 리뷰 대응 | etc/deviation_log.md, code/rules_config.py, etc/ai_experiment/PROTOCOL.md, code/06_review_checks.py | 56d3a78 | 전 |
+| 18:15 | 평가 실적 Y, 5개 방법 상위 10% 선정, Jaccard·포착률(주 지표) 산출 | 4.3~4.4 | code/07_targets_and_metrics.py, output/metrics.csv, output/metrics_report.md | 0a6c964 | 이 시점이 주 지표 산출 |
+| 18:15 | D8: BG/NBD를 R CLVTools 대신 Python으로 구현(같은 모형, lifetimes와 결과 일치 확인). 동점 해시 seed, 기준일, Y 계산 세부 명시 | 실행 환경에서 CRAN 접속이 막혀 CLVTools 설치 불가 | code/bgnbd.py, code/cleaning.py, etc/deviation_log.md | 0a6c964 | 정한 것은 전, 커밋은 결과와 함께 |
+
+## 2026-11-26 (목)
+
+| 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
+|---|---|---|---|---|---|
+| 00:41 | 부트스트랩 200회 신뢰구간, 분해 회귀(주효과 5 + 이원 상호작용 9), 사양 곡선, 민감도 분석(타깃 5%·20%, 평가기간 상위 고객 1~2명 제외, U', 상한 144) | 4.5 | code/08_bootstrap_and_sensitivity.py, output/inference_report.md, output/figures/spec_curve.png | ad6fc80 | 후 |
+| 00:41 | D9: BG/NBD 수렴 판정 기준 변경(경계 해를 수렴으로 인정) | 부트스트랩 1차 실행에서 200회 중 55회가 빠졌는데, 실패가 아니라 명단이 같은 경계 해였음 | code/bgnbd.py, etc/deviation_log.md | ad6fc80 | 후 (주 지표 값은 바뀌지 않음) |
+| 00:41 | 선정 코드를 공통 함수(targeting.py)로 정리, 05에 상한 값 인자 추가(144 민감도용) | 08이 같은 선정 절차를 쓰도록 | code/targeting.py, code/07_targets_and_metrics.py, code/05_make_scenarios.py | ad6fc80 | 후 (07·05 결과가 같음을 해시로 확인) |
+| 00:53 | 프로포절 개정(D10): 개정일, 3절 표본 수치, 비상품 칸, 4.5 민감도·도구·사전 등록, 4.6 정보 수준·채점, 부록 A(비상품 목록), 부록 B(변경 9건 표). 초안 중 기록과 다른 5곳(R→Python, 정규화 안 함, U' 시점, 부트스트랩 이미 산출, 커밋 순서)을 고침. 태그 prereg-v2 | 사전 고정 뒤 바뀐 것을 문서에 반영하고, RQ4 본 실험 전에 고정 | etc/202232044_임준형_프로포절.docx, etc/deviation_log.md, etc/proposal_revision_check_20261126.md | (커밋 해시, 태그 prereg-v2) | 후 (결과 값은 바뀌지 않음) |
