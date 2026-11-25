@@ -26,3 +26,7 @@
 | 00:41 | D9: BG/NBD 수렴 판정 기준 변경(경계 해를 수렴으로 인정) | 부트스트랩 1차 실행에서 200회 중 55회가 빠졌는데, 실패가 아니라 명단이 같은 경계 해였음 | code/bgnbd.py, etc/deviation_log.md | ad6fc80 | 후 (주 지표 값은 바뀌지 않음) |
 | 00:41 | 선정 코드를 공통 함수(targeting.py)로 정리, 05에 상한 값 인자 추가(144 민감도용) | 08이 같은 선정 절차를 쓰도록 | code/targeting.py, code/07_targets_and_metrics.py, code/05_make_scenarios.py | ad6fc80 | 후 (07·05 결과가 같음을 해시로 확인) |
 | 00:53 | 프로포절 개정(D10): 개정일, 3절 표본 수치, 비상품 칸, 4.5 민감도·도구·사전 등록, 4.6 정보 수준·채점, 부록 A(비상품 목록), 부록 B(변경 9건 표). 초안 중 기록과 다른 5곳(R→Python, 정규화 안 함, U' 시점, 부트스트랩 이미 산출, 커밋 순서)을 고침. 태그 prereg-v2 | 사전 고정 뒤 바뀐 것을 문서에 반영하고, RQ4 본 실험 전에 고정 | etc/202232044_임준형_프로포절.docx, etc/deviation_log.md, etc/proposal_revision_check_20261126.md | 69ca938 (태그 prereg-v2) | 후 (결과 값은 바뀌지 않음) |
+| 01:08 | 교체 고객 분석: 기준 대비 들어오고 나간 고객의 취소율·구매 규모·비상품 비중·구매 간격 비교 | 4.4 | code/09_replacement_analysis.py, output/replacement_report.md | (커밋 해시) | 후 |
+| 01:08 | 추가 분석 3개: 첫 관측 2010-03 이후 고객만, BG/NBD × Gamma-Gamma, 무작위 삭제 대조 100회 | 4.5 '여유가 있으면' | code/10_extra_analyses.py, output/extra_analyses.md | (커밋 해시) | 후 |
+| 01:08 | AI 실험 L2·L3 프롬프트(표본 1,000행, seed 20261125)와 L2 표본 결함 기록, PROTOCOL.md에 반영 | RQ4 본 실험 준비 | code/11_make_llm_prompts.py, etc/ai_experiment/L2_prompt.txt, L3_prompt.txt, L2_sample_defects.md | (커밋 해시) | RQ4 실행 전 |
+| 01:08 | D11: 위 세 작업의 구현 세부 기록 | 구현 명세 | etc/deviation_log.md | (커밋 해시) | 후 |

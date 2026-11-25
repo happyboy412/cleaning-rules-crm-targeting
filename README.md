@@ -11,11 +11,14 @@
   - 05_make_scenarios.py: 24개 정제 시나리오의 학습기간 데이터 생성과 검증 → output/scenarios/ (커밋 안 함, 다시 실행해 만듦), output/scenarios_manifest.csv, output/scenarios_check.md
   - 07_targets_and_metrics.py: 평가 실적 Y, 24개 시나리오 × 5개 방법 상위 10% 선정, Jaccard·포착률 → output/metrics.csv, output/metrics_report.md, output/eval/
   - 08_bootstrap_and_sensitivity.py: 부트스트랩 200회 신뢰구간, 분해 회귀, 사양 곡선, 민감도 분석 → output/inference_report.md, bootstrap_ci.csv, rule_effects.csv, decomposition.csv, sensitivity.csv, figures/spec_curve.png
+  - 09_replacement_analysis.py: 교체 고객 분석 → output/replacement_report.md
+  - 10_extra_analyses.py: 첫 관측 2010-03 이후 고객, Gamma-Gamma, 무작위 삭제 대조 → output/extra_analyses.md
+  - 11_make_llm_prompts.py: AI 실험 L2·L3 프롬프트 → etc/ai_experiment/L2_prompt.txt, L3_prompt.txt
   - bgnbd.py, cleaning.py, targeting.py: BG/NBD 적합 함수, 취소 매칭 함수 (05·07이 가져다 씀)
   - rules_config.py: 사전 고정한 정제 규칙 값(S2 비상품 코드 목록, 0단계 공통 제외, S3 수량 상한 600, 적용 순서, 기준 시나리오). 다른 코드가 가져다 씀
 - codebook/: 변수 설명 (codebook.md)
 - output/: 코드가 만든 결과 (다시 실행하면 같은 결과가 나옴)
-- etc/: 기타 파일 (프로포절, AI 실험 기록, 감사 로그 등)
+- etc/: 기타 파일 (프로포절, AI 실험 기록, 수정 기록 deviation_log.md, 일자별 기록 daily_log.md 등)
 - Manuscript: 논문 파일 하나만 유지하며 계속 수정
 
 실행 (프로젝트 폴더에서):
@@ -29,4 +32,7 @@
     python code/05_make_scenarios.py 144   # 수량 상한 144 민감도용
     python code/07_targets_and_metrics.py
     python code/08_bootstrap_and_sensitivity.py
+    python code/09_replacement_analysis.py
+    python code/10_extra_analyses.py
+    python code/11_make_llm_prompts.py
     python code/06_review_checks.py
