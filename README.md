@@ -9,6 +9,8 @@
   - 04_population_nk.py: 0단계 고정 전처리 뒤 분석 대상 U, N, k 계산 → output/population_nk.md
   - 06_review_checks.py: 사전 고정 뒤 리뷰 대응 수치 → output/review_checks.md (etc/deviation_log.md의 근거)
   - 05_make_scenarios.py: 24개 정제 시나리오의 학습기간 데이터 생성과 검증 → output/scenarios/ (커밋 안 함, 다시 실행해 만듦), output/scenarios_manifest.csv, output/scenarios_check.md
+  - 07_targets_and_metrics.py: 평가 실적 Y, 24개 시나리오 × 5개 방법 상위 10% 선정, Jaccard·포착률 → output/metrics.csv, output/metrics_report.md, output/eval/
+  - bgnbd.py, cleaning.py: BG/NBD 적합 함수, 취소 매칭 함수 (05·07이 가져다 씀)
   - rules_config.py: 사전 고정한 정제 규칙 값(S2 비상품 코드 목록, 0단계 공통 제외, S3 수량 상한 600, 적용 순서, 기준 시나리오). 다른 코드가 가져다 씀
 - codebook/: 변수 설명 (codebook.md)
 - output/: 코드가 만든 결과 (다시 실행하면 같은 결과가 나옴)
@@ -16,11 +18,12 @@
 - Manuscript: 논문 파일 하나만 유지하며 계속 수정
 
 실행 (프로젝트 폴더에서):
-    pip install duckdb pandas openpyxl
+    pip install duckdb pandas openpyxl pyarrow scipy
     python code/00_download_data.py
     python code/01_profile_online_retail.py input_data/online_retail_II.xlsx
     python code/02_make_ai_sample.py
     python code/03_extreme_qty_candidates.py
     python code/04_population_nk.py
     python code/05_make_scenarios.py
+    python code/07_targets_and_metrics.py
     python code/06_review_checks.py

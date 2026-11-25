@@ -80,3 +80,6 @@ def non_product_sql(col: str = "stock_code") -> str:
 L2_SAMPLE_ROWS = 1000          # D2: 200 → 1,000
 RFM_QUINTILE = "rank"          # D5: (값, 고객 ID 해시) 순으로 정렬해 순위로 5등분. R은 최근일수록, F·M은 클수록 높은 점수
 SENSITIVITY_U_PURCHASERS = (4266, 427)  # D6: 구매 행이 있는 고객만 쓴 민감도 분석의 N, k
+TIE_SEED = 20261125            # D8: 동점 처리용 고객 ID 해시 seed (sha256(f"{TIE_SEED}:{customer_id}"))
+REF_DATE = "2010-11-30"        # 학습 기준일: recency_days, BG/NBD T의 끝 (codebook)
+EVAL_WEEKS = 52                # BG/NBD 예측 기간(주)
