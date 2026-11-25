@@ -7,7 +7,8 @@
   - 02_make_ai_sample.py: AI 실험 예비 실행(2026-11-25)용 20행 익명 샘플 → etc/ai_experiment/pilot_20rows/
   - 03_extreme_qty_candidates.py: S3 극단 수량 기준 후보 비교 → output/s3_extreme_qty_candidates.md
   - 04_population_nk.py: 0단계 고정 전처리 뒤 분석 대상 U, N, k 계산 → output/population_nk.md
-  - rules_config.py: 사전 고정한 정제 규칙 값(0단계 공통 제외, S3 수량 상한 600, 적용 순서, 기준 시나리오). 다른 코드가 가져다 씀
+  - 05_make_scenarios.py: 24개 정제 시나리오의 학습기간 데이터 생성과 검증 → output/scenarios/ (커밋 안 함, 다시 실행해 만듦), output/scenarios_manifest.csv, output/scenarios_check.md
+  - rules_config.py: 사전 고정한 정제 규칙 값(S2 비상품 코드 목록, 0단계 공통 제외, S3 수량 상한 600, 적용 순서, 기준 시나리오). 다른 코드가 가져다 씀
 - codebook/: 변수 설명 (codebook.md)
 - output/: 코드가 만든 결과 (다시 실행하면 같은 결과가 나옴)
 - etc/: 기타 파일 (프로포절, AI 실험 기록, 감사 로그 등)
@@ -20,3 +21,4 @@
     python code/02_make_ai_sample.py
     python code/03_extreme_qty_candidates.py
     python code/04_population_nk.py
+    python code/05_make_scenarios.py

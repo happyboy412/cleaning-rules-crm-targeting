@@ -50,3 +50,28 @@ REGRESSION_TERMS = "S1 + S2 + S3 + S4 + (S1 + S2 + S3 + S4)^2"
 # BG/NBD(4.3): 유효 구매일 1일 이상인 고객만 적합, 0일은 E[X] = 0. 수렴 실패 시 초기값 바꿔 1회 재시도, 실패한 부트스트랩 복제는 제외하고 횟수 보고
 BGNBD_MIN_PURCHASE_DAYS = 1
 BGNBD_RETRIES = 1
+
+# S2 비상품 코드 최종 목록 (2026-11-25 고정, 평가기간 결과를 보기 전)
+# 근거: output/profile_report.md P3(숫자로 시작하지 않는 코드)와 0단계 뒤 학습기간 자료의 코드별 행 수
+# 학습기간(0단계 뒤)에 실제로 나오는 비상품 코드: POST, M, C2, D, ADJUST, ADJUST2, BANK CHARGES, TEST001, TEST002
+# 나머지는 학습기간 ID 있는 자료에 없지만 목록의 일관성을 위해 함께 둠
+# 상품으로 판정(목록에 넣지 않음): PADS(쿠션 패드 상품), SP1002(칠판 상품), DCGS*(실제 상품명)
+NON_PRODUCT_CODES = [
+    "POST", "DOT", "C2", "C3",          # 배송비
+    "M", "m",                           # 수동 입력
+    "D",                                # 할인
+    "S",                                # 샘플
+    "B",                                # 채무 조정
+    "BANK CHARGES", "AMAZONFEE", "CRUK",  # 수수료
+    "ADJUST", "ADJUST2",                # 조정
+    "TEST001", "TEST002",               # 테스트
+    "GIFT",                             # 기프트 바우처
+]
+NON_PRODUCT_PREFIXES = ["gift_0001"]    # 기프트 바우처 (gift_0001_10 등)
+
+
+def non_product_sql(col: str = "stock_code") -> str:
+    """비상품이면 TRUE인 SQL 식."""
+    codes = ", ".join(f"'{c}'" for c in NON_PRODUCT_CODES)
+    pref = " OR ".join(f"starts_with({col}, '{p}')" for p in NON_PRODUCT_PREFIXES)
+    return f"({col} IN ({codes}) OR {pref})"
