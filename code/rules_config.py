@@ -75,3 +75,8 @@ def non_product_sql(col: str = "stock_code") -> str:
     codes = ", ".join(f"'{c}'" for c in NON_PRODUCT_CODES)
     pref = " OR ".join(f"starts_with({col}, '{p}')" for p in NON_PRODUCT_PREFIXES)
     return f"({col} IN ({codes}) OR {pref})"
+
+# 사전 고정 뒤 수정 (etc/deviation_log.md)
+L2_SAMPLE_ROWS = 1000          # D2: 200 → 1,000
+RFM_QUINTILE = "rank"          # D5: (값, 고객 ID 해시) 순으로 정렬해 순위로 5등분. R은 최근일수록, F·M은 클수록 높은 점수
+SENSITIVITY_U_PURCHASERS = (4266, 427)  # D6: 구매 행이 있는 고객만 쓴 민감도 분석의 N, k
