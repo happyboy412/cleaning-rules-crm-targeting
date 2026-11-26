@@ -30,4 +30,4 @@
 | 01:08 | 추가 분석 3개: 첫 관측 2010-03 이후 고객만, BG/NBD × Gamma-Gamma, 무작위 삭제 대조 100회 | 4.5 '여유가 있으면' | code/10_extra_analyses.py, output/extra_analyses.md | 6e11ae3 | 후 |
 | 01:08 | AI 실험 L2·L3 프롬프트(표본 1,000행, seed 20261125)와 L2 표본 결함 기록, PROTOCOL.md에 반영 | RQ4 본 실험 준비 | code/11_make_llm_prompts.py, etc/ai_experiment/L2_prompt.txt, L3_prompt.txt, L2_sample_defects.md | 6e11ae3 | RQ4 실행 전 |
 | 01:08 | D11: 위 세 작업의 구현 세부 기록 | 구현 명세 | etc/deviation_log.md | 6e11ae3 | 후 |
-| 12:41 | 탐색적 분석 D12: 취소 후 재주문 고객 수·비율, 다음 해 매출, 상위 10% 명단 포함률, 규모(총구매액 10분위) 보정 비교 | 교수님 미팅(2026-11-26) 숙제 3 | code/12_cancel_reorder.py, output/cancel_reorder.md, etc/deviation_log.md | (커밋 해시) | 후 (탐색적, 주 분석 불변) |
+| 12:41 | 탐색적 분석 D12: 취소 후 재주문 고객 수·비율, 다음 해 매출, 상위 10% 명단 포함률, 규모(총구매액 10분위) 보정 비교 | 교수님 미팅(2026-11-26) 숙제 3 | code/12_cancel_reorder.py, output/cancel_reorder.md, etc/deviation_log.md | bf298e6 | 후 (탐색적, 주 분석 불변) |
