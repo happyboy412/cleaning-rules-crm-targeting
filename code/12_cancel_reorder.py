@@ -48,7 +48,7 @@ ev["reorder"] = np.select([gd.isna().values, (gd == 0).values, (gd <= 30).values
 y = pd.read_parquet(OUT / "eval" / "eval_y.parquet").set_index("customer_id")
 U = y.index
 gross = con.execute("SELECT customer_id, SUM(CASE WHEN NOT c THEN quantity * price ELSE 0 END) g FROM t GROUP BY 1") \
-    .df().set_index("customer_id")["g"].reindex(U).fillna(0)
+    .df().set_index("customer_id")["g"].reindex(U).fillna(0).round(6)  # 병렬 합산 오차 제거(점검 2026-11-26)
 cust = pd.DataFrame(index=U)
 cust["n_cancel"] = ev.groupby("customer_id").size().reindex(U).fillna(0).astype(int)
 cust["n_reorder_any"] = ev[ev["reorder"] != "없음"].groupby("customer_id").size().reindex(U).fillna(0).astype(int)
@@ -66,7 +66,8 @@ base = tg[tg["scenario"].str.contains(f"S1-{rc.BASELINE['S1']}_S2-{rc.BASELINE['
 for m, g in base.groupby("method"):
     cust[f"in_target_{m}"] = cust.index.isin(set(g["customer_id"]))
 cust["dec"] = pd.qcut(cust["gross_train"].rank(method="first"), 10, labels=False) + 1
-cust.to_csv(OUT / "cancel_reorder_customers.csv")
+# DuckDB 병렬 합산 순서에 따른 1e-11 수준 차이를 없애려고 저장할 때 소수 6자리로 반올림(점검 2026-11-26)
+cust.round(6).to_csv(OUT / "cancel_reorder_customers.csv")
 
 # ---------------- 표 ----------------
 ev_tab = ev.groupby("reorder").agg(취소행=("line_id", "size"), 고객=("customer_id", "nunique"),

@@ -43,6 +43,8 @@ SELECT customer_id,
   COUNT(DISTINCT CASE WHEN NOT c THEN d END) AS buy_days,
   MIN(CASE WHEN NOT c THEN d END) AS first_d, MAX(CASE WHEN NOT c THEN d END) AS last_d
 FROM t GROUP BY customer_id""").df().set_index("customer_id")
+# DuckDB 병렬 합산 순서에 따라 금액 합에 1e-11 수준 차이가 생겨 중앙값 표시가 흔들리므로 소수 6자리로 반올림(점검 2026-11-26)
+ch[["gross", "cancel_amt", "np_amt", "qty_per_line"]] = ch[["gross", "cancel_amt", "np_amt", "qty_per_line"]].round(6)
 ch["cancel_rate"] = ch["cancel_amt"] / ch["gross"].where(ch["gross"] > 0)
 ch["np_share"] = ch["np_amt"] / ch["gross"].where(ch["gross"] > 0)
 ch["interval_days"] = (pd.to_datetime(ch["last_d"]) - pd.to_datetime(ch["first_d"])).dt.days / (ch["buy_days"] - 1).where(ch["buy_days"] > 1)
@@ -78,7 +80,8 @@ for (s, m), A in sel.items():
         rows.append({"scenario": s, "method": m, "direction": "out", "customer_id": c})
 rep = pd.DataFrame(rows).merge(ch[FEAT], left_on="customer_id", right_index=True, how="left")
 rep["change"] = rep["scenario"].map(ONE).fillna("규칙 2개 이상 변경")
-rep.to_csv(OUT / "replacement_customers.csv", index=False)
+# DuckDB 병렬 합산 순서에 따라 1e-11 수준 부동소수점 차이가 나므로 저장할 때 소수 6자리로 반올림(점검 2026-11-26)
+rep.round(6).to_csv(OUT / "replacement_customers.csv", index=False)
 
 # 요약: 규칙 하나만 바꾼 경우, 방법별 들어온/나간 고객 중앙값과 Y 합 차이
 summ = []
