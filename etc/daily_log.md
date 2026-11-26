@@ -40,6 +40,6 @@
 | 19:46 | D15 RQ1 보완: 규칙 하나만 바꿨을 때 교체 인원·Jaccard·적중률 차이, 아무 두 시나리오 사이 최대 교체(과거 매출 23명) | RQ1 "어떤 규칙이 명단을 가장 많이 바꾸나"에 직접 답하는 표가 없었음 | code/15_rq1_rule_list_change.py, output/rq1_rule_list_change.md | f3bb19a | 후 |
 | 19:46 | D15 문서 정정: 원고 0.01%p → 0.02%p, '최대 18명'에 '기준 대비' 추가, 표 3 추가(표 번호 이동), 설명서 같은 곳 수정 | 숫자 대조 결과 | 202232044_임준형_Manuscript.docx, etc/202232044_임준형_연구설명.docx | f3bb19a | 후 |
 | 19:46 | D15 RQ4 계획 변경: ChatGPT L1 run1 제외, 대화형 18회 모두 새로 실행. 한 장 절차서·기록 양식·PROTOCOL 갱신, 프로포절 4.5·부록 B 반영, 프롬프트 누설 점검 기록 | 준형 님 "L1부터 다시 18번" | etc/ai_experiment/실험절차_한장.docx, RUN_TEMPLATE.md, PROTOCOL.md, L1_chatgpt_free_run1.md, etc/202232044_임준형_프로포절.docx | f3bb19a | 후 |
-| 23:20 | D16 기간 분할 민감도: 12개월 학습·6개월 평가 7개 창(한 달씩 이동). 주 분석 기간으로 같은 함수가 metrics.csv를 그대로 재현함을 먼저 확인 | 교수님 제안 ③ | code/16_window_slide.py, output/window_slide.md | HASH_D16 | 후 |
-| 23:20 | D16 독립 데이터: CDNOW·Olist·Complete Journey 다운로드(SHA-256 기록), 명세를 결과 전에 커밋, 같은 5개 방법으로 재현 분석 | 교수님 제안 ①(SCI용 독립 데이터) | code/17_download_external.py, code/18_external_replication.py, etc/external_replication_spec.md, output/external/ | 47ab61f, e66897c, HASH_D16 | 후 |
-| 23:20 | D16 RQ4 확대 설계안(API, 4개 모델 × 3수준 × 10회, 비용 추정), 무료 웹 18회 보류 | 교수님 제안 ② | etc/ai_experiment/RQ4_v3_design.md, PROTOCOL.md | HASH_D16 | 후 |
+| 23:20 | D16 기간 분할 민감도: 12개월 학습·6개월 평가 7개 창(한 달씩 이동). 주 분석 기간으로 같은 함수가 metrics.csv를 그대로 재현함을 먼저 확인 | 교수님 제안 ③ | code/16_window_slide.py, output/window_slide.md | 6b2547b | 후 |
+| 23:20 | D16 독립 데이터: CDNOW·Olist·Complete Journey 다운로드(SHA-256 기록), 명세를 결과 전에 커밋, 같은 5개 방법으로 재현 분석 | 교수님 제안 ①(SCI용 독립 데이터) | code/17_download_external.py, code/18_external_replication.py, etc/external_replication_spec.md, output/external/ | 47ab61f, e66897c, 6b2547b | 후 |
+| 23:20 | D16 RQ4 확대 설계안(API, 4개 모델 × 3수준 × 10회, 비용 추정), 무료 웹 18회 보류 | 교수님 제안 ② | etc/ai_experiment/RQ4_v3_design.md, PROTOCOL.md | 6b2547b | 후 |
