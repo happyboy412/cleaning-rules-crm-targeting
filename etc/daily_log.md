@@ -31,3 +31,5 @@
 | 01:08 | AI 실험 L2·L3 프롬프트(표본 1,000행, seed 20261125)와 L2 표본 결함 기록, PROTOCOL.md에 반영 | RQ4 본 실험 준비 | code/11_make_llm_prompts.py, etc/ai_experiment/L2_prompt.txt, L3_prompt.txt, L2_sample_defects.md | 6e11ae3 | RQ4 실행 전 |
 | 01:08 | D11: 위 세 작업의 구현 세부 기록 | 구현 명세 | etc/deviation_log.md | 6e11ae3 | 후 |
 | 12:41 | 탐색적 분석 D12: 취소 후 재주문 고객 수·비율, 다음 해 매출, 상위 10% 명단 포함률, 규모(총구매액 10분위) 보정 비교 | 교수님 미팅(2026-11-26) 숙제 3 | code/12_cancel_reorder.py, output/cancel_reorder.md, etc/deviation_log.md | bf298e6 | 후 (탐색적, 주 분석 불변) |
+| 13:32 | D13 표현 통일: 프로포절의 '사후 매출 포착 성능'을 '다음 해 고매출 고객 구분 성능'(포착률·적중률)으로 6곳 바꿈 | 교수님 미팅(2026-11-26) 피드백 | etc/202232044_임준형_프로포절.docx, etc/deviation_log.md | 161dbb5 | 후 (단어만, 값 불변) |
+| 13:32 | D13 정제 변동의 크기: 포착률 범위를 £·교체 인원으로 바꾸고 방법 차이·표본 변동과 비교. 원고 파일을 처음 만들고 2장 용어, 4.1절 작성 | 교수님 미팅 피드백 "변동이 충분히 큰가" | code/13_variation_magnitude.py, output/variation_magnitude.md, 202232044_임준형_Manuscript.docx | 161dbb5 | 후 (새 추정 없음) |
