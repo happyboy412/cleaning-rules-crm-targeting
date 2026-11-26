@@ -32,7 +32,7 @@ def customer_days(rows):
     return cd
 
 
-def evaluate(name, scen, U, Y, ref, t_weeks, baseline, levels):
+def evaluate(name, scen, U, Y, ref, t_weeks, baseline, levels, order):
     """scen: {(수준들): customer_days}. 반환: 지표 DataFrame, 규칙 효과 DataFrame, 기술 요약 dict."""
     k = math.ceil(0.1 * len(U))
     H = pd.Series([tie_hash(c) for c in U], index=U)
@@ -60,13 +60,29 @@ def evaluate(name, scen, U, Y, ref, t_weeks, baseline, levels):
     for m in METHODS:
         g = met[met["method"] == m].set_index(list(levels))["capture"]
         for i, s in enumerate(levels):
-            vals = sorted(set(k_[i] for k_ in g.index))
-            for a, b in itertools.combinations(vals, 2):
+            for a, b in itertools.combinations(order[s], 2):   # 명세에 적은 수준 순서(앞 → 뒤)
                 d = [g[k2] - g[k1] for k1 in g.index if k1[i] == a
                      for k2 in [tuple(b if j == i else v for j, v in enumerate(k1))]]
                 eff.append({"dataset": name, "method": m, "rule": f"{s} {a}→{b}", "pairs": len(d),
                             "mean_diff": float(np.mean(d)), "min_diff": float(np.min(d)), "max_diff": float(np.max(d))})
-    desc = {"N": len(U), "k": k, "Y_total": float(Y.sum()), "Y_positive_share": float((Y > 0).mean()),
+    # 평가기간 구매 고객 중 명단에 든 비율(재현율). Olist처럼 구매 고객 < k이면 적중률 대신 이것을 봄
+    buyers = set(Y.index[Y > 0])
+    met["eval_buyers_in_list"] = [len(set(sel[(tuple(r[l] for l in levels), r["method"])]) & buyers) for _, r in met.iterrows()]
+    met["recall_eval_buyers"] = met["eval_buyers_in_list"] / max(len(buyers), 1)
+    met["precision_defined"] = len(buyers) >= k
+    # 평가 표본 변동: 기준 시나리오 명단을 고정하고 고객을 복원추출 200회 → 포착률 95% 구간 폭(선정 재적합 없음)
+    rng_ = np.random.default_rng(20261125)
+    yv = Y.values
+    boot = {m: [] for m in METHODS}
+    inlist = {m: np.isin(U.values, sel[(baseline, m)]) for m in METHODS}
+    for _ in range(200):
+        idx = rng_.integers(0, len(U), len(U))
+        tot = yv[idx].sum()
+        for m in METHODS:
+            boot[m].append(yv[idx][inlist[m][idx]].sum() / tot)
+    ci = {m: float(np.percentile(boot[m], 97.5) - np.percentile(boot[m], 2.5)) for m in METHODS}
+    met["boot_ci_width_eval_only"] = met["method"].map(ci)
+    desc = {"N": len(U), "k": k, "eval_buyers": len(buyers), "Y_total": float(Y.sum()), "Y_positive_share": float((Y > 0).mean()),
             "top10pct_Y_share": float(Y.loc[list(truth)].sum() / Y.sum())}
     return met, pd.DataFrame(eff), desc
 
@@ -93,7 +109,8 @@ def run_cdnow():
         d["purchase_date"] = d["date"]
         scen[(s3, s4)] = customer_days(d)
     Y = ev.groupby("customer_id")["amount"].sum()
-    met, eff, desc = evaluate("CDNOW", scen, U, Y, "1997-09-30", 39.0, ("none", "keep"), ("S3", "S4"))
+    met, eff, desc = evaluate("CDNOW", scen, U, Y, "1997-09-30", 39.0, ("none", "keep"), ("S3", "S4"),
+                              {"S3": ["none", "cap"], "S4": ["keep", "drop"]})
     desc.update({"rows_raw": n_raw, "rows_amount_le0": int((raw["amount"] <= 0).sum()),
                  "train_dup_rows": int(tr.duplicated(["customer_id", "date", "qty", "amount"]).sum()),
                  "qty_cap": cap, "train_rows_over_cap": int((tr["qty"] > cap).sum()),
@@ -142,7 +159,9 @@ def run_olist():
     Y = ev_items.groupby("cid")["price"].sum()
     t_weeks = (pd.Timestamp(EE) - pd.Timestamp(TE)).days / 7
     met, eff, desc = evaluate("Olist", scen, U, Y, "2017-12-31", t_weeks,
-                              ("delivered", "exclude", "none", "keep"), ("S1", "S2", "S3", "S4"))
+                              ("delivered", "exclude", "none", "keep"), ("S1", "S2", "S3", "S4"),
+                              {"S1": ["all", "drop_cancel", "delivered"], "S2": ["include", "exclude"],
+                               "S3": ["none", "cap"], "S4": ["keep", "drop"]})
     # 참고: customer_id(주문마다 새 값)를 고객으로 쓰면 학습·평가 둘 다 있는 고객 수
     naive = len(set(otr["customer_id"]) & set(oev["customer_id"]))
     st = otr["order_status"].value_counts()
@@ -153,18 +172,56 @@ def run_olist():
     return met, eff, desc
 
 
+# ---------------- Complete Journey ----------------
+def run_cj():
+    t = pd.read_parquet(IN / "completejourney" / "transactions.parquet")
+    p = pd.read_parquet(IN / "completejourney" / "products.parquet")[["product_id", "department", "product_category"]]
+    t = t.merge(p, on="product_id", how="left")
+    t["day"] = t["transaction_timestamp"].dt.normalize()
+    t["nonproduct"] = (t["department"].eq("COUPON") | t["product_category"].eq("COUPON/MISC ITEMS")
+                       | t["department"].isna())
+    tr_all = t[t["day"] < "2017-07-01"]
+    U = pd.Index(sorted(tr_all["household_id"].unique()))
+    d0 = t[(t["quantity"] > 0) & (t["sales_value"] > 0)]
+    tr = d0[d0["day"] < "2017-07-01"]
+    ev = d0[(d0["day"] >= "2017-07-01") & (d0["day"] < "2018-01-01") & ~d0["nonproduct"]]
+    cap = int(np.ceil(tr["quantity"].quantile(0.999)))
+    scen = {}
+    for s2, s3 in itertools.product(["include", "exclude"], ["none", "cap"]):
+        d = tr if s2 == "include" else tr[~tr["nonproduct"]]
+        d = d.assign(amount=d["sales_value"] * (d["quantity"].clip(upper=cap) / d["quantity"] if s3 == "cap" else 1.0))
+        scen[(s2, s3)] = customer_days(d.rename(columns={"household_id": "customer_id"}).assign(purchase_date=d["day"]))
+    Y = ev.groupby("household_id")["sales_value"].sum()
+    met, eff, desc = evaluate("CompleteJourney", scen, U, Y, "2017-06-30", 26.0, ("exclude", "none"), ("S2", "S3"),
+                              {"S2": ["include", "exclude"], "S3": ["none", "cap"]})
+    desc.update({"rows_raw": len(t), "rows_step0_removed": int(len(t) - len(d0)),
+                 "train_nonproduct_rows": int(tr["nonproduct"].sum()),
+                 "train_nonproduct_sales_share": round(float(tr.loc[tr["nonproduct"], "sales_value"].sum() / tr["sales_value"].sum()), 4),
+                 "qty_cap": cap, "train_rows_over_cap": int((tr["quantity"] > cap).sum()),
+                 "full_dup_rows": int(t.duplicated().sum()), "S1_cancel_records": 0})
+    return met, eff, desc
+
+
 def fmt_md(name, met, eff, desc):
     L = [f"## {name}", "", "자료 요약: " + ", ".join(f"{k} = {v}" for k, v in desc.items()), ""]
     b = met[met["baseline"]].set_index("method")
-    L += ["| 방법 | 기준 포착률(%) | 시나리오 범위(%) | 범위 폭(%p) | 최소 Jaccard | 최대 교체(명) | 기준 적중률(%) |", "|---|---|---|---|---|---|---|"]
+    prec_ok = bool(met["precision_defined"].iloc[0])
+    L += ["| 방법 | 기준 포착률(%) | 시나리오 범위(%) | 범위 폭(%p) | 범위 폭(금액) | 평가 표본 95% 구간 폭(%p) | 최소 Jaccard | 최대 교체(명) | "
+          + ("기준 적중률(%)" if prec_ok else "평가 구매 고객 중 명단 비율(%)") + " |", "|---|---|---|---|---|---|---|---|---|"]
     for m in METHODS:
         x = met[met["method"] == m]
         L.append(f"| {LABEL[m]} | {b.loc[m, 'capture']*100:.2f} | {x['capture'].min()*100:.2f} ~ {x['capture'].max()*100:.2f} | "
-                 f"{(x['capture'].max()-x['capture'].min())*100:.2f} | {x['jaccard_vs_baseline'].min():.3f} | "
-                 f"{x['swapped_vs_baseline'].max()} / {desc['k']} | {b.loc[m, 'precision_at_10']*100:.2f} |")
+                 f"{(x['capture'].max()-x['capture'].min())*100:.2f} | {(x['capture'].max()-x['capture'].min())*desc['Y_total']:,.0f} | "
+                 f"{b.loc[m, 'boot_ci_width_eval_only']*100:.2f} | {x['jaccard_vs_baseline'].min():.3f} | "
+                 f"{x['swapped_vs_baseline'].max()} / {desc['k']} | "
+                 f"{(b.loc[m, 'precision_at_10'] if prec_ok else b.loc[m, 'recall_eval_buyers'])*100:.2f} |")
     gap = (b["capture"].max() - b["capture"].min()) * 100
     rng = met.groupby("method")["capture"].agg(lambda v: v.max() - v.min()).max() * 100
-    L += ["", f"- 기준 시나리오 방법 간 차이 {gap:.2f}%p, 정제 범위 최대 {rng:.2f}%p (비율 {rng/gap*100:.0f}%)", "",
+    L += ["", f"- 기준 시나리오 방법 간 차이 {gap:.2f}%p, 정제 범위 최대 {rng:.2f}%p (비율 {rng/gap*100:.0f}%)",
+          "- 평가 표본 구간 폭: 기준 시나리오 명단을 고정하고 고객을 200회 복원추출한 포착률의 2.5~97.5 백분위 폭(선정 재적합 없음)"]
+    if not prec_ok:
+        L.append(f"- 평가기간 구매 고객({desc['eval_buyers']:,}명)이 k({desc['k']:,})보다 적어 적중률(precision@10%)은 정의되지 않음 → 평가 구매 고객 중 명단에 든 비율로 대신함")
+    L += ["",
           "규칙 효과(한 규칙만 다른 쌍의 포착률 차이 평균, %p):", "",
           "| 규칙 | " + " | ".join(LABEL[m] for m in METHODS) + " |", "|---|" + "---|" * len(METHODS)]
     for r in eff["rule"].unique():
@@ -173,7 +230,7 @@ def fmt_md(name, met, eff, desc):
 
 
 lines = ["# 독립 데이터 재현 분석 (D16, 탐색적, 명세: etc/external_replication_spec.md)", ""]
-for name, fn in [("CDNOW", run_cdnow), ("Olist", run_olist)]:
+for name, fn in [("CDNOW", run_cdnow), ("Olist", run_olist), ("CompleteJourney", run_cj)]:
     met, eff, desc = fn()
     met.to_csv(OUT / f"{name.lower()}_metrics.csv", index=False)
     eff.to_csv(OUT / f"{name.lower()}_rule_effects.csv", index=False)

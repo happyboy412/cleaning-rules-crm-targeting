@@ -16,6 +16,9 @@
   - 12_cancel_reorder.py: 탐색적 분석, 취소 후 재주문 고객 → output/cancel_reorder.md
   - 13_variation_magnitude.py: 정제 변동의 크기를 금액·교체 인원·방법 차이·표본 변동과 비교(새 분석 없음) → output/variation_magnitude.md, figures/variation_magnitude.png
   - 14_audit_independent_check.py: 실험 전 점검. pandas만으로 원본 적재·모집단·고객별 순매출과 구매일 수·Y·명단·BG/NBD(lifetimes)를 따로 다시 계산해 파이프라인 결과와 대조 → output/audit_independent_check.md (엑셀을 다시 읽어 몇 분 걸림)
+  - 16_window_slide.py: 기간 분할 민감도(12개월 학습·6개월 평가, 한 달씩 7개 창). --check로 주 분석 재현 확인 → output/window_slide.md
+  - 17_download_external.py: 독립 데이터(CDNOW, Olist, Complete Journey) 다운로드 → input_data/external/ (SHA-256 기록)
+  - 18_external_replication.py: 독립 데이터 재현 분석(명세 etc/external_replication_spec.md) → output/external/external_replication.md
   - 15_rq1_rule_list_change.py: RQ1 보완. 규칙 하나만 다른 시나리오 쌍끼리 명단 교체 인원·Jaccard·적중률 차이, 아무 두 시나리오 사이 최대 교체 → output/rq1_rule_list_change.md, .csv, rq1_max_swap_any_pair.csv
   - 11_make_llm_prompts.py: AI 실험 L2·L3 프롬프트 → etc/ai_experiment/L2_prompt.txt, L3_prompt.txt
   - bgnbd.py, cleaning.py, targeting.py: BG/NBD 적합 함수, 취소 매칭 함수 (05·07이 가져다 씀)
@@ -43,6 +46,9 @@
     python code/13_variation_magnitude.py
     python code/14_audit_independent_check.py
     python code/15_rq1_rule_list_change.py
+    python code/16_window_slide.py --check && python code/16_window_slide.py
+    python code/17_download_external.py
+    python code/18_external_replication.py
     python code/06_review_checks.py
 
 ## 원고
