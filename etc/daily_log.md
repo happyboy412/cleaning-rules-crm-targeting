@@ -43,3 +43,4 @@
 | 22:58 | D16 기간 분할 민감도: 12개월 학습·6개월 평가 7개 창(한 달씩 이동). 주 분석 기간으로 같은 함수가 metrics.csv를 그대로 재현함을 먼저 확인 | 교수님 제안 ③ | code/16_window_slide.py, output/window_slide.md | 6b2547b | 후 |
 | 22:58 | D16 독립 데이터: CDNOW·Olist·Complete Journey 다운로드(SHA-256 기록), 명세를 결과 전에 커밋, 같은 5개 방법으로 재현 분석 | 교수님 제안 ①(SCI용 독립 데이터) | code/17_download_external.py, code/18_external_replication.py, etc/external_replication_spec.md, output/external/ | 47ab61f, e66897c, 6b2547b | 후 |
 | 22:58 | D16 RQ4 확대 설계안(API, 4개 모델 × 3수준 × 10회, 비용 추정), 무료 웹 18회 보류 | 교수님 제안 ② | etc/ai_experiment/RQ4_v3_design.md, PROTOCOL.md | 6b2547b | 후 |
+| 23:23 | 연구 설명서 갱신: 실험 전 점검(D15), 교수님 SCI 제안과 기간 분할·독립 데이터 결과(12장 신설), RQ4 API 설계(13.5), 사전 고정 v3 계획, D14~D16, 할 일, 예상 질문 7개 추가 (19 → 24쪽) | 준형 님 요청 | etc/202232044_임준형_연구설명.docx | HASH_G | 후 |
