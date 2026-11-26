@@ -13,6 +13,7 @@
   - 08_bootstrap_and_sensitivity.py: 부트스트랩 200회 신뢰구간, 분해 회귀, 사양 곡선, 민감도 분석 → output/inference_report.md, bootstrap_ci.csv, rule_effects.csv, decomposition.csv, sensitivity.csv, figures/spec_curve.png
   - 09_replacement_analysis.py: 교체 고객 분석 → output/replacement_report.md
   - 10_extra_analyses.py: 첫 관측 2010-03 이후 고객, Gamma-Gamma, 무작위 삭제 대조 → output/extra_analyses.md
+  - 12_cancel_reorder.py: 탐색적 분석, 취소 후 재주문 고객 → output/cancel_reorder.md
   - 11_make_llm_prompts.py: AI 실험 L2·L3 프롬프트 → etc/ai_experiment/L2_prompt.txt, L3_prompt.txt
   - bgnbd.py, cleaning.py, targeting.py: BG/NBD 적합 함수, 취소 매칭 함수 (05·07이 가져다 씀)
   - rules_config.py: 사전 고정한 정제 규칙 값(S2 비상품 코드 목록, 0단계 공통 제외, S3 수량 상한 600, 적용 순서, 기준 시나리오). 다른 코드가 가져다 씀
@@ -35,4 +36,5 @@
     python code/09_replacement_analysis.py
     python code/10_extra_analyses.py
     python code/11_make_llm_prompts.py
+    python code/12_cancel_reorder.py
     python code/06_review_checks.py
