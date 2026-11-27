@@ -44,3 +44,9 @@
 | 22:58 | D16 독립 데이터: CDNOW·Olist·Complete Journey 다운로드(SHA-256 기록), 명세를 결과 전에 커밋, 같은 5개 방법으로 재현 분석 | 교수님 제안 ①(SCI용 독립 데이터) | code/17_download_external.py, code/18_external_replication.py, etc/external_replication_spec.md, output/external/ | 47ab61f, e66897c, 6b2547b | 후 |
 | 22:58 | D16 RQ4 확대 설계안(API, 4개 모델 × 3수준 × 10회, 비용 추정), 무료 웹 18회 보류 | 교수님 제안 ② | etc/ai_experiment/RQ4_v3_design.md, PROTOCOL.md | 6b2547b | 후 |
 | 23:23 | 연구 설명서 갱신: 실험 전 점검(D15), 교수님 SCI 제안과 기간 분할·독립 데이터 결과(12장 신설), RQ4 API 설계(13.5), 사전 고정 v3 계획, D14~D16, 할 일, 예상 질문 7개 추가 (19 → 24쪽) | 준형 님 요청 | etc/202232044_임준형_연구설명.docx | de8a062 | 후 |
+
+## 2026-11-27 (금)
+
+| 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
+|---|---|---|---|---|---|
+| 10:58 | D17 계획서·원고에 D16 결과 반영: 기간 분할 7개 창(원고 4.7, 표 8·9), 독립 데이터 3종(4.8, 표 10), RQ4 API 설계(4.9, 모델 후보·미확정), 한계·사전 등록 문장 갱신 | 준형 님 요청(수정 내용이 문서에 반영됐는지) | etc/202232044_임준형_프로포절.docx, 202232044_임준형_Manuscript.docx, etc/deviation_log.md | (다음 커밋에 기록) | 후 |
