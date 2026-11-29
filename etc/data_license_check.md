@@ -26,6 +26,7 @@
 
 ## 문의 기록
 - 2026-11-30(KST) 준형: dunnhumby 웹사이트 Contact us 양식으로 Complete Journey 자료를 학술지 게재 논문에 써도 되는지 문의. 접수 확인 화면 문구: "Thank you. We’ve received your message and someone from our team will be in touch." **답변 대기 중.**
+- 2026-11-30(KST) dunnhumby 자동 접수 확인 메일 수신(준형 님 이름으로 발송): "Your message has made it through to us. It will be reviewed by our team, and we will endeavor to respond in due course." 실질 답변 아님, 계속 대기.
 - 답이 오면 날짜와 답 문구를 여기에 추가하고 원고 3.6을 고친다.
 
 ## CDNOW (참고)
