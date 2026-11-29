@@ -24,6 +24,10 @@
 - 자료 출처를 제3자 Python 패키지가 아니라 dunnhumby(또는 R 패키지 completejourney)로 인용하고, 가능하면 dunnhumby 페이지에서 직접 받은 파일로 다시 계산해 같은지 확인(이 환경에서는 dunnhumby.com 내려받기가 막혀 있음).
 - **남은 일(준형):** dunnhumby 문의처(자료 소개 페이지의 연락처)에 학술지 게재 가능 여부를 서면으로 묻고, 답을 이 파일에 기록. 답이 오기 전까지 원고에서는 Complete Journey를 '주 재현 자료(이용 조건 확인 중)'로 표기.
 
+## 문의 기록
+- 2026-11-30(KST) 준형: dunnhumby 웹사이트 Contact us 양식으로 Complete Journey 자료를 학술지 게재 논문에 써도 되는지 문의. 접수 확인 화면 문구: "Thank you. We’ve received your message and someone from our team will be in touch." **답변 대기 중.**
+- 답이 오면 날짜와 답 문구를 여기에 추가하고 원고 3.6을 고친다.
+
 ## CDNOW (참고)
 - Fader, Hardie & Lee(2005)의 BG/NBD 논문 자료로 문헌에서 널리 쓰임. 받은 곳: lifetimes 패키지 저장소 사본(code/17). 원 배포처(brucehardie.com)는 이 환경에서 막혀 있어 조건 문구 미확인.
 
