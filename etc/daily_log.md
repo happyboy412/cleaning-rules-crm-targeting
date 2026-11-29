@@ -60,3 +60,4 @@
 | 00:44 | Manuscript.docx 본문·표를 Google Docs "Manuscript" 문서에 올림(그림은 자리 표시 문단, Word 파일에 있음). Word 원고가 원본이고 Google 문서는 진행 확인용 사본 | 지도교수 요청(진행 상황 확인) | code/docs/gdoc/make_gdoc_requests.py | 1f8c54e | 해당 없음 |
 | 01:34 | 준형 님이 dunnhumby 웹사이트 문의 양식으로 Complete Journey 학술지 게재 가능 여부를 문의(접수 확인, 답변 대기). 문의 기록을 이용 조건 파일에 추가, 원고 3.6 문장을 "서면으로 확인하고 있다" → "2026-11-30 문의 양식으로 물었고 답변을 기다리고 있다"로 수정(Word·Google 문서 모두) | 이용 조건 확인 진행 기록 | etc/data_license_check.md, code/docs/make_manuscript.js, Manuscript | ba799c8 | 해당 없음 |
 | 01:38 | dunnhumby 자동 접수 확인 메일 수신 기록(실질 답변 아님). RQ4 실행기 dry-run 3회 정상(키 없이 확인) | 이용 조건 확인 진행 기록 | etc/data_license_check.md | f69c161 | 해당 없음 |
+| 01:55 | RQ4 채점 규약 고정(첫 응답 전): 결함 7개별 처리 범주, 발견·처리 5범주, 구현 가능 여부, 채점표 열. 응답 가리기·되돌리기 코드 code/21(모의 120회로 blind → 채점 → 2단계 번호 유지 → unblind → code/20 확대 판정까지 selftest 통과) | API 키 없이 할 수 있는 준비(결제 전) | etc/ai_experiment/scoring/README.md, code/21_rq4_blind.py | (이 커밋) | 해당 없음 |
