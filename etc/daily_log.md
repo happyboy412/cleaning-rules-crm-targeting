@@ -57,3 +57,4 @@
 | 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
 |---|---|---|---|---|---|
 | 00:35 | D18 지도교수 확인 반영: 독립 자료 구성 확정(CJ 주 재현, CDNOW·Olist 부록), Complete Journey 이용 조건 확인 기록, RQ4 설계 확정(4종 × 3수준 × 10회, 20회 확대 기준 사전 고정), API 실행기·일관성 지표 코드, 계획서·원고 갱신, 태그 prereg-v3 | 지도교수 피드백 | etc/data_license_check.md, etc/ai_experiment/RQ4_v3_design.md, rq4_config.json, plan_stage1.csv, code/19·20, 프로포절, Manuscript, code/docs/make_manuscript.js | fd6aa5e (prereg-v3) | 해당 없음(RQ4 실행 전) |
+| 00:44 | Manuscript.docx 본문·표를 Google Docs "Manuscript" 문서에 올림(그림은 자리 표시 문단, Word 파일에 있음). Word 원고가 원본이고 Google 문서는 진행 확인용 사본 | 지도교수 요청(진행 상황 확인) | code/docs/gdoc/make_gdoc_requests.py | (이 커밋) | 해당 없음 |
