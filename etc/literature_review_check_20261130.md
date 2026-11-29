@@ -39,3 +39,18 @@
    - "주로 회귀 추정치의 강건성 점검에 머물렀다"는 준형 님 검색(B)의 결과(심리학·뇌영상·경제학의 회귀 강건성)를 요약한 말이라 괜찮다. 다만 근거가 "우리 검색 범위"임을 밝히는 편이 안전하다(예: "확인한 범위에서는").
    - Coussement 2014와 2017은 첫 저자가 같아 본문에서 연도로만 구분된다. 문제는 없지만 같은 문단에 나오면 헷갈릴 수 있다.
 5. **검색 기록(방법·부록용)**: 검색일, 데이터베이스, 검색어, 결과 수, 선정 기준, Gemini 보조 검색 결과를 하나씩 원문 확인했다는 점이 모두 있어 부록 표로 옮기기 좋다. 미실시(RISS·DBpia)도 그대로 적는 것이 맞다. Gemini가 Meister & Reinholtz의 저자를 잘못 적은 사례는 "LLM 보조 검색 결과는 원문으로 확인했다"는 근거로 쓸 수 있다.
+
+## 3. 원문 PDF로 다시 확인 (2026-11-30, 준형 님이 올린 PDF 8편)
+
+| 문헌 | 원문에서 확인한 것 | 판정 |
+|---|---|---|
+| Coussement, Lessmann, & Verstraeten (2017) DSS 95, 27–36 | 초록: "we find improvements of up to 14.5% in the area under the receiving operating characteristics curve and 34% in the top decile lift". 데이터 준비 = 독립변수를 분석에 맞는 형태로 바꾸는 과정(이산화·더미·결측·이상치 처리 등), 통신사 이탈 예측, 로지스틱 회귀 최적화 | 수치·차별점 ①~③ 모두 맞음. 수치는 '바뀜'보다 '최대 14.5%·34% 향상'이 원문 표현 |
+| Hajibaba, Grün, & Dolnicar (2020) IJCHM 32(4), 1393–1411, DOI 10.1108/IJCHM-02-2019-0137 | 초록: 안정성 = "stability of market segmentation solutions across repeated calculations", 이진 설문 자료, k-means + 변수 선택 + 전역 안정성 분석(부트스트랩) | 준형 님 설명(흔들림의 원인이 반복 계산) 맞음. 관광·호텔 학술지임을 서지에 반영 |
+| Jürgensmeier & Skiera (2025) Journal of Marketing, 1–25 (온라인 선게재, 권호 없음), DOI 10.1177/00222429251360772 | 초록에 "specification curve ... analyses". 본문: 자기우대 검정 방식, 종속변수 모형·변환, 고정효과, 표준오차의 모든 조합을 추정하는 사양 곡선(Simonsohn et al., 2020), "we are the first to implement such specification curve analysis in this context". 자료는 아마존(de·fr·uk) 검색 노출 | **사양 곡선 사용 확인**(arXiv 판에는 없던 내용). 회귀 모형 사양의 강건성 점검이라 서론 수정안의 "주로 회귀 추정치의 강건성 점검" 서술과 맞음 |
+| Boegershausen, Datta, Borah, & Stephen (2022) JM 86(5), 1–20 | 본문 전체에 'multiverse'·'specification curve' 없음. 대신 "How researchers resolve these trade-offs shapes the credibility of research findings"(웹 자료 수집 설계 결정이 연구 신뢰성을 좌우) | **"멀티버스로 보이라고 권고"는 원문에 없음** → 그 용도로는 인용 불가. "데이터 수집·처리 설계 결정이 결과의 신뢰성을 좌우한다"는 근거로는 쓸 수 있음 |
+| Dogan, Hiziroglu, Pisirgen, & Seymen (2025) WIREs DMKD 15, e1571, DOI 10.1002/widm.1571 | 본문: "56% of the studies neglecting reliability testing. This oversight could undermine the robustness of the research findings", "many studies do not provide sufficient details on the reliability and validity of their models, making it difficult to assess the robustness of their findings" | 인용 가능. 다만 지적 대상은 **모형의 신뢰도·타당도 점검 부족**이지 데이터 정제의 강건성이 아님 → "CLV 연구의 56%가 신뢰도 점검을 하지 않았다" 정도로 범위를 지켜 인용 |
+| Meister & Reinholtz (2025) JCR 52(4), 640–662, DOI 10.1093/jcr/ucaf008 | 본문: "We perform a specification curve analysis (Simonsohn, Simmons, and Nelson 2020) by running 3,840 variants of equation 5" (통제변수 포함·제외 조합) | **사양 곡선 사용 확인**. 역시 회귀 통제변수 강건성 |
+| Cummins (2026) AMPPS 9(3), 1–19, DOI 10.1177/25152459261461505 | 사양 곡선 그림 4개(모델·temperature/추론 강도·인구통계·척도 표집 조합, Study 2는 66개 설정) | 서지 확정(연도 2026으로 통일). RQ4 연결 용도 타당 |
+| Pham & Oh (2021) JCP, DOI 10.1002/jcpy.1209 (SSRN 3747616 원고판) | 원고판 표지에 "Vol. 21 (1), January 2021"로 적힘. 본문: 사전 등록보다 "multiverse analyses would generally be more useful" | 저자·DOI 확인. **권호 표기는 의심**: 원고판 표지는 21권이지만 JCP 2021년은 31권으로 보여, 출판본에서 권·쪽수 확인 필요. 주의: 이 글은 사전 등록에 비판적이므로, 인용한다면 "사전 등록만으로는 부족해 멀티버스로 보완했다"는 맥락으로 쓰는 것이 맞음 |
+
+남은 미확인: Salminen et al. (2023)의 전체 저자·권·쪽수(요약 기준), Inala et al.의 멀티버스 언급 문장, Fröberg & Rosengren, Olbrich & Lindenbeck.
