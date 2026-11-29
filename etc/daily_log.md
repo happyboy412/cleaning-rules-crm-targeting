@@ -51,3 +51,9 @@
 |---|---|---|---|---|---|
 | 10:58 | D17 계획서·원고에 D16 결과 반영: 기간 분할 7개 창(원고 4.7, 표 8·9), 독립 데이터 3종(4.8, 표 10), RQ4 API 설계(4.9, 모델 후보·미확정), 한계·사전 등록 문장 갱신 | 준형 님 요청(수정 내용이 문서에 반영됐는지) | etc/202232044_임준형_프로포절.docx, 202232044_임준형_Manuscript.docx, etc/deviation_log.md | fd315b9 | 후 |
 | 11:03 | 원고 생성 스크립트(make_manuscript.js)와 참고문헌 목록을 저장소에 보관. 저장소 사본으로 만든 원고 본문이 실제 원고와 같음을 확인 | 원고를 나중에 다시 만들 수 있게(코드 보관 규칙) | code/docs/make_manuscript.js, code/docs/refs.txt | 01256e7, 285b47c | 해당 없음 |
+
+## 2026-11-30 (월)
+
+| 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
+|---|---|---|---|---|---|
+| 00:35 | D18 지도교수 확인 반영: 독립 자료 구성 확정(CJ 주 재현, CDNOW·Olist 부록), Complete Journey 이용 조건 확인 기록, RQ4 설계 확정(4종 × 3수준 × 10회, 20회 확대 기준 사전 고정), API 실행기·일관성 지표 코드, 계획서·원고 갱신, 태그 prereg-v3 | 지도교수 피드백 | etc/data_license_check.md, etc/ai_experiment/RQ4_v3_design.md, rq4_config.json, plan_stage1.csv, code/19·20, 프로포절, Manuscript, code/docs/make_manuscript.js | (다음 커밋에 기록) | 해당 없음(RQ4 실행 전) |

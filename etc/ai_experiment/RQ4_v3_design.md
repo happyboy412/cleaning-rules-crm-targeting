@@ -1,4 +1,4 @@
-# RQ4 확대 설계안 (D16, 2026-11-26, 교수님 제안 반영, 확정 전)
+# RQ4 확대 설계 (D16 제안 → D18 확정, 2026-11-30 교수님 확인)
 
 교수님 제안: LLM 3~4종, 각 10회 이상, temperature 고정 반복 → 규칙 제안의 일관성 자체를 지표로.
 **결정 전까지 무료 웹 18회(D15 절차서)는 보류.** 설계가 확정되면 PROTOCOL.md를 고치고 태그 prereg-v3로 고정한 뒤 실행.
@@ -45,3 +45,18 @@
 2. API 키 발급과 결제 등록: Anthropic(Claude Console), OpenAI(Platform), Google AI Studio(Gemini, 무료 등급 있음), 필요하면 공개 모델용 1곳.
 3. 키를 채팅에 붙여 넣지 말고, 프로젝트 설정의 클라우드 환경에 환경 변수로 넣기: ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY. (환경 변수는 그 환경을 쓰는 사람과 명령이 읽을 수 있음. 새 세션부터 적용.)
 4. 예산 상한 정하기(예: $50). 각 콘솔에서 사용 한도를 걸어 두면 안전.
+
+## 6. 확정 사항 (D18, 2026-11-30, 교수님 답변 반영)
+- 모델 4종 × L1·L2·L3 × **10회(120회)를 먼저** 실행. 일관성 지표의 분산이 커서 결론이 흔들리면 **20회로 확대**(아래 규칙, 사전 고정).
+- 모델(설정 파일 etc/ai_experiment/rq4_config.json): Claude = claude-sonnet-5-5(추론 강도 high 명시, temperature는 API가 받지 않음),
+  GPT(OpenAI 중간 등급 현행 추론 모델, reasoning effort medium), Gemini(Google 중간 등급 현행 모델, temperature 1.0),
+  공개 가중치 = Gemma 계열 지시형(Gemini API, temperature 1.0). GPT·Gemini·Gemma의 정확한 모델 이름은 API 키가 준비되면
+  list-models로 확인해 설정 파일에 적고 frozen=true로 커밋(첫 실행 전, 수정 기록에 남김).
+- 기록(실행마다 etc/ai_experiment/api_runs/{run_id}.json): 응답이 알려 준 모델 버전 문자열, 실행 시작·종료 시각(UTC·KST),
+  샘플링 설정(temperature·추론 강도·최대 출력 길이), 프롬프트 파일 SHA-256, 설정 파일 SHA-256, 응답 원문, 토큰 수, SDK 버전.
+- 실행 순서: plan_stage1.csv(시드 20261130 = order_seed + 단계)로 모델·수준·반복을 섞음. 오류가 나면 자동 재시도 없이 멈추고 기록.
+- 실행기: code/19_rq4_api_runner.py. 일관성 지표·확대 판정: code/20_rq4_consistency.py.
+- 일관성 지표(셀 = 모델 × 수준): 결함별 제안 비율, 규칙 세트 쌍별 Jaccard 평균(실행 복원추출 부트스트랩 2,000회 95% 구간), Fleiss κ.
+- **20회 확대 규칙(한 번만 판정, 모든 셀 함께):** 1단계 결과에서 (a) 어떤 셀이든 Jaccard 95% 구간 폭 > 0.30, 또는
+  (b) L2·L3 셀에서 주요 결함 4개(취소, 비상품, 대량 수량, 중복) 중 하나라도 제안 비율이 0.4~0.6이면 plan_stage2.csv(반복 11~20)를 실행.
+- 채점은 모델명을 가린 채 기존 5범주(L1은 구체적/개념만/없음)로 하고, 처리 범주 목록은 첫 채점 전에 scoring/README로 고정.

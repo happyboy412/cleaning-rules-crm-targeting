@@ -120,3 +120,16 @@
 - 원고(202232044_임준형_Manuscript.docx, 같은 파일 재생성): 3.6에 추가 강건성 분석(탐색적) 항목, 3.7 수정 범위 D1~D17·prereg-v3 예정. 4.7 기간 분할 민감도(표 8 창별 포착률·정제 범위, 표 9 창별 규칙 효과), 4.8 독립 데이터 재현(표 10 세 자료 비교, 자료별 해석, 두 번째 자료 미확정 명시), RQ4는 4.9로 옮기고 API 설계(모델 후보, 미확정)로 할 일 갱신. 한계 세 항목(기간 분할, 주 자료 한 기업, LLM 설정 고정) 갱신.
 - 숫자는 모두 output/window_slide*.csv, output/external/*_metrics.csv에서 생성 스크립트가 직접 읽음(손으로 옮긴 값 없음).
 - 미확정으로 표기한 것: 두 번째 자료 선택, RQ4 모델 4종·반복 횟수, Complete Journey 이용 조건, prereg-v3 태그.
+
+## D18. 지도교수 확인 반영: 독립 자료 구성 확정, Complete Journey 이용 조건 확인, RQ4 설계 확정과 prereg-v3 (2026-11-30 KST, RQ4 API 실행 전)
+- 독립 자료 구성 확정(결과를 본 뒤 정한 구성이므로 '탐색적 추가 분석'): Complete Journey = 주 재현, CDNOW = 부록(BG/NBD 표준 자료), Olist = 반복 구매가 적은 자료의 경계 사례(부록).
+- Complete Journey 이용 조건 확인(2026-11-30): dunnhumby 이용 조건 "solely for research, personal or non-commercial purposes", 자료 소개 "Academic research on the effects of direct marketing to customers". 학술지 게재를 명시한 문구는 없음 → dunnhumby 서면 확인 필요(준형). 원자료 재배포 안 함. 기록: etc/data_license_check.md.
+  - 주의: 우리가 받은 경로(PyPI completejourney-py 0.1.0)의 현재 문서는 '교육용 모의 자료(801가구)'라고 적고 있으나, 받은 파일은 2,469가구·1,469,307행으로 R 패키지 completejourney의 실제 자료 규모와 같음. 원고에는 출처를 dunnhumby·R 패키지로 적고, 가능하면 dunnhumby 원파일로 다시 계산해 같은지 확인할 것.
+- RQ4 확정: 모델 4종 × L1~L3 × 10회(120회) 먼저. 20회 확대 기준을 실행 전에 고정: (a) 어떤 셀이든 규칙 세트 Jaccard 95% 구간 폭 > 0.30, (b) L2·L3에서 주요 결함 4개 중 하나의 제안 비율 0.4~0.6 → 모든 셀 20회(한 번만 판정).
+  - 기록 항목: 응답이 알려 준 모델 버전 문자열, 실행 시작·종료 시각(UTC·KST), 샘플링 설정(temperature·추론 강도·최대 출력 길이), 프롬프트·설정 파일 SHA-256, 응답 원문, 토큰 수, SDK 버전.
+  - 모델: Claude = claude-sonnet-5-5(추론 강도 high 명시). GPT·Gemini·Gemma는 API 키 준비 뒤 list-models로 확인해 rq4_config.json에 적고 frozen=true로 커밋(첫 실행 전, D19로 기록). 이 확정은 prereg-v3 뒤지만 응답을 보기 전.
+  - 코드: code/19_rq4_api_runner.py(계획·건식 점검·실행·모델 목록), code/20_rq4_consistency.py(일관성 지표·확대 판정, 자체 시험 통과). 실행 순서: etc/ai_experiment/plan_stage1.csv(시드 20261130).
+  - 실행기는 세 회사 SDK 호출 경로를 가짜 응답으로 점검함(실제 호출은 아직 없음, 키 미설정).
+- 계획서(같은 파일): 개정 2026-11-30, 사전 등록 문장(prereg-v3·탐색적 추가 분석), 독립 자료 구성·이용 조건, 4.6 조건(확정 설계·확대 기준), 재현성(기록 항목), 한계 표, 부록 B 행 추가.
+- 원고(같은 파일, code/docs/make_manuscript.js): 3.6에 탐색적 추가 분석 표기·자료 구성, '자료 이용 조건(확인일 2026-11-30)' 항목, RQ4 설계 항목; 3.7 prereg-v3; 4.8 자료 구성 확정; 4.9 보고 예정 항목.
+- 이 커밋에 태그 prereg-v3.
