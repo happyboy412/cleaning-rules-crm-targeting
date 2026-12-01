@@ -51,7 +51,6 @@ Python 3.11 이상에서 프로젝트 폴더를 기준으로 실행합니다. `l
     python code/27_verify_from_excel.py input_data/online_retail_II.xlsx output/verification/verify_from_excel.csv  # 독립 검증: 명세만으로 재구현
     python code/28_verify_equivalence_mc.py output/verification/verify_equivalence_mc.csv  # 독립 검증: 규칙 효과·TOST 재계산
     python code/29_short_history.py               # 이력이 짧은 고객 규칙 효과 구간·독립 자료 확인(탐색적, D24)
-    python code/docs/make_ecra_submission.py      # ECRA 제목 페이지·커버레터(익명 본문: ANON=1 node code/docs/make_manuscript_en.js ...)
 
 RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경 변수 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`에서만 읽으며, 코드나 기록에 남기지 않습니다.
 
@@ -74,13 +73,13 @@ RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경
 - 15 RQ1 규칙별 명단 교체, 16 기간 분할(학습 12개월·평가 6개월, 7개 창), 17 독립 자료 다운로드, 18 독립 자료 재현
 - 19 RQ4 API 실행기, 20 RQ4 일관성 지표, 21 RQ4 응답 가리기, 22 독립 자료 전체 파이프라인 부트스트랩, 23 영문 원고용 그림(저장된 결과로 다시 그림), 24 규칙 효과 동등성 검정(사후 결정, D20), 25 타깃 비율별 동등성(D22), 26 RQ4 비용 추정
 - 공통 모듈: `rules_config.py`(사전 고정 규칙 값), `cleaning.py`(취소 매칭), `targeting.py`(선정 방법·동점 처리), `bgnbd.py`(BG/NBD)
-- `docs/make_manuscript.js`, `docs/make_manuscript_en.js`: 결과 CSV를 읽어 한국어 원고와 영문판 docx를 만듦(표·숫자를 손으로 옮기지 않음)
+- 원고 생성 스크립트(결과 CSV를 읽어 원고 docx를 만드는 코드)는 원고 본문을 담고 있어 공개 저장소에 두지 않습니다(심사 전 원고 비공개).
 
 ## 폴더
 - `codebook/`: 변수 설명
 - `output/`: 코드가 만든 집계 결과와 그림. 대용량 중간 파일(`output/scenarios/`, `output/eval/`, `output/bootstrap/`, `*.parquet`)은 올리지 않으며 코드로 다시 만듭니다.
 - `etc/`: 계획서, 수정 기록, 날짜별 기록, 자료 이용 조건 확인, 독립 자료 명세, 참고문헌 점검, AI 실험 규약·프롬프트·채점 규약(`ai_experiment/`)
-- `202232044_임준형_Manuscript.docx`: 원고. 한 파일만 계속 고쳐 씁니다. `202232044_임준형_Manuscript_EN.docx`는 같은 결과 파일로 만든 영문판입니다(버전이 아니라 언어판).
+- 원고·투고 파일은 심사 전이라 이 저장소에 올리지 않습니다. 원고의 모든 표·수치는 `output/`의 결과 파일과 위 코드로 다시 만들 수 있습니다.
 
 ## 라이선스
 코드는 MIT 라이선스(`LICENSE`)를 따릅니다. 자료의 권리와 이용 조건은 각 배포처를 따릅니다.
