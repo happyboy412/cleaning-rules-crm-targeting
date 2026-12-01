@@ -65,3 +65,12 @@
 | 02:55 | 준형 님 선행연구 검색 정리의 서지·인용 용도 검토(원고·기존 파일 수정 없음, 검토 결과만 기록). 11/30 액션 아이템 초안 작성(메시지로 전달) | 준형 님 요청 | etc/literature_review_check_20261130.md | f6d94f5 | 해당 없음 |
 | 03:35 | 준형 님이 올린 원문 PDF 8편으로 선행연구 미확인 항목 재확인(사양 곡선·수치·인용 주장), 검토 파일 3절 추가. 원고 수정 없음 | 준형 님 요청 | etc/literature_review_check_20261130.md | d2b0d03 | 해당 없음 |
 | 11:50 | 준형 님 확인 서지로 참고문헌 교체(Ascarza·Li·Venkatesan·Wübben 확정, 11편 추가). 원고 서론 선행연구·연구 공백 문단 보강, 3.7 Pham & Oh 문장, 3.8 선행연구 검색 신설, 5.5 Petersen & Kumar 연결(Word·Google 문서 동일). 프로포절 선행연구·공백 문단과 참고문헌 수정. 연구설명 문서 11/27 이후 변경 반영(prereg-v3, dunnhumby 문의, RQ4 준비, 선행연구 검색, 남은 일) | 준형 님 요청 | code/docs/make_manuscript.js, code/docs/refs.txt, 원고, 프로포절, 연구설명 | b4c4002 |
+
+## 2026-12-01 (화)
+
+| 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
+|---|---|---|---|---|---|
+| 09:50 | 준형 님 확인 서지 반영 마무리: 앞서 빠진 4편(Fröberg & Rosengren 2020, Inala et al. 2024, Lindenbeck & Olbrich 2019, Olbrich & Lindenbeck 2016)을 원고 서론·참고문헌과 프로포절에 추가. Inala 저자 9인(arXiv), Lindenbeck DOI _17로 정정. 참고문헌 점검 기록에 준형 님 확인 결과 표 추가 | 준형 님 요청(확인 서지 반영) | code/docs/make_manuscript.js, code/docs/refs.txt, 프로포절, etc/reference_check_20261126.md | (아래) | 해당 없음 |
+| 09:50 | 원고 초록·7장 결론 작성(RQ4 문장은 자리 표시), Google 문서 Manuscript에 같은 내용 반영과 그림 2개 삽입(Drive 폴더에 그림 PNG 2개 업로드), Word와 Google 문서 본문 문단 170개 일치 확인 | 원고 마무리 | Manuscript(Word·Google 문서) | (아래) | 해당 없음 |
+| 09:50 | D19 독립 자료 3종 전체 파이프라인 부트스트랩 200회(선정 재적합 포함). 원표본 결과가 18과 같음을 먼저 확인. CJ BG/NBD 비상품 제외 −1.19%p [−2.01, −0.03]만 구간이 0 밖. 원고 4.8 문단 추가 | 연구 설명서 '남은 일' 항목 | code/22_external_bootstrap.py, output/external/external_bootstrap*.{md,csv}, etc/deviation_log.md | (아래) | 주 분석 변화 없음 |
+| 09:50 | 연구 설명서 12/1 기준 갱신(초록·결론, 부트스트랩 결과, 추가 서지, 남은 일), dunnhumby 재문의 영문 초안(12/7 이후 준형 님 발송용, 미발송) | 준형 님 요청 | etc/202232044_임준형_연구설명.docx, etc/dunnhumby_followup_draft.md | (아래) | 해당 없음 |

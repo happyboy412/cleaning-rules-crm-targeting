@@ -29,3 +29,21 @@
 ## 2026-11-30 재확인
 - Bendinelli et al. (2025): 확인 완료(위 표).
 - Ascarza (2018) 쪽수, Li et al. (2021) ICDE 쪽수·DOI, Venkatesan & Kumar (2004) DOI, Wübben & von Wangenheim (2008) 권호·쪽수·DOI: 다시 찾았으나 이 실행 환경에서 출판사 페이지(doi.org, SAGE), Crossref API, 대학 저장소(econbiz, mediaTUM, City 저장소)가 모두 막혀 확인하지 못함. **준형 님이 학교 도서관 DB(Web of Science·Scopus)나 Google Scholar에서 확인 필요.** 표시된 [확인 필요] 표기는 원고에 그대로 둠.
+
+## 2026-12-01 준형 님 확인 결과 반영 (도서관 DB·원문 확인, 2026-11-30 전달)
+위 표의 "확인 필요" 항목은 모두 준형 님 확인으로 해소됨. 참고문헌(code/docs/refs.txt)은 아래 서지로 확정(원고 반영 커밋 b4c4002, 추가 4건은 2026-12-01).
+
+| 문헌 | 확인 결과 | 상태 |
+|---|---|---|
+| Ascarza (2018) JMR 55(1) | 쪽수 80–98 일치, DOI 10.1509/jmr.16.0163 | 확정 |
+| Li et al. (2021) CleanML, ICDE | 쪽수 13–24, DOI 10.1109/ICDE51399.2021.00009. 제목은 "CleanML: A **study** for evaluating …"이 맞음(IEEE Xplore 제목 2026-12-01 확인). 위 표의 '제목 고침(Benchmark)' 판단은 틀렸음 | 확정 |
+| Venkatesan & Kumar (2004) JM 68(4), 106–125 | DOI 10.1509/jmkg.68.4.106.42728 | 확정 |
+| Wübben & von Wangenheim (2008) JM | 72(3), 82–93, DOI 10.1509/jmkg.72.3.082 | 확정 |
+| Pham & Oh (2021) JCP | 원고판 표기 21(1)은 오기, 출판본 31(1), 163–176, DOI 10.1002/jcpy.1209 | 확정 |
+| Salminen et al. (2023) J Marketing Analytics | 저자 4인(Salminen, Mustak, Sufyan, Jansen), 11(4), 677–692 | 확정 |
+| Inala et al. (2024) arXiv:2409.18475 | 멀티버스 분석 언급 문장 p. 10, 4.2절(Hypothesis exploration)에 있음(준형 님 확인). **저자는 9인**(Inala, Wang, Drucker, Ramos, Dibia, Riche, Brown, Marshall, Gao; arXiv 초록 페이지 2026-12-01 확인). 전달받은 4인 표기(Inala, Ramos, Jang, Wang)와 달라 arXiv 표기를 씀 | 확정(저자 표기 수정) |
+| Fröberg & Rosengren (2020) SSRN 3772725 | 작업 논문, 원문 확보(준형 님). SSRN 페이지는 이 환경에서 접근 불가 | 확정(준형 님 확인 기준) |
+| Olbrich & Lindenbeck (2016) IMTC 15th, Venice, pp. 1–9 | 원문 확보(준형 님). DOI 없음 | 확정(준형 님 확인 기준) |
+| Lindenbeck & Olbrich (2019) AMS WMC 2018 프로시딩, Springer, pp. 55–67 | 쪽수 일치. **DOI는 …02568-7_17이 맞음**(전달받은 _16은 같은 책의 다른 장 "New Dimensions of Postpurchase Behavior …"으로 연결됨; Springer 장 페이지 2026-12-01 확인). 초록: 독일 보험사 고객 자료, 행동 자료가 인구통계 자료보다 예측력이 높음 | 확정(DOI 수정) |
+
+원고 인용 위치(2026-12-01 추가 4건): 서론 1문단(Fröberg & Rosengren), 서론 1문단 끝(Lindenbeck & Olbrich, Olbrich & Lindenbeck), 서론 3문단 LLM 문장(Inala et al.). Fröberg & Rosengren과 Olbrich & Lindenbeck(2016)은 원문을 이 환경에서 읽지 못해 제목 수준의 중립적 문장으로만 인용함 → 원문과 맞는지 준형 님 최종 확인 권장.
