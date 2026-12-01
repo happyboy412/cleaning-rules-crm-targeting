@@ -54,3 +54,8 @@ prereg-v1(dac9798) 계획서와 rules_config.py를 현재와 비교했다.
 - 원고 4.5 타깃 비율 문단(한·영) 사실 오류 정정(L1). 수치 변화 없음.
 - 계획서·연구설명의 옛 커밋 번호 19곳을 공개 저장소 번호로 교체(L2).
 - 검증 코드 code/27_verify_from_excel.py, code/28_verify_equivalence_mc.py와 결과 output/verification/ 추가.
+
+## 6. 확인 후 반영(같은 날)
+
+- H1·H2·H3·H4(원고 서술 부분)·H5(초록 단축: 한 939자, 영 232단어)·M1~M5를 한·영 원고와 Google 문서에 반영. 수치 변화 없음. 내용은 수정 기록 D23 '반영' 항목.
+- H6(RQ4)은 API 예산 답을 기다림. L3은 그대로 둠.
