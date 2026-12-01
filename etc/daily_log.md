@@ -94,4 +94,4 @@
 
 | 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
 |---|---|---|---|---|---|
-| 00:30 | D25 이력 짧은 고객·동등 아님 효과 표현 수위 조정(점추정·구간 명시, 한계 항목 추가), 영문판 심사 시각 보완(지도교수 언급 삭제 등), RQ4 실행기 freeze·mock-test 추가(모의 120회 통과), 교수님 확인 요청 문서 | 준형 님 요청(미팅 전 보완) | code/19_rq4_api_runner.py, code/docs/make_manuscript(_en).js, code/docs/make_ecra_submission.py, etc/ai_experiment/RQ4_readiness.md, etc/submission/ECRA/, etc/deviation_log.md | (커밋 후 기입) | 후(수치 변화 없음) |
+| 00:30 | D25 이력 짧은 고객·동등 아님 효과 표현 수위 조정(점추정·구간 명시, 한계 항목 추가), 영문판 심사 시각 보완(지도교수 언급 삭제 등), RQ4 실행기 freeze·mock-test 추가(모의 120회 통과), 교수님 확인 요청 문서 | 준형 님 요청(미팅 전 보완) | code/19_rq4_api_runner.py, code/docs/make_manuscript(_en).js, code/docs/make_ecra_submission.py, etc/ai_experiment/RQ4_readiness.md, etc/submission/ECRA/, etc/deviation_log.md | 239ecbe | 후(수치 변화 없음) |
