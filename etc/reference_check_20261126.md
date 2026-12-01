@@ -47,3 +47,9 @@
 | Lindenbeck & Olbrich (2019) AMS WMC 2018 프로시딩, Springer, pp. 55–67 | 쪽수 일치. **DOI는 …02568-7_17이 맞음**(전달받은 _16은 같은 책의 다른 장 "New Dimensions of Postpurchase Behavior …"으로 연결됨; Springer 장 페이지 2026-12-01 확인). 초록: 독일 보험사 고객 자료, 행동 자료가 인구통계 자료보다 예측력이 높음 | 확정(DOI 수정) |
 
 원고 인용 위치(2026-12-01 추가 4건): 서론 1문단(Fröberg & Rosengren), 서론 1문단 끝(Lindenbeck & Olbrich, Olbrich & Lindenbeck), 서론 3문단 LLM 문장(Inala et al.). Fröberg & Rosengren과 Olbrich & Lindenbeck(2016)은 원문을 이 환경에서 읽지 못해 제목 수준의 중립적 문장으로만 인용함 → 원문과 맞는지 준형 님 최종 확인 권장.
+
+### 2026-12-01 원문 대조 완료 (준형 님, 원문 PDF)
+- Fröberg & Rosengren (2020): 원문 p. 2 초록, pp. 5–6. 오프라인 소매(식료품·뷰티·약국)에서 관리자 휴리스틱과 자동화 머신러닝의 단기 고객 가치 예측 비교 → 서론 문장과 일치.
+- Lindenbeck & Olbrich (2019): 초록 "behavioral data achieve better predictability than demographic data" → 서론 문장과 일치, 저자 순서·연도 일치.
+- Olbrich & Lindenbeck (2016): 제목·초록·결론(pp. 1, 6–7), 과거 매출을 단순 합산하지 않고 코호트별로 세분해 보아야 한다는 주장 → 서론 문장과 일치.
+- 결론: 서론 인용 문장 수정 없음. 위 '제목 수준 인용' 주의 사항은 해소됨.

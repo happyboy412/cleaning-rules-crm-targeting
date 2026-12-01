@@ -74,3 +74,4 @@
 | 09:50 | 원고 초록·7장 결론 작성(RQ4 문장은 자리 표시), Google 문서 Manuscript에 같은 내용 반영과 그림 2개 삽입(Drive 폴더에 그림 PNG 2개 업로드), Word와 Google 문서 본문 문단 170개 일치 확인 | 원고 마무리 | Manuscript(Word·Google 문서) | 836f2f0 | 해당 없음 |
 | 09:50 | D19 독립 자료 3종 전체 파이프라인 부트스트랩 200회(선정 재적합 포함). 원표본 결과가 18과 같음을 먼저 확인. CJ BG/NBD 비상품 제외 −1.19%p [−2.01, −0.03]만 구간이 0 밖. 원고 4.8 문단 추가 | 연구 설명서 '남은 일' 항목 | code/22_external_bootstrap.py, output/external/external_bootstrap*.{md,csv}, etc/deviation_log.md | 836f2f0 | 주 분석 변화 없음 |
 | 09:50 | 연구 설명서 12/1 기준 갱신(초록·결론, 부트스트랩 결과, 추가 서지, 남은 일), dunnhumby 재문의 영문 초안(12/7 이후 준형 님 발송용, 미발송) | 준형 님 요청 | etc/202232044_임준형_연구설명.docx, etc/dunnhumby_followup_draft.md | 836f2f0 | 해당 없음 |
+| 10:21 | 서론 추가 인용 3건(Fröberg & Rosengren 2020, Lindenbeck & Olbrich 2019, Olbrich & Lindenbeck 2016) 원문 PDF 대조 결과 기록(모두 일치, 원고 수정 없음) | 준형 님 원문 대조 | etc/reference_check_20261126.md | (아래) | 해당 없음 |
