@@ -17,3 +17,4 @@ Drive 폴더(202232044_임준형) 하위: Code, Codebook_for_inputdata, Input_da
 | 2026-12-01 | Other Materials | Manuscript_EN.docx(1duvxZIvIUtsEwVeI9OJB2cTGmvuBD1DQ)·프로포절_2026-12-01개정.docx(1Z0ey3yu6qr3FXOVzo_w_HJNZEyavpcxX) 교체(이전본 휴지통) | 2c1dc6e |
 | 2026-12-01 | Code | 25_sensitivity_equivalence.py·26_rq4_cost_estimate.py 추가, make_manuscript.js·make_manuscript_en.js·README.md 교체(이전본 휴지통) | 0c6e832 |
 | 2026-12-01 | Other Materials | Manuscript_EN.docx(1BX8zqeRXCniqkyMKipWwkpEpggM10KE9)·프로포절_2026-12-01개정.docx(12KPbx9u74StOpkI42e4pchVOUD-owxnx) 교체, 투고부속자료_초안.docx(1lGbzAg_4hzIAWoO51CGgEIfykH3QbJ0E) 추가 | 0c6e832 |
+| 2026-12-01 | Code·Other Materials | 27_verify_from_excel.py·28_verify_equivalence_mc.py 추가, make_manuscript.js·make_manuscript_en.js·README.md 교체, Manuscript_EN.docx(1VBRwmDi1LrfFWPUlwnKqzYPzHmCVK4tC)·프로포절_2026-12-01개정.docx(1tg7etTOGLPCBkgRAZoD_SgNJiqvsqLZM)·연구설명.docx(1QzOrlXTp3Kw6zroDla0iw_bu_uM6M_wE) 교체(이전본 휴지통) | d5f28c3 |
