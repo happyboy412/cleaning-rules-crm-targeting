@@ -1,0 +1,13 @@
+# Google Drive 업로드 기록 (최신 파일 올리는 법)
+
+Drive 폴더(202232044_임준형) 하위: Code, Codebook_for_inputdata, Input_data, Other Materials.
+커넥터는 자기가 만든 파일만 고칠 수 있고 내용 덮어쓰기는 안 됨 → 코드가 바뀌면 해당 Drive 파일을 휴지통으로 보내고 같은 이름으로 다시 올림.
+원자료(xlsx 등)는 올리지 않음(코드 00·17로 받음). 루트의 프로포절 docx(11/29 업로드)와 Manuscript·회의록 Google 문서는 준형 님이 만든 파일이라 커넥터로 교체 불가.
+
+| 날짜 | 올린 곳 | 파일 | 기준 커밋 |
+|---|---|---|---|
+| 2026-12-01 | Code | code/*.py 24개(00~22, bgnbd, cleaning, rules_config, targeting), make_manuscript.js, refs.txt, README.md | ecb369a |
+| 2026-12-01 | Codebook_for_inputdata | codebook.md | ecb369a |
+| 2026-12-01 | Input_data | download_log.txt, external_download_log.txt(SHA-256 기록, 원자료 아님) | ecb369a |
+| 2026-12-01 | Other Materials | 연구설명.docx, 프로포절_2026-12-01개정.docx(루트의 11/29본을 대체하는 최신본) | ecb369a |
+| 2026-12-01 | Other Materials | 그림1_사양곡선.png, 그림2_변동크기.png(Google 문서 원고 삽입용) | 836f2f0 |
