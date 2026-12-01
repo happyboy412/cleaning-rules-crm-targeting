@@ -95,4 +95,4 @@
 | 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
 |---|---|---|---|---|---|
 | 00:30 | D25 이력 짧은 고객·동등 아님 효과 표현 수위 조정(점추정·구간 명시, 한계 항목 추가), 영문판 심사 시각 보완(지도교수 언급 삭제 등), RQ4 실행기 freeze·mock-test 추가(모의 120회 통과), 교수님 확인 요청 문서 | 준형 님 요청(미팅 전 보완) | code/19_rq4_api_runner.py, code/docs/make_manuscript(_en).js, code/docs/make_ecra_submission.py, etc/ai_experiment/RQ4_readiness.md, etc/submission/ECRA/, etc/deviation_log.md | 239ecbe | 후(수치 변화 없음) |
-| 00:20 | 나머지 자료 정합: 계획서 부록 B에 D25 행 추가(D1~D25), 연구설명에 D20~D25 변경 요약 추가, 이전 투고부속자료 초안에 'ECRA 파일로 대체' 표시, ECRA 점검표에 저장소 공개 전환 순서 기록 | 준형 님 확인 요청 | etc/202232044_임준형_프로포절.docx, etc/202232044_임준형_연구설명.docx, etc/submission/202232044_임준형_투고부속자료_초안.docx, etc/submission/ECRA/ECRA_checklist.md | (커밋 후 기입) | 후(수치 변화 없음) |
+| 00:20 | 나머지 자료 정합: 계획서 부록 B에 D25 행 추가(D1~D25), 연구설명에 D20~D25 변경 요약 추가, 이전 투고부속자료 초안에 'ECRA 파일로 대체' 표시, ECRA 점검표에 저장소 공개 전환 순서 기록 | 준형 님 확인 요청 | etc/202232044_임준형_프로포절.docx, etc/202232044_임준형_연구설명.docx, etc/submission/202232044_임준형_투고부속자료_초안.docx, etc/submission/ECRA/ECRA_checklist.md | 27532e0 | 후(수치 변화 없음) |
