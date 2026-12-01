@@ -26,3 +26,21 @@
 2. `19 list-models` → rq4_config.json model_id 기입 → `19 smoke`(약 $0.3) → 실패 시 설정만 수정
 3. `19 run --stage 1 --dry-run` 재확인 → frozen=true 커밋(수정 기록) → 교수님 예산 답변 뒤 `19 run --stage 1`
 4. `21 blind` → 채점(두 번째 채점자 30%) → `21 unblind` → `20` 확대 판정
+
+## 추가 점검 (2026-12-01 밤, D25)
+| 항목 | 결과 |
+|---|---|
+| 키 없이 전체 경로 점검 | `19 mock-test` 추가: 가짜 SDK로 회사별 호출 함수(Anthropic·OpenAI·Google 2종)를 거쳐 plan_stage1 120회를 임시 폴더에 기록 → 필수 기록 항목(설정, 프롬프트·설정 SHA-256, 시작 시각 UTC·KST, 응답 모델 버전, SDK, 1·2턴 원문) 누락 0 → `21 blind`로 가린 응답 120개 생성까지 통과. 실제 api_runs 폴더는 건드리지 않음 |
+| 모델 ID·실행일 고정 | `19 freeze --ids claude=…,gpt=…,gemini=…,gemma=…` 추가: 4종 ID 기입, frozen=true, 고정 시각(UTC·KST)을 rq4_config.json에 기록. 응답을 보기 전에 실행하고 바로 커밋 |
+| 요청 설정 검사 | 가짜 SDK가 요청마다 확인: Claude는 adaptive thinking·effort 지정·temperature 미전송, OpenAI는 store=false, Google 2종은 temperature 1.0 |
+
+### 위험: Gemma 입력 길이
+- L2·L3 프롬프트는 각각 약 86,000·88,000자(표본 CSV 포함)로 수만 토큰 규모. Gemini API의 Gemma는 분당 입력 토큰 한도가 작게 걸려 있을 수 있어 L2·L3 요청이 거절될 가능성 있음(한도 수치는 키 확보 뒤 콘솔에서 확인).
+- 대응(응답 보기 전에 정하고 수정 기록에 남김): ① `19 smoke --models gemma`가 아니라 실제 L2 길이로 1회 시험해야 확인 가능하므로, frozen 전 L2 프롬프트 1회 호출을 "길이 점검"으로만 하고 응답은 분석에서 제외 ② 거절되면 같은 Gemma 가중치를 다른 호스팅(예: Vertex AI, 저가 추론 API)으로 호출하는 경로 추가 ③ 그래도 안 되면 공개 모델을 다른 계열로 바꾸는 것은 교수님 확인 필요.
+
+## 실행 당일 순서 (키 받은 뒤, 약 30분)
+1. 환경 변수 3개 등록 → `python code/19_rq4_api_runner.py list-models`
+2. 모델 ID 결정 → `freeze --ids ...` → `git commit`(수정 기록 D번호)
+3. `smoke` (모델당 1회, 약 $0.3) → 실패 시 설정만 고치고 다시 freeze
+4. `run --stage 1 --dry-run` → `run --stage 1` (120회)
+5. `python code/21_rq4_blind.py blind` → 채점 → `unblind` → `python code/20_rq4_consistency.py`

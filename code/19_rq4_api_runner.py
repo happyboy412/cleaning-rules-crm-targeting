@@ -13,6 +13,8 @@
   python code/19_rq4_api_runner.py run --stage 1 --dry-run # 요청 내용만 점검, 호출 안 함
   python code/19_rq4_api_runner.py run --stage 1 [--limit N]
   python code/19_rq4_api_runner.py smoke [--models claude,gpt]  # 소량 호출로 파이프라인만 검증 (D21, 키 필요)
+  python code/19_rq4_api_runner.py freeze --ids claude=...,gpt=...,gemini=...,gemma=...  # 모델 ID·고정일 기록, frozen=true (D25)
+  python code/19_rq4_api_runner.py mock-test               # 키 없이 회사별 호출 코드 경로 전체 점검(가짜 SDK, 임시 폴더) (D25)
 API 키는 환경 변수(ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY)에서만 읽는다. 코드·기록에 키를 쓰지 않는다.
 """
 import argparse, csv, datetime as dt, hashlib, json, os, random, sys, time
@@ -201,6 +203,98 @@ def smoke(keys):
     print(f'소량 검증 {n}건 실행: ' + ('실행 없음(키·model_id 확인)' if n == 0 else '통과' if ok_all else '실패 항목 있음'))
 
 
+def freeze(ids):
+    """model_id 4개를 적고 frozen=true, 고정 시각(UTC·KST)을 기록(D25). 응답을 보기 전에 실행하고 바로 커밋한다."""
+    p = AI / 'rq4_config.json'
+    cfg = json.loads(p.read_text(encoding='utf-8'))
+    pairs = dict(x.split('=', 1) for x in ids.split(',') if x)
+    keys = {m['key'] for m in cfg['models']}
+    if set(pairs) != keys:
+        sys.exit(f'모델 4종 모두 필요: {sorted(keys)} (받은 것 {sorted(pairs)})')
+    for m in cfg['models']:
+        m['model_id'] = pairs[m['key']]
+    now = dt.datetime.now(dt.timezone.utc)
+    cfg['frozen'] = True
+    cfg['frozen_at_utc'], cfg['frozen_at_kst'] = now.isoformat(), now.astimezone(KST).isoformat()
+    p.write_text(json.dumps(cfg, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print('고정:', pairs, cfg['frozen_at_kst'], '→ 바로 git commit 하고 수정 기록에 남길 것')
+
+
+def _install_fake_sdks():
+    """키 없이 호출 코드 경로를 점검하기 위한 가짜 SDK(응답 구조만 흉내 냄). 실제 API 동작을 보장하지는 않는다."""
+    import types as T
+    class Obj(dict):
+        __getattr__ = dict.get
+        def model_dump(self, **k): return dict(self)
+    # anthropic
+    an = T.ModuleType('anthropic'); an.__version__ = 'fake'
+    class AMsgs:
+        def create(self, **kw):
+            assert kw['model'] and kw['max_tokens'] and kw['output_config']['effort'] and kw['thinking']['type'] == 'adaptive'
+            assert 'temperature' not in kw
+            last = kw['messages'][-1]['content']
+            return Obj(stop_reason='end_turn', model=kw['model'] + '-served',
+                       content=[Obj(type='thinking', thinking='...'), Obj(type='text', text='MOCK rules' if 'recognize' not in str(last) else 'MOCK: Online Retail II')])
+    class AC:
+        def __init__(self): self.messages = AMsgs(); self.models = Obj(list=lambda: [Obj(id='fake-claude')])
+    an.Anthropic = AC
+    # openai
+    oa = T.ModuleType('openai'); oa.__version__ = 'fake'
+    class OResp:
+        def create(self, **kw):
+            assert kw['model'] and kw['max_output_tokens'] and kw['store'] is False
+            last = kw['input'][-1]['content']
+            return Obj(model=kw['model'] + '-served', output_text='MOCK rules' if 'recognize' not in last else 'MOCK: no')
+    class OC:
+        def __init__(self): self.responses = OResp(); self.models = Obj(list=lambda: [Obj(id='fake-gpt')])
+    oa.OpenAI = OC
+    # google.genai
+    g = T.ModuleType('google'); gg = T.ModuleType('google.genai'); gt = T.ModuleType('google.genai.types')
+    class Part(Obj):
+        def __init__(self, text=None): super().__init__(text=text)
+    class Content(Obj):
+        def __init__(self, role=None, parts=None): super().__init__(role=role, parts=parts)
+    class GenerateContentConfig(Obj):
+        def __init__(self, **k): super().__init__(**k)
+    class ThinkingConfig(Obj):
+        def __init__(self, **k): super().__init__(**k)
+    gt.Part, gt.Content, gt.GenerateContentConfig, gt.ThinkingConfig = Part, Content, GenerateContentConfig, ThinkingConfig
+    class GModels:
+        def generate_content(self, model, contents, config):
+            assert model and config['max_output_tokens'] and config.get('temperature') == 1.0
+            last = contents[-1]['parts'][0]['text']
+            return Obj(text='MOCK rules' if 'recognize' not in last else 'MOCK: maybe', model_version=model + '-served')
+        def list(self): return [Obj(name='fake-gemini')]
+    class GC:
+        def __init__(self): self.models = GModels()
+    gg.Client, gg.types = GC, gt
+    g.genai = gg
+    sys.modules.update({'anthropic': an, 'openai': oa, 'google': g, 'google.genai': gg, 'google.genai.types': gt})
+
+
+def mock_test():
+    """가짜 SDK로 plan의 120회 전체를 임시 폴더에 실행 → 기록 항목 점검 → 21 blind까지 연결 확인(D25)."""
+    import tempfile, importlib.util
+    global RUNS, CFG
+    _install_fake_sdks()
+    td = Path(tempfile.mkdtemp())
+    RUNS = td / 'api_runs'
+    CFG = dict(CFG, frozen=True, pause_seconds=0,
+               models=[dict(m, model_id=m['model_id'] if not m['model_id'].startswith('TBD') else f"fake-{m['key']}") for m in CFG['models']])
+    run(1, False, 0)
+    recs = [json.loads(p.read_text(encoding='utf-8')) for p in sorted(RUNS.glob('*.json'))]
+    need = ['run_id', 'settings', 'prompt_sha256', 'config_sha256', 'started_utc', 'started_kst', 'served_model', 'answer', 'recognition', 'sdk', 'turn1', 'turn2']
+    bad = [(r['run_id'], k) for r in recs for k in need if not r.get(k)]
+    cells = {(r['model_key'], r['level']) for r in recs}
+    assert len(recs) == 120 and not bad and len(cells) == 12, (len(recs), bad[:5], len(cells))
+    spec = importlib.util.spec_from_file_location('b21', ROOT / 'code' / '21_rq4_blind.py')
+    b21 = importlib.util.module_from_spec(spec); spec.loader.exec_module(b21)
+    b21.blind(runs=RUNS, sc=td / 'scoring')
+    n_blind = len(list((td / 'scoring' / 'blind').glob('*.md')))
+    assert n_blind == 120, n_blind
+    print(f'mock-test ok: 120회 기록(모델 4 × 수준 3 × 10회), 필수 항목 누락 0, 가리기 파일 {n_blind}개 ({td})')
+
+
 def list_models():
     if os.environ.get('ANTHROPIC_API_KEY'):
         import anthropic
@@ -215,7 +309,8 @@ def list_models():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['plan', 'run', 'list-models', 'smoke'])
+    ap.add_argument('cmd', choices=['plan', 'run', 'list-models', 'smoke', 'freeze', 'mock-test'])
+    ap.add_argument('--ids', default='', help='freeze: claude=...,gpt=...,gemini=...,gemma=...')
     ap.add_argument('--stage', type=int, default=1, choices=[1, 2])
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--limit', type=int, default=0)
@@ -225,6 +320,10 @@ if __name__ == '__main__':
         make_plan(a.stage)
     elif a.cmd == 'run':
         run(a.stage, a.dry_run, a.limit)
+    elif a.cmd == 'freeze':
+        freeze(a.ids)
+    elif a.cmd == 'mock-test':
+        mock_test()
     elif a.cmd == 'smoke':
         smoke([k for k in a.models.split(',') if k])
     else:

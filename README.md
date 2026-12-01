@@ -57,6 +57,8 @@ RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경
 
     python code/19_rq4_api_runner.py list-models
     python code/19_rq4_api_runner.py smoke        # 소량 호출 검증(연구 프롬프트 없음, etc/ai_experiment/SMOKE_TEST.md)
+    python code/19_rq4_api_runner.py mock-test    # 키 없이 회사별 호출 경로 120회 모의 점검(D25)
+    python code/19_rq4_api_runner.py freeze --ids claude=...,gpt=...,gemini=...,gemma=...  # 모델 ID·고정 시각 기록(D25)
     python code/19_rq4_api_runner.py plan --stage 1
     python code/19_rq4_api_runner.py run --stage 1 --dry-run
     python code/19_rq4_api_runner.py run --stage 1

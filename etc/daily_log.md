@@ -89,3 +89,9 @@
 | 16:30 | D23 독립 검증: 01→05→07·08을 원본 엑셀부터 별도 폴더에서 재실행(metrics.csv·부트스트랩 복제 완전 일치), 명세만으로 새로 구현한 code/27로 포착률 30개 차이 0, code/28로 규칙 효과·TOST 30개 일치와 판정 안정성 확인. 원고 4.5(한·영·Google 문서) 타깃 비율 동등성 문장 사실 오류 정정, 계획서·연구설명 옛 커밋 번호 교체, 발견 목록 작성(해석 변경 권고는 확인 대기) | 준형 님 요청(완성 전 오류 점검) | code/27_verify_from_excel.py, code/28_verify_equivalence_mc.py, output/verification/, etc/review_independent_20261201.md, code/docs/make_manuscript*.js, Manuscript(Word·EN·Google 문서), 계획서, 연구설명, README.md | d5f28c3 | 수치 변화 없음 |
 | 17:30 | D23 권고 6건 반영: 설계상 0인 효과 6개 구분(24개 중 20개 병기), 다중 비교 명시·단일 구간 근거 삭제, BG/NBD 취소 효과 10% 명단 한정, 한계에 사전 고정이 제3자 등록이 아님을 명시, 사전 등록 보고 항목 3.5 추가, 방법·자료 인용 6편 추가, 초록 단축(한 939자·영 232단어). 한·영 원고·Google 문서 동기화와 Word 대조 일치 | 준형 님 판단 위임 후 확정 | code/docs/make_manuscript*.js, code/docs/refs.txt, Manuscript(Word·EN·Google 문서), etc/deviation_log.md, etc/review_independent_20261201.md | 7a5563a | 수치 변화 없음 |
 | 23:50 | D24 교수님 피드백 반영: 핵심 메시지를 "평균은 작지만 특정 방법-규칙 조합·이력이 짧은 고객에서는 큼 → 관리 우선순위"로 한·영 초록·기여·결론·Highlights·5.4 재정비. 이력이 짧은 고객 부트스트랩 구간(탐색적 명시)과 독립 자료 확인(CDNOW·CJ 분석 불가, Olist 동등 아님 4/30 모두 취소·비상품). 허용 범위 표 4a(0.5·1·2%p)·근거 방법 절 선제시·같은 규칙 문장. ECRA 형식(초록 231단어, 키워드 7, 서론 전자상거래 문단, 익명 본문·제목 페이지·커버레터·점검표) | 지도교수 피드백 2건, 목표 학술지 ECRA 결정 | code/29_short_history.py, code/docs/make_ecra_submission.py, code/docs/make_manuscript(_en).js, output/short_history.*, etc/submission/ECRA/, README.md, etc/deviation_log.md | 0ad061e | 후(탐색적) |
+
+## 2026-12-02 (수)
+
+| 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
+|---|---|---|---|---|---|
+| 00:30 | D25 이력 짧은 고객·동등 아님 효과 표현 수위 조정(점추정·구간 명시, 한계 항목 추가), 영문판 심사 시각 보완(지도교수 언급 삭제 등), RQ4 실행기 freeze·mock-test 추가(모의 120회 통과), 교수님 확인 요청 문서 | 준형 님 요청(미팅 전 보완) | code/19_rq4_api_runner.py, code/docs/make_manuscript(_en).js, code/docs/make_ecra_submission.py, etc/ai_experiment/RQ4_readiness.md, etc/submission/ECRA/, etc/deviation_log.md | (커밋 후 기입) | 후(수치 변화 없음) |
