@@ -46,6 +46,8 @@ Python 3.11 이상에서 프로젝트 폴더를 기준으로 실행합니다. `l
     python code/18_external_replication.py
     python code/22_external_bootstrap.py          # 독립 자료 부트스트랩 200회(복제값 external_bootstrap_reps.csv 포함)
     python code/24_equivalence.py                 # 규칙 효과 동등성 검정(±1%p, TOST·95% 구간)
+    python code/25_sensitivity_equivalence.py     # 타깃 비율 5·10·20% 동등성(탐색적)
+    python code/26_rq4_cost_estimate.py           # RQ4 비용 추정(API 호출 없음)
 
 RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경 변수 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`에서만 읽으며, 코드나 기록에 남기지 않습니다.
 
@@ -64,7 +66,7 @@ RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경
 - 08 부트스트랩 구간·분해 회귀·사양 곡선·민감도, 09 교체 고객, 10 추가 분석(늦게 처음 관측된 고객, Gamma-Gamma, 무작위 삭제 대조)
 - 11 LLM 프롬프트(L2·L3), 12 취소 후 재주문(탐색적), 13 변동 크기 비교, 14 pandas만으로 독립 재계산해 대조
 - 15 RQ1 규칙별 명단 교체, 16 기간 분할(학습 12개월·평가 6개월, 7개 창), 17 독립 자료 다운로드, 18 독립 자료 재현
-- 19 RQ4 API 실행기, 20 RQ4 일관성 지표, 21 RQ4 응답 가리기, 22 독립 자료 전체 파이프라인 부트스트랩, 23 영문 원고용 그림(저장된 결과로 다시 그림), 24 규칙 효과 동등성 검정(사후 결정, D20)
+- 19 RQ4 API 실행기, 20 RQ4 일관성 지표, 21 RQ4 응답 가리기, 22 독립 자료 전체 파이프라인 부트스트랩, 23 영문 원고용 그림(저장된 결과로 다시 그림), 24 규칙 효과 동등성 검정(사후 결정, D20), 25 타깃 비율별 동등성(D22), 26 RQ4 비용 추정
 - 공통 모듈: `rules_config.py`(사전 고정 규칙 값), `cleaning.py`(취소 매칭), `targeting.py`(선정 방법·동점 처리), `bgnbd.py`(BG/NBD)
 - `docs/make_manuscript.js`, `docs/make_manuscript_en.js`: 결과 CSV를 읽어 한국어 원고와 영문판 docx를 만듦(표·숫자를 손으로 옮기지 않음)
 
