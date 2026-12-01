@@ -13,3 +13,5 @@ Drive 폴더(202232044_임준형) 하위: Code, Codebook_for_inputdata, Input_da
 | 2026-12-01 | Other Materials | 그림1_사양곡선.png, 그림2_변동크기.png(Google 문서 원고 삽입용) | 836f2f0 |
 | 2026-12-01 | Code | README.md 교체(이전본 휴지통), make_manuscript_en.js, 23_figures_en.py | 5484e9b |
 | 2026-12-01 | Other Materials | 202232044_임준형_Manuscript_EN.docx(영문판) | 5484e9b |
+| 2026-12-01 | Code | 19_rq4_api_runner.py·22_external_bootstrap.py·make_manuscript.js·make_manuscript_en.js·README.md 교체(이전본 휴지통), 24_equivalence.py 추가 | 2c1dc6e |
+| 2026-12-01 | Other Materials | Manuscript_EN.docx(1duvxZIvIUtsEwVeI9OJB2cTGmvuBD1DQ)·프로포절_2026-12-01개정.docx(1Z0ey3yu6qr3FXOVzo_w_HJNZEyavpcxX) 교체(이전본 휴지통) | 2c1dc6e |
