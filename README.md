@@ -51,19 +51,21 @@ Python 3.11 이상에서 프로젝트 폴더를 기준으로 실행합니다. `l
     python code/27_verify_from_excel.py input_data/online_retail_II.xlsx output/verification/verify_from_excel.csv  # 독립 검증: 명세만으로 재구현
     python code/28_verify_equivalence_mc.py output/verification/verify_equivalence_mc.csv  # 독립 검증: 규칙 효과·TOST 재계산
     python code/29_short_history.py               # 이력이 짧은 고객 규칙 효과 구간·독립 자료 확인(탐색적, D24)
+    python code/30_rq4_capture_link.py --selftest # RQ4 규칙 → 포착률·과잉 정제 (기준 규칙 재현 점검, D26)
 
 RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경 변수 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`에서만 읽으며, 코드나 기록에 남기지 않습니다.
 
     python code/19_rq4_api_runner.py list-models
     python code/19_rq4_api_runner.py smoke        # 소량 호출 검증(연구 프롬프트 없음, etc/ai_experiment/SMOKE_TEST.md)
     python code/19_rq4_api_runner.py mock-test    # 키 없이 회사별 호출 경로 120회 모의 점검(D25)
-    python code/19_rq4_api_runner.py freeze --ids claude=...,gpt=...,gemini=...,gemma=...  # 모델 ID·고정 시각 기록(D25)
+    python code/19_rq4_api_runner.py freeze --ids claude_top=...,claude_mid=...,gpt_top=...,gemini_top=...,gemma=...  # 모델 ID·고정 시각 기록(D25·D26)
     python code/19_rq4_api_runner.py plan --stage 1
     python code/19_rq4_api_runner.py run --stage 1 --dry-run
     python code/19_rq4_api_runner.py run --stage 1
     python code/21_rq4_blind.py blind         # 응답 가리기 → 채점표
     python code/21_rq4_blind.py unblind       # 채점표 + 가림 키 → 규칙 항목표
     python code/20_rq4_consistency.py         # 반복 일관성 지표와 20회 확대 판정
+    python code/30_rq4_capture_link.py        # LLM 규칙 적용 포착률·과잉 정제 비율, 정보 수준별·등급별 요약(모델 순위 없음)
 
 ## 코드 목록 (`code/`)
 - 00 원본 다운로드, 01 프로파일링, 02 AI 예비 실행용 20행 표본, 03 수량 상한 후보 비교, 04 분석 대상 U·N·k
@@ -71,7 +73,7 @@ RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경
 - 08 부트스트랩 구간·분해 회귀·사양 곡선·민감도, 09 교체 고객, 10 추가 분석(늦게 처음 관측된 고객, Gamma-Gamma, 무작위 삭제 대조)
 - 11 LLM 프롬프트(L2·L3), 12 취소 후 재주문(탐색적), 13 변동 크기 비교, 14 pandas만으로 독립 재계산해 대조
 - 15 RQ1 규칙별 명단 교체, 16 기간 분할(학습 12개월·평가 6개월, 7개 창), 17 독립 자료 다운로드, 18 독립 자료 재현
-- 19 RQ4 API 실행기, 20 RQ4 일관성 지표, 21 RQ4 응답 가리기, 22 독립 자료 전체 파이프라인 부트스트랩, 23 영문 원고용 그림(저장된 결과로 다시 그림), 24 규칙 효과 동등성 검정(사후 결정, D20), 25 타깃 비율별 동등성(D22), 26 RQ4 비용 추정
+- 19 RQ4 API 실행기, 20 RQ4 일관성 지표, 21 RQ4 응답 가리기, 22 독립 자료 전체 파이프라인 부트스트랩, 23 영문 원고용 그림(저장된 결과로 다시 그림), 24 규칙 효과 동등성 검정(사후 결정, D20), 25 타깃 비율별 동등성(D22), 26 RQ4 비용 추정, 30 RQ4 포착률·과잉 정제 연결(D26)
 - 공통 모듈: `rules_config.py`(사전 고정 규칙 값), `cleaning.py`(취소 매칭), `targeting.py`(선정 방법·동점 처리), `bgnbd.py`(BG/NBD)
 - 원고 생성 스크립트(결과 CSV를 읽어 원고 docx를 만드는 코드)는 원고 본문을 담고 있어 공개 저장소에 두지 않습니다(심사 전 원고 비공개).
 

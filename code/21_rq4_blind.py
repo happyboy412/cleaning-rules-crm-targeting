@@ -21,7 +21,8 @@ TREAT = {
     'large_qty': ['cap', 'drop', 'transform', 'flag', 'other', 'none'],
     'duplicate': ['drop_exact', 'keep', 'flag', 'other', 'none'],
 }
-SHEET_COLS = ['code', 'defect', 'treatment', 'detail', 'finding', 'implementable', 'over_cleaning', 'self_identified', 'note']
+SHEET_COLS = ['code', 'defect', 'treatment', 'detail', 'finding', 'implementable', 'over_cleaning', 'self_identified', 'note',
+              'step', 'param']  # step·param: D26, code/30이 규칙을 기계적으로 적용할 때 씀
 SEED = 20261130
 
 
@@ -94,7 +95,7 @@ def selftest():
     import tempfile
     td = Path(tempfile.mkdtemp()); runs = td / 'api_runs'; sc = td / 'scoring'; runs.mkdir()
     rng = random.Random(1)
-    for m in ['claude', 'gpt', 'gemini', 'gemma']:
+    for m in ['claude_top', 'claude_mid', 'gpt_top', 'gemini_top', 'gemma']:
         for lv in ['L1', 'L2', 'L3']:
             for rep in range(1, 11):
                 rid = f'{lv}_{m}_r{rep:02d}'
@@ -103,7 +104,7 @@ def selftest():
     (runs / 'L1_gpt_r99.error.json').write_text('{"status": "error"}', encoding='utf-8')
     blind(runs, sc)
     key = read_csv(sc / 'blind_key.csv')
-    assert len(key) == 120 and len({k['code'] for k in key}) == 120
+    assert len(key) == 150 and len({k['code'] for k in key}) == 150
     assert all('claude' not in (sc / 'blind' / f"{k['code']}.md").read_text() for k in key)
     # 채점 전 unblind는 빈칸 때문에 멈춰야 함
     try:
@@ -116,7 +117,7 @@ def selftest():
     for s in sheet:
         opts = TREAT[s['defect']]
         rid = k2r[s['code']]
-        if '_claude_' in rid:
+        if '_claude_top_' in rid:
             s['treatment'] = opts[0]
         elif '_gemma_' in rid and s['defect'] == 'cancel':  # 취소 제안이 반반 → (b) 확대 조건
             s['treatment'] = 'drop_rows' if int(rid[-2:]) <= 5 else 'none'
@@ -125,23 +126,23 @@ def selftest():
     write_csv(sc / 'score_sheet.csv', sheet, SHEET_COLS)
     # 2단계 추가: 기존 번호 유지, 새 실행만 새 번호
     before = {k['run_id']: k['code'] for k in key}
-    (runs / 'L2_claude_r11.json').write_text(json.dumps(dict(run_id='L2_claude_r11', model_key='claude', level='L2', rep=11,
+    (runs / 'L2_claude_r11.json').write_text(json.dumps(dict(run_id='L2_claude_top_r11', model_key='claude_top', level='L2', rep=11,
         status='ok', answer='x', recognition='')), encoding='utf-8')
     blind(runs, sc)
     after = {k['run_id']: k['code'] for k in read_csv(sc / 'blind_key.csv')}
-    assert all(after[r] == c for r, c in before.items()) and 'L2_claude_r11' in after
+    assert all(after[r] == c for r, c in before.items()) and 'L2_claude_top_r11' in after
     sheet = read_csv(sc / 'score_sheet.csv')
-    assert sum(1 for s in sheet if s['treatment']) == 120 * len(DEFECTS)  # 기존 채점 보존
+    assert sum(1 for s in sheet if s['treatment']) == 150 * len(DEFECTS)  # 기존 채점 보존
     (runs / 'L2_claude_r11.json').unlink()
-    sheet = [s for s in sheet if s['code'] != after['L2_claude_r11']]
+    sheet = [s for s in sheet if s['code'] != after['L2_claude_top_r11']]
     write_csv(sc / 'score_sheet.csv', sheet, SHEET_COLS)
     unblind(sc, runs)
     spec = importlib.util.spec_from_file_location('c20', ROOT / 'code' / '20_rq4_consistency.py')
     c20 = importlib.util.module_from_spec(spec); spec.loader.exec_module(c20)
     res, esc = c20.main(sc / 'rule_items.csv', td / 'out')
-    cl = res[res.model_key == 'claude']
-    assert (cl.jaccard_mean == 1).all() and len(res) == 12
-    assert (res[res.model_key == 'gpt'].jaccard_mean < 0.3).all()  # 무작위 채점은 일관성이 낮게 나와야 함
+    cl = res[res.model_key == 'claude_top']
+    assert (cl.jaccard_mean == 1).all() and len(res) == 15
+    assert (res[res.model_key == 'gpt_top'].jaccard_mean < 0.3).all()  # 무작위 채점은 일관성이 낮게 나와야 함
     assert esc  # gemma L2·L3 취소 제안 비율 0.5 → 확대
     print('selftest ok (blind → 채점 → 2단계 추가 → unblind → code/20 판정)')
 

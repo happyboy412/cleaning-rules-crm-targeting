@@ -11,7 +11,7 @@
 | 비용 추정 | `26_rq4_cost_estimate.py` → cost_estimate.md: 1단계 약 $15, 20회 확대 시 약 $31, 권장 상한 약 $46 |
 | Claude 설정 | claude-sonnet-5-5, adaptive thinking, effort high, temperature 미전송(이 모델은 기본값 외 temperature를 받지 않음). 서버 측 대체 모델(fallback)은 쓰지 않음(다른 모델 응답이 섞이면 조건이 바뀜) → 거절 응답은 그대로 기록 |
 
-## 모델 후보 4종 (최종 ID는 키 확보 후 `19 list-models`로 확정, 응답 보기 전 frozen=true 커밋)
+## 모델 후보 4종 → D26에서 5종으로 변경(아래 D26 절) (최종 ID는 키 확보 후 `19 list-models`로 확정, 응답 보기 전 frozen=true 커밋)
 | key | 회사 | 후보 | 고정 설정 |
 |---|---|---|---|
 | claude | Anthropic | claude-sonnet-5-5 (확정) | effort high |
@@ -44,3 +44,10 @@
 3. `smoke` (모델당 1회, 약 $0.3) → 실패 시 설정만 고치고 다시 freeze
 4. `run --stage 1 --dry-run` → `run --stage 1` (120회)
 5. `python code/21_rq4_blind.py blind` → 채점 → `unblind` → `python code/20_rq4_consistency.py`
+
+## D26 (2026-12-02): 보고 원칙·모델 5종·포착률 연결
+- 보고: 모델 우열 비교 아님. 정보 수준별(모델 합산)로 ① 반복 간 일관성(Jaccard·Fleiss κ, code/20) ② L1→L3 변화 ③ 과잉 정제 제안 비율과 그 실행의 포착률 차이(code/30). 등급(최상위·중간·공개 가중치)별 값은 원고 부록 C(탐색적).
+- 모델: claude_top = claude-fable-5-2, claude_mid = claude-sonnet-5-5, gpt_top·gemini_top = 실행일 각 사 최상위(list-models로 확인 후 freeze), gemma. 1단계 150회.
+- 실행 순서: list-models → `freeze --ids claude_top=claude-fable-5-2,claude_mid=claude-sonnet-5-5,gpt_top=…,gemini_top=…,gemma=…` → 커밋(수정 기록 D번호) → smoke → `run --stage 1 --dry-run` → run → 21 blind → 채점(step·param 포함) → 21 unblind → 20 → 30.
+- 비용(상한): 10회 Anthropic 약 $24.6, OpenAI 약 $22(가정), Google 약 $9.8. 회사당 $20이면 Anthropic·OpenAI가 모자랄 수 있음 → 충전액은 교수님 확인. 실행 전 각 콘솔 사용 한도 설정.
+- 검증: code/30 --selftest(연구자 기준 규칙 → 기준 포착률 완전 재현), code/19 mock-test 150회, code/21 --selftest 통과.

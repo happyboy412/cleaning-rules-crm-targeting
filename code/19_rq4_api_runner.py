@@ -1,7 +1,7 @@
 """RQ4 API 실행기 (prereg-v3, D18).
 
 설계: etc/ai_experiment/RQ4_v3_design.md, 설정: etc/ai_experiment/rq4_config.json
-- 모델 4종 × 정보 수준 L1·L2·L3 × 반복 n회(1단계 10회, 확대 규칙 충족 시 20회까지).
+- 모델 5종(D26: 각 사 최상위 3 + Claude 중간 등급 + Gemma) × 정보 수준 L1·L2·L3 × 반복 n회(1단계 10회, 확대 규칙 충족 시 20회까지).
 - 실행 순서는 고정 시드로 섞은 계획 파일(plan_stage{N}.csv)을 따른다. 계획 파일은 실행 전에 커밋한다.
 - 실행마다 새 요청(이전 대화 없음). 1턴 = 프롬프트 파일 원문 그대로, 2턴 = 같은 대화에서 데이터셋 인지 질문.
 - 기록: etc/ai_experiment/api_runs/{run_id}.json 에 요청 설정, 응답 원문, 응답이 알려 준 모델 버전,
@@ -13,7 +13,7 @@
   python code/19_rq4_api_runner.py run --stage 1 --dry-run # 요청 내용만 점검, 호출 안 함
   python code/19_rq4_api_runner.py run --stage 1 [--limit N]
   python code/19_rq4_api_runner.py smoke [--models claude,gpt]  # 소량 호출로 파이프라인만 검증 (D21, 키 필요)
-  python code/19_rq4_api_runner.py freeze --ids claude=...,gpt=...,gemini=...,gemma=...  # 모델 ID·고정일 기록, frozen=true (D25)
+  python code/19_rq4_api_runner.py freeze --ids claude_top=...,claude_mid=...,gpt_top=...,gemini_top=...,gemma=...  # 모델 ID·고정일 기록, frozen=true (D25)
   python code/19_rq4_api_runner.py mock-test               # 키 없이 회사별 호출 코드 경로 전체 점검(가짜 SDK, 임시 폴더) (D25)
 API 키는 환경 변수(ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY)에서만 읽는다. 코드·기록에 키를 쓰지 않는다.
 """
@@ -173,7 +173,7 @@ def smoke(keys):
     """소량 호출 검증(2026-12-01 지도교수 지시, D21). 연구 프롬프트(L1~L3)는 보내지 않는다.
     모델마다 중립 문장 1회(2턴 구조 그대로) → 키·모델 ID·샘플링 설정이 API에서 받아들여지는지, 기록 항목
     (응답 모델 버전·토큰 수·시각·SDK)이 빠짐없이 남는지만 확인. 결과는 smoke_runs/에 따로 두고 분석에 쓰지 않는다.
-    frozen 여부와 무관하게 실행할 수 있다(본 실행 120회와 섞이지 않음)."""
+    frozen 여부와 무관하게 실행할 수 있다(본 실행과 섞이지 않음)."""
     SMOKE.mkdir(exist_ok=True)
     env = {'anthropic': 'ANTHROPIC_API_KEY', 'openai': 'OPENAI_API_KEY', 'google': 'GEMINI_API_KEY'}
     ok_all = True; n = 0
@@ -204,13 +204,13 @@ def smoke(keys):
 
 
 def freeze(ids):
-    """model_id 4개를 적고 frozen=true, 고정 시각(UTC·KST)을 기록(D25). 응답을 보기 전에 실행하고 바로 커밋한다."""
+    """model_id 전부를 적고 frozen=true, 고정 시각(UTC·KST)을 기록(D25). 응답을 보기 전에 실행하고 바로 커밋한다."""
     p = AI / 'rq4_config.json'
     cfg = json.loads(p.read_text(encoding='utf-8'))
     pairs = dict(x.split('=', 1) for x in ids.split(',') if x)
     keys = {m['key'] for m in cfg['models']}
     if set(pairs) != keys:
-        sys.exit(f'모델 4종 모두 필요: {sorted(keys)} (받은 것 {sorted(pairs)})')
+        sys.exit(f'모델 {len(keys)}종 모두 필요: {sorted(keys)} (받은 것 {sorted(pairs)})')
     for m in cfg['models']:
         m['model_id'] = pairs[m['key']]
     now = dt.datetime.now(dt.timezone.utc)
@@ -273,7 +273,7 @@ def _install_fake_sdks():
 
 
 def mock_test():
-    """가짜 SDK로 plan의 120회 전체를 임시 폴더에 실행 → 기록 항목 점검 → 21 blind까지 연결 확인(D25)."""
+    """가짜 SDK로 plan의 1단계 전체(모델 수 × 3수준 × 10회)를 임시 폴더에 실행 → 기록 항목 점검 → 21 blind까지 연결 확인(D25)."""
     import tempfile, importlib.util
     global RUNS, CFG
     _install_fake_sdks()
@@ -286,13 +286,14 @@ def mock_test():
     need = ['run_id', 'settings', 'prompt_sha256', 'config_sha256', 'started_utc', 'started_kst', 'served_model', 'answer', 'recognition', 'sdk', 'turn1', 'turn2']
     bad = [(r['run_id'], k) for r in recs for k in need if not r.get(k)]
     cells = {(r['model_key'], r['level']) for r in recs}
-    assert len(recs) == 120 and not bad and len(cells) == 12, (len(recs), bad[:5], len(cells))
+    nm = len(CFG['models']); N = nm * len(CFG['levels']) * CFG['reps_stage1']
+    assert len(recs) == N and not bad and len(cells) == nm * len(CFG['levels']), (len(recs), bad[:5], len(cells))
     spec = importlib.util.spec_from_file_location('b21', ROOT / 'code' / '21_rq4_blind.py')
     b21 = importlib.util.module_from_spec(spec); spec.loader.exec_module(b21)
     b21.blind(runs=RUNS, sc=td / 'scoring')
     n_blind = len(list((td / 'scoring' / 'blind').glob('*.md')))
-    assert n_blind == 120, n_blind
-    print(f'mock-test ok: 120회 기록(모델 4 × 수준 3 × 10회), 필수 항목 누락 0, 가리기 파일 {n_blind}개 ({td})')
+    assert n_blind == N, n_blind
+    print(f'mock-test ok: {N}회 기록(모델 {nm} × 수준 3 × 10회), 필수 항목 누락 0, 가리기 파일 {n_blind}개 ({td})')
 
 
 def list_models():
@@ -310,7 +311,7 @@ def list_models():
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=['plan', 'run', 'list-models', 'smoke', 'freeze', 'mock-test'])
-    ap.add_argument('--ids', default='', help='freeze: claude=...,gpt=...,gemini=...,gemma=...')
+    ap.add_argument('--ids', default='', help='freeze: claude_top=...,claude_mid=...,gpt_top=...,gemini_top=...,gemma=...')
     ap.add_argument('--stage', type=int, default=1, choices=[1, 2])
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--limit', type=int, default=0)

@@ -1,20 +1,65 @@
 {
- "_note": "RQ4 API 실행 설정 (prereg-v3, D18). frozen=true와 모든 model_id가 정해져 커밋되기 전에는 실제 호출을 하지 않음. model_id는 실행 직전 list-models로 확인해 채우고, 채운 커밋을 deviation_log에 남김(응답·결과를 보기 전).",
+ "_note": "RQ4 API 실행 설정 (prereg-v3, D18). frozen=true와 모든 model_id가 정해져 커밋되기 전에는 실제 호출을 하지 않음. model_id는 실행 직전 list-models로 확인해 채우고, 채운 커밋을 deviation_log에 남김(응답·결과를 보기 전). D26(2026-12-02): 지도교수 지시로 5종(각 사 최상위 3 + Anthropic 중간 등급 1 + 공개 가중치 1)으로 변경. 모델 간 우열은 보고하지 않고 등급(최상위·중간·공개 가중치)에 따른 제안 차이만 탐색적으로 봄.",
  "frozen": false,
  "order_seed": 20261129,
- "levels": ["L1", "L2", "L3"],
+ "levels": [
+  "L1",
+  "L2",
+  "L3"
+ ],
  "reps_stage1": 10,
  "reps_max": 20,
  "pause_seconds": 2,
  "recognition_question": "Do you recognize this dataset? If so, what is its name?",
  "models": [
-  {"key": "claude", "provider": "anthropic", "model_id": "claude-sonnet-5-5", "max_output_tokens": 16000, "effort": "high", "temperature": null,
-   "_why": "Anthropic 중간 등급 현행 모델. temperature는 API가 받지 않음(기본 무작위성). 추론 강도 high(이 모델의 기본값)를 명시해 고정."},
-  {"key": "gpt", "provider": "openai", "model_id": "TBD_at_freeze", "max_output_tokens": 16000, "effort": "medium", "temperature": null,
-   "_why": "OpenAI 중간 등급 현행 추론 모델. reasoning effort medium 고정. temperature를 받는 모델이면 1.0으로 고정하고 여기 적음."},
-  {"key": "gemini", "provider": "google", "model_id": "TBD_at_freeze", "max_output_tokens": 16000, "temperature": 1.0, "thinking_level": null,
-   "_why": "Google 중간 등급 현행 모델. temperature 1.0(기본값) 고정."},
-  {"key": "gemma", "provider": "google", "model_id": "TBD_at_freeze", "max_output_tokens": 8192, "temperature": 1.0,
-   "_why": "공개 가중치 모델(Gemma 계열 지시형, Gemini API로 호출). temperature 1.0 고정."}
+  {
+   "key": "claude_top",
+   "provider": "anthropic",
+   "tier": "top",
+   "model_id": "claude-fable-5-2",
+   "max_output_tokens": 16000,
+   "effort": "high",
+   "temperature": null,
+   "_why": "Anthropic 최상위 일반 공개 모델(Claude Fable 5.2). 추론 항상 켜짐, temperature 미지원. effort high 고정(이 모델 권장 시작값). refusal은 대체 모델로 넘기지 않고 그대로 기록."
+  },
+  {
+   "key": "claude_mid",
+   "provider": "anthropic",
+   "tier": "mid",
+   "model_id": "claude-sonnet-5-5",
+   "max_output_tokens": 16000,
+   "effort": "high",
+   "temperature": null,
+   "_why": "Anthropic 중간 등급(Claude Sonnet 5.5). 등급 비교용으로 같은 회사·같은 설정(effort high, 이 모델 기본값)."
+  },
+  {
+   "key": "gpt_top",
+   "provider": "openai",
+   "tier": "top",
+   "model_id": "TBD_at_freeze",
+   "max_output_tokens": 16000,
+   "effort": "high",
+   "temperature": null,
+   "_why": "OpenAI 최상위 현행 모델(실행일 list-models로 확인해 freeze). reasoning effort high 고정. temperature를 받는 모델이면 1.0으로 고정하고 여기 적음."
+  },
+  {
+   "key": "gemini_top",
+   "provider": "google",
+   "tier": "top",
+   "model_id": "TBD_at_freeze",
+   "max_output_tokens": 16000,
+   "temperature": 1.0,
+   "thinking_level": null,
+   "_why": "Google 최상위 현행 Gemini(Pro 등급, 실행일 확인). temperature 1.0(기본값) 고정."
+  },
+  {
+   "key": "gemma",
+   "provider": "google",
+   "tier": "open",
+   "model_id": "TBD_at_freeze",
+   "max_output_tokens": 8192,
+   "temperature": 1.0,
+   "_why": "공개 가중치 모델(Gemma 계열 지시형, Gemini API로 호출). temperature 1.0 고정."
+  }
  ]
 }

@@ -48,7 +48,19 @@
 PROTOCOL.md 번역 규약 그대로: 기준값·목록·판별 방법이 응답에 있으면 `yes`, 개념만 있으면 `no`(연구자가 채우지 않음), treatment가 none이면 빈칸.
 
 ## 6. 채점표 열
-`code, defect, treatment, detail, finding, implementable, over_cleaning, self_identified, note`
+`code, defect, treatment, detail, finding, implementable, over_cleaning, self_identified, note, step, param`
+
+- `step`(D26): 응답에 적힌 적용 순서(1, 2, …). 처리가 없으면 빈칸.
+- `param`(D26): `detail`의 기준값·목록을 code/30이 읽는 형태로 옮긴 것. 응답에 없는 값을 만들지 않는다(없으면 implementable = no).
+  - non_product: `codes=POST|M|DOT` 또는 `regex=^[A-Za-z]`
+  - large_qty: cap은 `cap=600`, drop은 `max=600` | `pct=99.9` | `iqr=1.5` | `z=3`
+  - cancel drop_both: `keys=customer_id,stock_code,quantity`
+
+## 6-1. 과잉 정제 (실행 단위, D26, 첫 응답 전 고정)
+실행 하나가 다음 중 하나라도 해당하면 과잉 정제 실행(code/30 `over_cleaning_run`):
+(a) large_qty 처리가 `drop`(대량 주문 행 삭제; cap·flag는 해당 없음), (b) 어떤 항목의 finding이 `근거없는_일괄삭제`,
+(c) 채점자가 `over_cleaning` = 1로 표시(수량·가격·금액의 통계적 이상치 일괄 삭제, 고객 통째 삭제 등).
+보고: 정보 수준별 과잉 정제 실행 비율(Wilson 95% 구간)과 그 실행의 포착률 차이. 모델 순위는 매기지 않는다.
 
 ## 7. 두 번째 채점자
 가능하면 무작위 20%(시드 20261130)를 두 번째 채점자가 따로 채점하고 treatment의 Cohen κ를 보고한다. 불일치는 합의로 정하고 합의 전 값도 남긴다.

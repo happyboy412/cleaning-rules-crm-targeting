@@ -2,8 +2,8 @@
 
 가정(보수적): 토큰 ≈ 글자 ÷ 3.2. 1턴 출력(추론 포함) 8,000토큰, 그중 화면 답 3,000토큰.
 2턴(인지 질문) 입력 = 프롬프트 + 화면 답 + 질문, 출력 500토큰(추론 포함). 프롬프트 캐시 할인은 넣지 않음(상한 추정).
-가격(100만 토큰당 USD, 입력/출력): Claude Sonnet 5.5는 Anthropic 공식 $2/$10(2026-11 확인).
-GPT·Gemini·Gemma는 모델 ID가 정해지지 않아 같은 등급의 2026-11 공개 가격을 가정값으로 둠 → 실행 당일 각 회사 가격표로 다시 확인.
+가격(100만 토큰당 USD, 입력/출력): Claude Fable 5.2 $8/$40, Sonnet 5.5 $2/$10은 Anthropic 공식(2026-11 확인, D26 5종).
+GPT·Gemini 최상위·Gemma는 모델 ID가 정해지지 않아 같은 등급의 2026-11 공개 가격을 가정값으로 둠 → 실행 당일 각 회사 가격표로 다시 확인.
 실행: python code/26_rq4_cost_estimate.py   결과: etc/ai_experiment/cost_estimate.md
 """
 import json
@@ -14,9 +14,10 @@ AI = ROOT / 'etc' / 'ai_experiment'
 CFG = json.loads((AI / 'rq4_config.json').read_text(encoding='utf-8'))
 CH = 3.2
 OUT1, VIS1, OUT2 = 8000, 3000, 500
-PRICE = {'claude': (2.0, 10.0, 'Anthropic 공식(claude-sonnet-5-5)'),
-         'gpt': (2.0, 10.0, '가정값: OpenAI 중간 등급 추론 모델, 실행 전 확인'),
-         'gemini': (2.0, 12.0, '가정값: Gemini Pro 등급, 실행 전 확인'),
+PRICE = {'claude_top': (8.0, 40.0, 'Anthropic 공식(claude-fable-5-2, 2026-11 가격표)'),
+         'claude_mid': (2.0, 10.0, 'Anthropic 공식(claude-sonnet-5-5)'),
+         'gpt_top': (10.0, 40.0, '가정값(보수적): OpenAI 최상위 모델, 실행 전 가격표 확인'),
+         'gemini_top': (4.0, 20.0, '가정값(보수적): Gemini 최상위 Pro 등급, 실행 전 확인'),
          'gemma': (0.0, 0.0, '가정값: Gemini API 무료 등급 Gemma(유료 전환 시 약 $0.1~0.5)')}
 q = len(CFG['recognition_question']) / CH
 lv = {L: len((AI / f'{L}_prompt.txt').read_text(encoding='utf-8')) / CH for L in CFG['levels']}
@@ -37,5 +38,10 @@ for k, mid, i, o, c10, c20, s in rows:
 L += [f'| **합계** | | | | **{tot[10]:.2f}** | **{tot[20]:.2f}** | |', '',
       f'소량 검증(smoke, 모델당 1회·2턴): 약 ${smoke:.2f}. 출력 토큰을 상한 쪽으로 잡았으므로 실제는 대개 더 적음. 프롬프트 캐시를 쓰면 2턴 입력이 크게 줄어듦.',
       '권장 예산 상한: 1단계 + 확대 가능성 + 재실행 여유를 합쳐 약 $' + f'{tot[20] * 1.5:.0f}' + ' (각 콘솔에서 사용 한도 설정).']
+import collections
+prov = collections.defaultdict(lambda: [0.0, 0.0])
+for (k, mid, i, o, c10, c20, s_), m in zip(rows, CFG['models']):
+    prov[m['provider']][0] += c10; prov[m['provider']][1] += c20
+L += ['', '회사별 합계(USD, 10회 / 20회): ' + ', '.join(f'{p} {a:.2f} / {b:.2f}' for p, (a, b) in prov.items()) + '. 회사당 $20 충전 계획과 비교.']
 (AI / 'cost_estimate.md').write_text('\n'.join(L) + '\n', encoding='utf-8')
 print('\n'.join(L))
