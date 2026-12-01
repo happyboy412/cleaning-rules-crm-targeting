@@ -11,3 +11,5 @@ Drive 폴더(202232044_임준형) 하위: Code, Codebook_for_inputdata, Input_da
 | 2026-12-01 | Input_data | download_log.txt, external_download_log.txt(SHA-256 기록, 원자료 아님) | ecb369a |
 | 2026-12-01 | Other Materials | 연구설명.docx, 프로포절_2026-12-01개정.docx(루트의 11/29본을 대체하는 최신본) | ecb369a |
 | 2026-12-01 | Other Materials | 그림1_사양곡선.png, 그림2_변동크기.png(Google 문서 원고 삽입용) | 836f2f0 |
+| 2026-12-01 | Code | README.md 교체(이전본 휴지통), make_manuscript_en.js, 23_figures_en.py | 5484e9b |
+| 2026-12-01 | Other Materials | 202232044_임준형_Manuscript_EN.docx(영문판) | 5484e9b |
