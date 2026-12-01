@@ -1,35 +1,29 @@
-# 프로젝트 폴더 안내 (202232044 임준형)
+# 거래 데이터 정제 규칙이 CRM 타깃 고객 선정에 미치는 영향
 
-- input_data/: 원본 데이터. online_retail_II.xlsx (UCI 원본, 수정 금지), download_log.txt (출처·시각·SHA-256)
-- code/: 분석 코드. 번호 순서대로 실행합니다. 모든 데이터 처리는 코드로만 합니다(엑셀에서 손으로 고치지 않음).
-  - 00_download_data.py: UCI에서 원본 다운로드
-  - 01_profile_online_retail.py: 기초 프로파일링 → output/profile_report.md
-  - 02_make_ai_sample.py: AI 실험 예비 실행(2026-11-25)용 20행 익명 샘플 → etc/ai_experiment/pilot_20rows/
-  - 03_extreme_qty_candidates.py: S3 극단 수량 기준 후보 비교 → output/s3_extreme_qty_candidates.md
-  - 04_population_nk.py: 0단계 고정 전처리 뒤 분석 대상 U, N, k 계산 → output/population_nk.md
-  - 06_review_checks.py: 사전 고정 뒤 리뷰 대응 수치 → output/review_checks.md (etc/deviation_log.md의 근거)
-  - 05_make_scenarios.py: 24개 정제 시나리오의 학습기간 데이터 생성과 검증 → output/scenarios/ (커밋 안 함, 다시 실행해 만듦), output/scenarios_manifest.csv, output/scenarios_check.md
-  - 07_targets_and_metrics.py: 평가 실적 Y, 24개 시나리오 × 5개 방법 상위 10% 선정, Jaccard·포착률 → output/metrics.csv, output/metrics_report.md, output/eval/
-  - 08_bootstrap_and_sensitivity.py: 부트스트랩 200회 신뢰구간, 분해 회귀, 사양 곡선, 민감도 분석 → output/inference_report.md, bootstrap_ci.csv, rule_effects.csv, decomposition.csv, sensitivity.csv, figures/spec_curve.png
-  - 09_replacement_analysis.py: 교체 고객 분석 → output/replacement_report.md
-  - 10_extra_analyses.py: 첫 관측 2010-03 이후 고객, Gamma-Gamma, 무작위 삭제 대조 → output/extra_analyses.md
-  - 12_cancel_reorder.py: 탐색적 분석, 취소 후 재주문 고객 → output/cancel_reorder.md
-  - 13_variation_magnitude.py: 정제 변동의 크기를 금액·교체 인원·방법 차이·표본 변동과 비교(새 분석 없음) → output/variation_magnitude.md, figures/variation_magnitude.png
-  - 14_audit_independent_check.py: 실험 전 점검. pandas만으로 원본 적재·모집단·고객별 순매출과 구매일 수·Y·명단·BG/NBD(lifetimes)를 따로 다시 계산해 파이프라인 결과와 대조 → output/audit_independent_check.md (엑셀을 다시 읽어 몇 분 걸림)
-  - 16_window_slide.py: 기간 분할 민감도(12개월 학습·6개월 평가, 한 달씩 7개 창). --check로 주 분석 재현 확인 → output/window_slide.md
-  - 17_download_external.py: 독립 데이터(CDNOW, Olist, Complete Journey) 다운로드 → input_data/external/ (SHA-256 기록)
-  - 18_external_replication.py: 독립 데이터 재현 분석(명세 etc/external_replication_spec.md) → output/external/external_replication.md
-  - 15_rq1_rule_list_change.py: RQ1 보완. 규칙 하나만 다른 시나리오 쌍끼리 명단 교체 인원·Jaccard·적중률 차이, 아무 두 시나리오 사이 최대 교체 → output/rq1_rule_list_change.md, .csv, rq1_max_swap_any_pair.csv
-  - 11_make_llm_prompts.py: AI 실험 L2·L3 프롬프트 → etc/ai_experiment/L2_prompt.txt, L3_prompt.txt
-  - bgnbd.py, cleaning.py, targeting.py: BG/NBD 적합 함수, 취소 매칭 함수 (05·07이 가져다 씀)
-  - rules_config.py: 사전 고정한 정제 규칙 값(S2 비상품 코드 목록, 0단계 공통 제외, S3 수량 상한 600, 적용 순서, 기준 시나리오). 다른 코드가 가져다 씀
-- codebook/: 변수 설명 (codebook.md)
-- output/: 코드가 만든 결과 (다시 실행하면 같은 결과가 나옴)
-- etc/: 기타 파일 (프로포절, AI 실험 기록, 수정 기록 deviation_log.md, 일자별 기록 daily_log.md 등)
-- Manuscript: 논문 파일 하나만 유지하며 계속 수정
+How transaction-data cleaning rules change CRM target lists: a multiverse analysis of UCI Online Retail II, replicated on dunnhumby The Complete Journey (with CDNOW and Olist in the appendix), plus an exploratory test of cleaning rules proposed by LLMs.
 
-실행 (프로젝트 폴더에서):
-    pip install duckdb pandas openpyxl pyarrow scipy matplotlib
+임준형(가천대학교). 이 저장소에는 분석 코드, 사전 고정(사전 등록) 기록, 수정 기록, 집계 결과가 있습니다.
+
+## 연구 요약
+- 정제 규칙 4개(S1 취소 처리 3수준, S2 비상품 코드, S3 수량 상한 600, S4 중복)를 조합한 24개 시나리오와 선정 방법 5개(과거 매출, 과거 구매일 수, RFM, BG/NBD, BG/NBD × 과거 지출)로 학습기간 상위 10% 명단을 만듭니다. 그 명단이 다음 해 고매출 고객을 얼마나 잘 구분하는지는 다음 해 매출 포착률로 비교합니다.
+- 분석 계획은 결과를 계산하기 전에 git 태그로 고정했습니다. `prereg-v1`이 최초 계획, `prereg-v2`가 개정 계획서, `prereg-v3`가 독립 자료 구성과 RQ4 설계입니다. 고정 뒤의 변경은 모두 `etc/deviation_log.md`(D1~)에, 날짜별 작업은 `etc/daily_log.md`에 기록했습니다.
+
+## 자료 (원자료는 이 저장소에 없음)
+원자료는 재배포하지 않습니다. 아래 코드가 공식 배포처에서 자료를 내려받고 SHA-256을 기록합니다(`input_data/download_log.txt`, `input_data/external/download_log.txt`).
+
+| 자료 | 받는 곳 | 코드 | 이용 조건 |
+|---|---|---|---|
+| Online Retail II (주 자료) | UCI Machine Learning Repository, https://doi.org/10.24432/C5CG6D | `code/00_download_data.py` | CC BY 4.0 |
+| The Complete Journey (주 재현) | dunnhumby Source Files | `code/17_download_external.py` | dunnhumby 조건을 따름. 원자료와 고객 단위 결과는 올리지 않음(집계 지표만). 확인 기록: `etc/data_license_check.md` |
+| CDNOW (부록) | Fader, Hardie & Lee(2005)의 공개 자료 | `code/17_download_external.py` | 배포처 조건을 따름 |
+| Olist (부록) | Olist 공개 자료 | `code/17_download_external.py` | 배포처 조건을 따름 |
+
+`output/`의 고객 단위 파일(`*_customers.csv`)에는 Online Retail II(CC BY 4.0)의 고객 번호만 들어 있습니다.
+
+## 실행
+Python 3.11 이상에서 프로젝트 폴더를 기준으로 실행합니다. `lifetimes`는 14번 독립 재계산 점검에만 씁니다.
+
+    pip install duckdb pandas openpyxl pyarrow scipy matplotlib lifetimes
     python code/00_download_data.py
     python code/01_profile_online_retail.py input_data/online_retail_II.xlsx
     python code/02_make_ai_sample.py
@@ -37,8 +31,9 @@
     python code/04_population_nk.py
     python code/05_make_scenarios.py
     python code/05_make_scenarios.py 144   # 수량 상한 144 민감도용
+    python code/06_review_checks.py
     python code/07_targets_and_metrics.py
-    python code/08_bootstrap_and_sensitivity.py
+    python code/08_bootstrap_and_sensitivity.py   # 부트스트랩 200회
     python code/09_replacement_analysis.py
     python code/10_extra_analyses.py
     python code/11_make_llm_prompts.py
@@ -49,7 +44,32 @@
     python code/16_window_slide.py --check && python code/16_window_slide.py
     python code/17_download_external.py
     python code/18_external_replication.py
-    python code/06_review_checks.py
+    python code/22_external_bootstrap.py          # 독립 자료 부트스트랩 200회
 
-## 원고
-- 202232044_임준형_Manuscript.docx: 원고 초안. 이 파일 하나만 계속 고쳐 씀(버전 파일 만들지 않음).
+RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경 변수 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`에서만 읽으며, 코드나 기록에 남기지 않습니다.
+
+    python code/19_rq4_api_runner.py plan --stage 1
+    python code/19_rq4_api_runner.py run --stage 1 --dry-run
+    python code/19_rq4_api_runner.py run --stage 1
+    python code/21_rq4_blind.py blind         # 응답 가리기 → 채점표
+    python code/21_rq4_blind.py unblind       # 채점표 + 가림 키 → 규칙 항목표
+    python code/20_rq4_consistency.py         # 반복 일관성 지표와 20회 확대 판정
+
+## 코드 목록 (`code/`)
+- 00 원본 다운로드, 01 프로파일링, 02 AI 예비 실행용 20행 표본, 03 수량 상한 후보 비교, 04 분석 대상 U·N·k
+- 05 24개 시나리오 생성·검증, 06 리뷰 대응 수치, 07 평가 실적·상위 10% 선정·Jaccard·포착률
+- 08 부트스트랩 구간·분해 회귀·사양 곡선·민감도, 09 교체 고객, 10 추가 분석(늦게 처음 관측된 고객, Gamma-Gamma, 무작위 삭제 대조)
+- 11 LLM 프롬프트(L2·L3), 12 취소 후 재주문(탐색적), 13 변동 크기 비교, 14 pandas만으로 독립 재계산해 대조
+- 15 RQ1 규칙별 명단 교체, 16 기간 분할(학습 12개월·평가 6개월, 7개 창), 17 독립 자료 다운로드, 18 독립 자료 재현
+- 19 RQ4 API 실행기, 20 RQ4 일관성 지표, 21 RQ4 응답 가리기, 22 독립 자료 전체 파이프라인 부트스트랩
+- 공통 모듈: `rules_config.py`(사전 고정 규칙 값), `cleaning.py`(취소 매칭), `targeting.py`(선정 방법·동점 처리), `bgnbd.py`(BG/NBD)
+- `docs/make_manuscript.js`: 결과 CSV를 읽어 원고 docx를 만듦(표·숫자를 손으로 옮기지 않음)
+
+## 폴더
+- `codebook/`: 변수 설명
+- `output/`: 코드가 만든 집계 결과와 그림. 대용량 중간 파일(`output/scenarios/`, `output/eval/`, `output/bootstrap/`, `*.parquet`)은 올리지 않으며 코드로 다시 만듭니다.
+- `etc/`: 계획서, 수정 기록, 날짜별 기록, 자료 이용 조건 확인, 독립 자료 명세, 참고문헌 점검, AI 실험 규약·프롬프트·채점 규약(`ai_experiment/`)
+- `202232044_임준형_Manuscript.docx`: 원고. 한 파일만 계속 고쳐 씁니다.
+
+## 라이선스
+코드는 MIT 라이선스(`LICENSE`)를 따릅니다. 자료의 권리와 이용 조건은 각 배포처를 따릅니다.
