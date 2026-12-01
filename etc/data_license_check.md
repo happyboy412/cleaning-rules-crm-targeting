@@ -29,8 +29,13 @@
 - 2026-11-30(KST) dunnhumby 자동 접수 확인 메일 수신(준형 님 이름으로 발송): "Your message has made it through to us. It will be reviewed by our team, and we will endeavor to respond in due course." 실질 답변 아님, 계속 대기.
 - 답이 오면 날짜와 답 문구를 여기에 추가하고 원고 3.6을 고친다.
 
+## 자료 구성 변경 (2026-12-01, 지도교수 안내, D21)
+- dunnhumby 답을 기다리지 않고 CDNOW를 독립 재현 주 자료로 올림. Complete Journey는 게재 허락이 오면 추가 자료로 붙임(허락 전까지 원고에는 '추가 자료, 게재 허락 확인 중'으로 표기). Olist는 부록(경계 사례·주문 상태로 취소 규칙 부분 재현).
+
 ## CDNOW (참고)
 - Fader, Hardie & Lee(2005)의 BG/NBD 논문 자료로 문헌에서 널리 쓰임. 받은 곳: lifetimes 패키지 저장소 사본(code/17). 원 배포처(brucehardie.com)는 이 환경에서 막혀 있어 조건 문구 미확인.
 
 ## Olist (참고)
-- Olist가 공개한 자료(github.com/olist/work-at-olist-data). 라이선스 문구 미확인(경계 사례로만 보고).
+- Olist가 공개한 자료(github.com/olist/work-at-olist-data). 같은 자료의 Kaggle 배포본(Brazilian E-Commerce Public Dataset by Olist)은 CC BY-NC-SA 4.0으로 배포됨.
+- 2026-12-01 지도교수 안내: Olist는 이용 조건(CC BY-NC-SA)을 원고에 명시하면 됨 → 원고 3.6·영문 3.9, README에 명시(D21). 비상업 학술 이용·출처 표시·동일 조건 공유에 해당하며 원자료는 재배포하지 않음.
+- 확인 권장: Kaggle 자료 페이지의 License 표기를 준형 님이 직접 한 번 확인(이 환경에서는 Kaggle 페이지를 열 수 없음).

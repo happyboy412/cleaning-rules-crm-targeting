@@ -1,6 +1,6 @@
 # 거래 데이터 정제 규칙이 CRM 타깃 고객 선정에 미치는 영향
 
-How transaction-data cleaning rules change CRM target lists: a multiverse analysis of UCI Online Retail II, replicated on dunnhumby The Complete Journey (with CDNOW and Olist in the appendix), plus an exploratory test of cleaning rules proposed by LLMs.
+How transaction-data cleaning rules change CRM target lists: a multiverse analysis of UCI Online Retail II, replicated on CDNOW (main independent replication), with Olist and dunnhumby The Complete Journey as supplementary data, plus an exploratory test of cleaning rules proposed by LLMs.
 
 임준형(가천대학교). 이 저장소에는 분석 코드, 사전 고정(사전 등록) 기록, 수정 기록, 집계 결과가 있습니다.
 
@@ -14,9 +14,9 @@ How transaction-data cleaning rules change CRM target lists: a multiverse analys
 | 자료 | 받는 곳 | 코드 | 이용 조건 |
 |---|---|---|---|
 | Online Retail II (주 자료) | UCI Machine Learning Repository, https://doi.org/10.24432/C5CG6D | `code/00_download_data.py` | CC BY 4.0 |
-| The Complete Journey (주 재현) | dunnhumby Source Files | `code/17_download_external.py` | dunnhumby 조건을 따름. 원자료와 고객 단위 결과는 올리지 않음(집계 지표만). 확인 기록: `etc/data_license_check.md` |
-| CDNOW (부록) | Fader, Hardie & Lee(2005)의 공개 자료 | `code/17_download_external.py` | 배포처 조건을 따름 |
-| Olist (부록) | Olist 공개 자료 | `code/17_download_external.py` | 배포처 조건을 따름 |
+| CDNOW (독립 재현 주 자료) | Fader, Hardie & Lee(2005)의 공개 자료 | `code/17_download_external.py` | 배포처 조건을 따름 |
+| Olist (부록, 취소 규칙 부분 재현) | Olist 공개 자료 | `code/17_download_external.py` | CC BY-NC-SA 4.0(Kaggle 공개본). 비상업적 학술 이용 |
+| The Complete Journey (추가 자료, 게재 허락 확인 중) | dunnhumby Source Files | `code/17_download_external.py` | dunnhumby 조건을 따름. 원자료와 고객 단위 결과는 올리지 않음(집계 지표만). 확인 기록: `etc/data_license_check.md` |
 
 `output/`의 고객 단위 파일(`*_customers.csv`)에는 Online Retail II(CC BY 4.0)의 고객 번호만 들어 있습니다.
 
@@ -44,10 +44,13 @@ Python 3.11 이상에서 프로젝트 폴더를 기준으로 실행합니다. `l
     python code/16_window_slide.py --check && python code/16_window_slide.py
     python code/17_download_external.py
     python code/18_external_replication.py
-    python code/22_external_bootstrap.py          # 독립 자료 부트스트랩 200회
+    python code/22_external_bootstrap.py          # 독립 자료 부트스트랩 200회(복제값 external_bootstrap_reps.csv 포함)
+    python code/24_equivalence.py                 # 규칙 효과 동등성 검정(±1%p, TOST·95% 구간)
 
 RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경 변수 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`에서만 읽으며, 코드나 기록에 남기지 않습니다.
 
+    python code/19_rq4_api_runner.py list-models
+    python code/19_rq4_api_runner.py smoke        # 소량 호출 검증(연구 프롬프트 없음, etc/ai_experiment/SMOKE_TEST.md)
     python code/19_rq4_api_runner.py plan --stage 1
     python code/19_rq4_api_runner.py run --stage 1 --dry-run
     python code/19_rq4_api_runner.py run --stage 1
@@ -61,7 +64,7 @@ RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경
 - 08 부트스트랩 구간·분해 회귀·사양 곡선·민감도, 09 교체 고객, 10 추가 분석(늦게 처음 관측된 고객, Gamma-Gamma, 무작위 삭제 대조)
 - 11 LLM 프롬프트(L2·L3), 12 취소 후 재주문(탐색적), 13 변동 크기 비교, 14 pandas만으로 독립 재계산해 대조
 - 15 RQ1 규칙별 명단 교체, 16 기간 분할(학습 12개월·평가 6개월, 7개 창), 17 독립 자료 다운로드, 18 독립 자료 재현
-- 19 RQ4 API 실행기, 20 RQ4 일관성 지표, 21 RQ4 응답 가리기, 22 독립 자료 전체 파이프라인 부트스트랩, 23 영문 원고용 그림(저장된 결과로 다시 그림)
+- 19 RQ4 API 실행기, 20 RQ4 일관성 지표, 21 RQ4 응답 가리기, 22 독립 자료 전체 파이프라인 부트스트랩, 23 영문 원고용 그림(저장된 결과로 다시 그림), 24 규칙 효과 동등성 검정(사후 결정, D20)
 - 공통 모듈: `rules_config.py`(사전 고정 규칙 값), `cleaning.py`(취소 매칭), `targeting.py`(선정 방법·동점 처리), `bgnbd.py`(BG/NBD)
 - `docs/make_manuscript.js`, `docs/make_manuscript_en.js`: 결과 CSV를 읽어 한국어 원고와 영문판 docx를 만듦(표·숫자를 손으로 옮기지 않음)
 

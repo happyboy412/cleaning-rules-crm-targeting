@@ -8,6 +8,7 @@
 입력: 18과 같음(18의 자료 준비 함수를 그대로 실행해 시나리오를 만든다)
 결과: output/external/external_bootstrap_ci.csv  (자료 × 방법: 기준 포착률 95% 구간, 규칙 효과 95% 구간)
       output/external/external_bootstrap.md
+      output/external/external_bootstrap_reps.csv  (복제별 기준 포착률·규칙 효과, 동등성 검정 code/24 입력; 2026-12-01 추가, D20)
 검증: 복제 0 대신 원표본(부트스트랩 없음)으로 계산한 포착률·규칙 효과가 18의 결과 CSV와 같은지 먼저 확인한다.
 """
 import os
@@ -127,6 +128,7 @@ if __name__ == "__main__":
         assert d < 1e-9 and de < 1e-9, "18 결과와 다름"
         G[name] = (c, U, feats, cap0)
 
+    rep_rows = []
     rows, md = [], ["# 독립 자료 전체 파이프라인 부트스트랩 (D19, 탐색적)", "",
                     f"복제 {B}회, 시드 {SEED}. 복제마다 고객 복원 추출 → RFM 분위·BG/NBD 적합·선정 재실행(주 분석 08과 같은 방식).",
                     "구간 = 2.5~97.5 백분위. 규칙 효과 = 한 규칙만 다른 쌍의 포착률 차이 평균.", ""]
@@ -143,6 +145,8 @@ if __name__ == "__main__":
         caps = pd.DataFrame([{"rep": b, "method": m, "cap": cap[(base, m)]} for _, b, cap, _ in ok for m in METHODS])
         effs = pd.DataFrame([{"rep": b, "method": m, "rule": r, "eff": v}
                              for _, b, cap, _ in ok for (m, r), v in rule_effects(cap, c["levels"], c["order"]).items()])
+        rep_rows.append(caps.assign(dataset=name, stat="baseline_capture", rule="").rename(columns={"cap": "value"}))
+        rep_rows.append(effs.assign(dataset=name, stat="rule_effect").rename(columns={"eff": "value"}))
         q = lambda s: (np.percentile(s, 2.5), np.percentile(s, 97.5))  # noqa: E731
         md += [f"## {name} (N = {len(U):,}, 수렴 {len(ok)}/{B})", "",
                "| 방법 | 기준 포착률(%) [95% 구간] | " + " | ".join(f"{r} (%p)" for r in sorted(effs['rule'].unique())) + " |",
@@ -160,6 +164,8 @@ if __name__ == "__main__":
             md.append(f"| {NS['LABEL'][m]} | {cap0[(base, m)] * 100:.2f} [{lo * 100:.2f}, {hi * 100:.2f}] | " + " | ".join(cells) + " |")
         md.append("")
     pd.DataFrame(rows).to_csv(OUT / "external_bootstrap_ci.csv", index=False)
+    pd.concat(rep_rows, ignore_index=True)[["dataset", "stat", "method", "rule", "rep", "value"]].to_csv(
+        OUT / "external_bootstrap_reps.csv", index=False)
     (OUT / "external_bootstrap.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))
     print(f"전체 {time.time() - t_all:.0f}초")

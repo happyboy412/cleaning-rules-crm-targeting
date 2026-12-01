@@ -12,6 +12,7 @@
   python code/19_rq4_api_runner.py list-models             # 각 회사에서 쓸 수 있는 모델 이름 확인 (키 필요)
   python code/19_rq4_api_runner.py run --stage 1 --dry-run # 요청 내용만 점검, 호출 안 함
   python code/19_rq4_api_runner.py run --stage 1 [--limit N]
+  python code/19_rq4_api_runner.py smoke [--models claude,gpt]  # 소량 호출로 파이프라인만 검증 (D21, 키 필요)
 API 키는 환경 변수(ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY)에서만 읽는다. 코드·기록에 키를 쓰지 않는다.
 """
 import argparse, csv, datetime as dt, hashlib, json, os, random, sys, time
@@ -162,6 +163,44 @@ def run(stage, dry, limit):
     print(f'처리 {done}회')
 
 
+SMOKE_PROMPT = 'This is a connectivity test. Reply with exactly one word: OK'
+SMOKE = AI / 'smoke_runs'
+
+
+def smoke(keys):
+    """소량 호출 검증(2026-12-01 지도교수 지시, D21). 연구 프롬프트(L1~L3)는 보내지 않는다.
+    모델마다 중립 문장 1회(2턴 구조 그대로) → 키·모델 ID·샘플링 설정이 API에서 받아들여지는지, 기록 항목
+    (응답 모델 버전·토큰 수·시각·SDK)이 빠짐없이 남는지만 확인. 결과는 smoke_runs/에 따로 두고 분석에 쓰지 않는다.
+    frozen 여부와 무관하게 실행할 수 있다(본 실행 120회와 섞이지 않음)."""
+    SMOKE.mkdir(exist_ok=True)
+    env = {'anthropic': 'ANTHROPIC_API_KEY', 'openai': 'OPENAI_API_KEY', 'google': 'GEMINI_API_KEY'}
+    ok_all = True; n = 0
+    for m in CFG['models']:
+        if keys and m['key'] not in keys:
+            continue
+        if not os.environ.get(env[m['provider']]):
+            print(f"[건너뜀] {m['key']}: {env[m['provider']]} 없음"); continue
+        if not m.get('model_id') or m['model_id'].startswith('TBD'):
+            print(f"[건너뜀] {m['key']}: model_id 미정(list-models로 확인 후 rq4_config.json에 기입)"); continue
+        n += 1
+        t0 = dt.datetime.now(dt.timezone.utc)
+        try:
+            res = CALL[m['provider']](m, SMOKE_PROMPT); status = 'ok'
+        except Exception as e:
+            res = {'error': f'{type(e).__name__}: {e}'}; status = 'error'
+        t1 = dt.datetime.now(dt.timezone.utc)
+        rec = dict(model_key=m['key'], settings=settings_record(m), prompt=SMOKE_PROMPT, status=status,
+                   started_utc=t0.isoformat(), finished_utc=t1.isoformat(), started_kst=t0.astimezone(KST).isoformat(), **res)
+        name = f"smoke_{m['key']}_{t0.strftime('%Y%m%dT%H%M%SZ')}.json"
+        (SMOKE / name).write_text(json.dumps(rec, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
+        missing = [k for k in ['served_model', 'answer', 'turn1', 'turn2', 'recognition', 'sdk'] if not rec.get(k)]
+        ok = status == 'ok' and not missing
+        ok_all &= ok
+        print(f"[{'통과' if ok else '실패'}] {m['key']}: 응답 모델 {rec.get('served_model')}, 답 {str(rec.get('answer'))[:20]!r}, "
+              f"빠진 항목 {missing or '없음'}{', 오류 ' + res['error'] if status == 'error' else ''} → {name}")
+    print(f'소량 검증 {n}건 실행: ' + ('실행 없음(키·model_id 확인)' if n == 0 else '통과' if ok_all else '실패 항목 있음'))
+
+
 def list_models():
     if os.environ.get('ANTHROPIC_API_KEY'):
         import anthropic
@@ -176,14 +215,17 @@ def list_models():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['plan', 'run', 'list-models'])
+    ap.add_argument('cmd', choices=['plan', 'run', 'list-models', 'smoke'])
     ap.add_argument('--stage', type=int, default=1, choices=[1, 2])
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--models', default='', help='smoke에서 검증할 모델 key(쉼표 구분), 비우면 전부')
     a = ap.parse_args()
     if a.cmd == 'plan':
         make_plan(a.stage)
     elif a.cmd == 'run':
         run(a.stage, a.dry_run, a.limit)
+    elif a.cmd == 'smoke':
+        smoke([k for k in a.models.split(',') if k])
     else:
         list_models()
