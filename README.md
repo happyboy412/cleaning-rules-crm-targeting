@@ -48,6 +48,8 @@ Python 3.11 이상에서 프로젝트 폴더를 기준으로 실행합니다. `l
     python code/24_equivalence.py                 # 규칙 효과 동등성 검정(±1%p, TOST·95% 구간)
     python code/25_sensitivity_equivalence.py     # 타깃 비율 5·10·20% 동등성(탐색적)
     python code/26_rq4_cost_estimate.py           # RQ4 비용 추정(API 호출 없음)
+    python code/27_verify_from_excel.py input_data/online_retail_II.xlsx output/verification/verify_from_excel.csv  # 독립 검증: 명세만으로 재구현
+    python code/28_verify_equivalence_mc.py output/verification/verify_equivalence_mc.csv  # 독립 검증: 규칙 효과·TOST 재계산
 
 RQ4(LLM 실험)는 API 키가 있어야 실제로 호출됩니다. 키는 환경 변수 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`에서만 읽으며, 코드나 기록에 남기지 않습니다.
 
