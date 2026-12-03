@@ -51,3 +51,12 @@
 - 실행 순서: list-models → `freeze --ids claude_top=claude-fable-5-2,claude_mid=claude-sonnet-5-5,gpt_top=…,gemini_top=…,gemma=…` → 커밋(수정 기록 D번호) → smoke → `run --stage 1 --dry-run` → run → 21 blind → 채점(step·param 포함) → 21 unblind → 20 → 30.
 - 비용(상한): 10회 Anthropic 약 $24.6, OpenAI 약 $22(가정), Google 약 $9.8. 회사당 $20이면 Anthropic·OpenAI가 모자랄 수 있음 → 충전액은 교수님 확인. 실행 전 각 콘솔 사용 한도 설정.
 - 검증: code/30 --selftest(연구자 기준 규칙 → 기준 포착률 완전 재현), code/19 mock-test 150회, code/21 --selftest 통과.
+
+## 12/03 실행 전 재점검
+- 현행 실행 절차: `실험절차_API_2026-12-04.md`(예전 `실험절차_한장.docx`는 대화형 18회용으로 폐기).
+- `.env`(키 3개)를 .gitignore에 등록, code/19가 저장소 루트 `.env`를 자동으로 읽음(값 출력 없음, 기존 환경 변수 우선).
+- code/19에 출력 잘림 기록(`turn1_stop`, `turn1_truncated`) 추가: 잘려도 재시도하지 않고 기록만 함(조건 불변).
+- code/19 `check-limits` 추가: 생성 없이 L1~L3 토큰 수와 입력 한도 비교(Gemma 입력 한도 위험 사전 확인).
+- 충전액: Anthropic $30, OpenAI $25, Google $20 → 10회 상한 추정(각 $24.6, $22, $9.8) 안.
+- 실행 순서: list-models → freeze → 커밋 → smoke → check-limits → dry-run → run --limit 5 → run.
+

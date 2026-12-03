@@ -15,7 +15,10 @@
   python code/19_rq4_api_runner.py smoke [--models claude,gpt]  # 소량 호출로 파이프라인만 검증 (D21, 키 필요)
   python code/19_rq4_api_runner.py freeze --ids claude_top=...,claude_mid=...,gpt_top=...,gemini_top=...,gemma=...  # 모델 ID·고정일 기록, frozen=true (D25)
   python code/19_rq4_api_runner.py mock-test               # 키 없이 회사별 호출 코드 경로 전체 점검(가짜 SDK, 임시 폴더) (D25)
-API 키는 환경 변수(ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY)에서만 읽는다. 코드·기록에 키를 쓰지 않는다.
+  python code/19_rq4_api_runner.py check-limits            # 생성 없이 L1~L3 프롬프트 토큰 수 vs 모델 입력 한도 확인 (12/03, Gemma 입력 한도 위험)
+API 키는 환경 변수(ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY)에서만 읽는다. 저장소 루트의 .env 파일이 있으면
+그 값을 환경 변수로 읽어 들인다(이미 있는 환경 변수는 덮어쓰지 않음, .env는 .gitignore에 등록, 값은 출력·기록하지 않음).
+코드·기록에 키를 쓰지 않는다.
 """
 import argparse, csv, datetime as dt, hashlib, json, os, random, sys, time
 from pathlib import Path
@@ -26,6 +29,42 @@ CFG = json.loads((AI / 'rq4_config.json').read_text(encoding='utf-8'))
 RUNS = AI / 'api_runs'
 KST = dt.timezone(dt.timedelta(hours=9))
 RECOG_Q = CFG['recognition_question']
+
+
+def load_dotenv(path=ROOT / '.env'):
+    """KEY=VALUE 줄만 읽는 최소 .env 로더(외부 패키지 없음). 이미 설정된 환경 변수는 그대로 둔다. 값은 출력하지 않는다."""
+    if not path.exists():
+        return []
+    got = []
+    for line in path.read_text(encoding='utf-8-sig').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        k, v = line.split('=', 1)
+        k = k.strip().removeprefix('export ').strip(); v = v.strip().strip('"').strip("'")
+        if k and v and not os.environ.get(k):
+            os.environ[k] = v; got.append(k)
+    return got
+
+
+load_dotenv()
+
+
+def stop_info(provider, r):
+    """응답이 출력 한도에서 잘렸는지 기록(조건은 바꾸지 않음, 재시도하지 않음). 잘림 = True."""
+    try:
+        if provider == 'anthropic':
+            why = r.get('stop_reason') if isinstance(r, dict) else getattr(r, 'stop_reason', None)
+            return why, why == 'max_tokens'
+        if provider == 'openai':
+            st = r.get('status') if isinstance(r, dict) else getattr(r, 'status', None)
+            det = r.get('incomplete_details') if isinstance(r, dict) else getattr(r, 'incomplete_details', None)
+            return f'{st} {det or ""}'.strip(), st == 'incomplete'
+        cands = (r.get('candidates') if isinstance(r, dict) else getattr(r, 'candidates', None)) or []
+        fr = (cands[0].get('finish_reason') if isinstance(cands[0], dict) else getattr(cands[0], 'finish_reason', None)) if cands else None
+        return str(fr), 'MAX_TOKENS' in str(fr)
+    except Exception as e:  # 기록용 보조 정보라 실패해도 실행은 계속
+        return f'unknown ({type(e).__name__})', None
 
 
 def prompt_text(level):
@@ -153,6 +192,10 @@ def run(stage, dry, limit):
             t1 = dt.datetime.now(dt.timezone.utc)
             rec.update(started_utc=t0.isoformat(), finished_utc=t1.isoformat(),
                        started_kst=t0.astimezone(KST).isoformat(), **res)
+            if rec['status'] == 'ok':
+                rec['turn1_stop'], rec['turn1_truncated'] = stop_info(m['provider'], res.get('turn1') or {})
+                if rec['turn1_truncated']:
+                    print(f"  [주의] {row['run_id']}: 출력 한도에서 잘림({rec['turn1_stop']}). 재시도하지 않고 그대로 기록함")
             if rec['status'] == 'error':
                 (RUNS / f"{row['run_id']}.error.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding='utf-8')
                 sys.exit(f"오류로 멈춤: {row['run_id']} {res['error']}")
@@ -283,6 +326,7 @@ def mock_test():
                models=[dict(m, model_id=m['model_id'] if not m['model_id'].startswith('TBD') else f"fake-{m['key']}") for m in CFG['models']])
     run(1, False, 0)
     recs = [json.loads(p.read_text(encoding='utf-8')) for p in sorted(RUNS.glob('*.json'))]
+    assert all('turn1_stop' in r for r in recs), 'turn1_stop 누락'
     need = ['run_id', 'settings', 'prompt_sha256', 'config_sha256', 'started_utc', 'started_kst', 'served_model', 'answer', 'recognition', 'sdk', 'turn1', 'turn2']
     bad = [(r['run_id'], k) for r in recs for k in need if not r.get(k)]
     cells = {(r['model_key'], r['level']) for r in recs}
@@ -294,6 +338,37 @@ def mock_test():
     n_blind = len(list((td / 'scoring' / 'blind').glob('*.md')))
     assert n_blind == N, n_blind
     print(f'mock-test ok: {N}회 기록(모델 {nm} × 수준 3 × 10회), 필수 항목 누락 0, 가리기 파일 {n_blind}개 ({td})')
+
+
+def check_limits():
+    """생성 호출 없이(요금 거의 없음) 프롬프트 토큰 수와 모델 입력 한도를 비교. 1턴 프롬프트 + 2턴(응답 최대치 + 인지 질문)이 들어가는지 본다."""
+    texts = {lv: prompt_text(lv) for lv in CFG['levels']}
+    for m in CFG['models']:
+        if not m.get('model_id') or m['model_id'].startswith('TBD'):
+            print(f"[건너뜀] {m['key']}: model_id 미정"); continue
+        try:
+            if m['provider'] == 'google':
+                if not os.environ.get('GEMINI_API_KEY'): print(f"[건너뜀] {m['key']}: GEMINI_API_KEY 없음"); continue
+                from google import genai
+                c = genai.Client(); info = c.models.get(model=m['model_id'])
+                lim = getattr(info, 'input_token_limit', None)
+                for lv, t in texts.items():
+                    n = c.models.count_tokens(model=m['model_id'], contents=t).total_tokens
+                    need = n + m['max_output_tokens'] + 50
+                    ok = lim is None or need <= lim
+                    print(f"[{'통과' if ok else '초과'}] {m['key']} {lv}: 프롬프트 {n:,} 토큰, 2턴 필요 약 {need:,} / 입력 한도 {lim}")
+            elif m['provider'] == 'anthropic':
+                if not os.environ.get('ANTHROPIC_API_KEY'): print(f"[건너뜀] {m['key']}: ANTHROPIC_API_KEY 없음"); continue
+                import anthropic
+                c = anthropic.Anthropic()
+                for lv, t in texts.items():
+                    n = c.messages.count_tokens(model=m['model_id'], messages=[{'role': 'user', 'content': t}]).input_tokens
+                    print(f"[확인] {m['key']} {lv}: 프롬프트 {n:,} 토큰 (2턴 필요 약 {n + m['max_output_tokens'] + 50:,})")
+            else:
+                print(f"[참고] {m['key']}: OpenAI는 토큰 계산 호출 없이 문자 수로만 표시 "
+                      + ', '.join(f'{lv} {len(t):,}자' for lv, t in texts.items()))
+        except Exception as e:
+            print(f"[오류] {m['key']}: {type(e).__name__}: {e}")
 
 
 def list_models():
@@ -310,7 +385,7 @@ def list_models():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['plan', 'run', 'list-models', 'smoke', 'freeze', 'mock-test'])
+    ap.add_argument('cmd', choices=['plan', 'run', 'list-models', 'smoke', 'freeze', 'mock-test', 'check-limits'])
     ap.add_argument('--ids', default='', help='freeze: claude_top=...,claude_mid=...,gpt_top=...,gemini_top=...,gemma=...')
     ap.add_argument('--stage', type=int, default=1, choices=[1, 2])
     ap.add_argument('--dry-run', action='store_true')
@@ -327,5 +402,7 @@ if __name__ == '__main__':
         mock_test()
     elif a.cmd == 'smoke':
         smoke([k for k in a.models.split(',') if k])
+    elif a.cmd == 'check-limits':
+        check_limits()
     else:
         list_models()
