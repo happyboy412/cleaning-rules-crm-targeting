@@ -207,3 +207,11 @@
 - 영문 교정(③): 초록 분량은 이미 ECRA 한도 안(228단어, 12/01 310 → 231 → 이번 Complete Journey 문구 삭제로 228). 교정은 RQ4 결과 반영 최종본으로 1회.
 - 초록(한·영): 비상품 효과 방향 근거에서 Complete Journey를 뺌(게재 허락 전 자료를 초록 근거로 쓰지 않음, 본문 4.8에는 추가 자료로 유지). 커버레터는 "자료 제공처 허락 시"로 한정.
 - 주 분석 값은 바뀌지 않음.
+
+## D27. RQ4 모델 ID 고정, 소량 점검, 비용 재추정 (2026-12-04 KST 오전, RQ4 첫 연구 응답 전)
+- 실행 환경: 준형 님 Windows PC, Python 3.14.5, SDK anthropic 2.17.0·openai 3.63.0·google-genai 3.7.0. 이 PC에 git이 없어 저장소는 GitHub main의 zip으로 받음(12/03 05:17 UTC 푸시 기준).
+- 모델 ID 고정(freeze, 2026-12-04 11:02:05 KST, list-models 확인 후, 연구 프롬프트 응답 전): claude_top = claude-fable-5-2, claude_mid = claude-sonnet-5-5, gpt_top = gpt-6.2-astra(OpenAI 문서상 최상위, 2026-11-17 출시), gemini_top = gemini-4-carbon(Gemini 4 최상위 두 모델 Argon·Carbon 중 더 최근·지표 높은 쪽, "Pro" 이름의 모델은 목록에 없음), gemma = gemma-4-31b-it(목록 중 가장 큰 Gemma 지시형, 31B dense; 26B-A4B MoE보다 큼).
+- 사실 기록: Google 문서에 따르면 Gemini 4 계열은 temperature 값을 무시함. 설정의 temperature 1.0은 그대로 두되 실제 효과 없음을 원고 3.6에 적을 것. gemini_top thinking_level은 설정대로 지정 안 함 → 모델 기본값(Carbon은 MEDIUM). Claude 2종·GPT는 effort high, temperature 미지정(추론 모델).
+- 소량 점검(smoke, 중립 문장 1회·2턴, 11:02~11:03 KST): 5종 모두 통과, 응답 모델 = 고정 ID. 실제 비용 합계 약 $0.02(모델당 $0.000~0.007). check-limits: 5종 모두 입력 한도 안(Gemma L3 2턴 약 64k / 262k).
+- 코드 수정(실험 조건 변화 없음): code/19 list-models의 Google 목록 조회가 google-genai 3.x에서 클라이언트가 먼저 닫혀 실패 → 클라이언트를 변수로 잡도록 수정. code/26 비용 추정이 글자÷3.2로 L2·L3 토큰을 약 절반으로 과소 추정 → check-limits 실측 토큰으로 교체, GPT·Gemini 가격을 고정 모델 가격으로 교체.
+- 비용 재추정(상한, 캐시 할인 없음, 1턴 출력 8,000토큰 가정): 10회 기준 Fable $28.3, Sonnet $7.1, GPT-6.2 Astra $28.3, Gemini 4 Carbon $14.1, Gemma $0(무료 등급) → 합계 약 $77.8. 회사별 Anthropic $35.3(충전 $30), OpenAI $28.3(충전 $25), Google $14.1(충전 $20). 실제 출력이 가정보다 짧고 OpenAI·Gemini 자동 캐시가 적용되면 더 낮음.

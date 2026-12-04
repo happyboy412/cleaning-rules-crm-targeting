@@ -380,7 +380,8 @@ def list_models():
         print('openai:', sorted(x.id for x in openai.OpenAI().models.list()))
     if os.environ.get('GEMINI_API_KEY'):
         from google import genai
-        print('google:', [x.name for x in genai.Client().models.list()])
+        gc = genai.Client()  # 변수로 잡아 둬야 목록을 읽는 중에 클라이언트가 닫히지 않음(google-genai 3.x)
+        print('google:', [x.name for x in gc.models.list()])
 
 
 if __name__ == '__main__':
