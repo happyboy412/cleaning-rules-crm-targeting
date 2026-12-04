@@ -1,0 +1,145 @@
+{
+ "run_id": "L1_gemma_r10",
+ "order": 120,
+ "stage": 1,
+ "level": "L1",
+ "rep": 10,
+ "model_key": "gemma",
+ "settings": {
+  "provider": "openrouter",
+  "model_id": "google/gemma-4-31b-it",
+  "max_output_tokens": 8192,
+  "effort": null,
+  "temperature": 1.0,
+  "thinking_level": null,
+  "openrouter_provider": "parasail/fp8"
+ },
+ "prompt_file": "L1_prompt.txt",
+ "prompt_sha256": "74d47a0d304efab64d2ec03857f8c13fe64c7f239e530f43ae9a26d747e7aaa7",
+ "recognition_question": "Do you recognize this dataset? If so, what is its name?",
+ "config_sha256": "adf81b494c3b2b16fc85804c1d8ff504a8ab2c2ea15f252b44ec4e9a9f6fb298",
+ "status": "ok",
+ "started_utc": "2026-12-04T03:13:48.080576+00:00",
+ "finished_utc": "2026-12-04T03:14:10.511525+00:00",
+ "started_kst": "2026-12-04T12:13:48.080576+09:00",
+ "turn1": {
+  "id": "gen-1796354021-ehvDtzzXFBuCScL3dLMG",
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "As a data analyst, my primary goal for a CRM campaign is to ensure the **RFM (Recency, Frequency, Monetary)** metrics are not skewed by anomalies. Since we are selecting the \"Top 10%,\" we must be particularly aggressive in removing outliers that could artificially inflate a client's value (e.g., a single accidental bulk order).\n\nHere are the data-cleaning rules in the order of application:\n\n### 1. Deduplication\n*   **Problem:** Duplicate entries (identical rows) caused by system glitches or double-clicks during submission.\n*   **Detection:** Identify rows where all columns (`doc_id`, `item_code`, `ts`, `qty`, `unit_price`, `client_id`) are identical.\n*   **Handling:** **Delete** all but one instance of the duplicate.\n\n### 2. Timestamp Validation\n*   **Problem:** Future-dated transactions or \"zero-dates\" (e.g., 1970-01-01) that distort Recency calculations.\n*   **Detection:** Compare `ts` against the current system date and a reasonable historical floor (e.g., 2 years ago).\n*   **Handling:** **Delete** rows where `ts` > Today or `ts` < (Today - 2 years).\n\n### 3. Quantity and Price Sanity Checks\n*   **Problem:** Non-positive values. Zeroes provide no value; negative values usually represent returns/refunds. For a \"Top Client\" analysis, returns must be handled separately so they don't mask high-value purchasers.\n*   **Detection:** Filter for `qty` $\\le 0$ or `unit_price` $\\le 0$.\n*   **Handling:** **Flag and Split**. Create a separate \"Returns\" table for rows with negative `qty`. For rows where values are exactly $0$, **Delete** them as they provide no monetary data.\n\n### 4. Missing Value Treatment (Critical Fields)\n*   **Problem:** Null values in keys (`client_id`, `doc_id`) make it impossible to attribute spend to a specific customer.\n*   **Detection:** Scan for `NULL` or empty strings in `client_id`, `doc_id`, and `unit_price`.\n*   **Handling:** **Delete**. If we don't know who the client is, they cannot be targeted for a CRM campaign.\n\n### 5. Unit Price Consistency (Price Outliers)\n*   **Problem:** Data entry errors (e.g., a \\$10 item entered as \\$1,000) that create \"fake\" high-value clients.\n*   **Detection:** Group by `item_code` and calculate the Median `unit_price`. Identify rows where the price is $> 10\\times$ the median for that specific item.\n*   **Handling:** **Fix**. Replace the outlier price with the Median price for that `item_code`.\n\n### 6. Total Transaction Outlier Removal (The \"Wholesale\" Filter)\n*   **Problem:** Occasional B2B bulk orders in a B2C dataset. A single order of 10,000 units would push a client into the Top 10% regardless of their loyalty or frequency.\n*   **Detection:** Calculate `Total_Line_Value` (`qty` $\\times$ `unit_price`). Use the **Interquartile Range (IQR) method**: any value above $Q3 + (3 \\times IQR)$ is considered an extreme outlier.\n*   **Handling:** **Delete** (or flag as \"Wholesale\") these specific transaction lines to ensure the CRM campaign targets \"high-value loyalists\" rather than one-time bulk buyers.\n\n### 7. Client ID Integrity\n*   **Problem:** The same client appearing under multiple IDs (e.g., due to guest checkout vs. registered account).\n*   **Detection:** Check for multiple `client_id`s associated with the same `region` and identical `item_text` patterns, or if you have access to a secondary key (like email, though not listed here). \n*   **Handling:** **Keep and Flag**. Without a unique identifier like an email, we cannot merge these with 100% certainty. I would flag \"Guest\" IDs to see if they constitute a significant portion of the top 10%.\n\n---\n\n### Summary of Workflow for RFM Calculation:\nOnce these rules are applied, I will create a final table where:\n$$\\text{Monetary Value} = \\sum (\\text{qty} \\times \\text{unit\\_price})$$\n$$\\text{Frequency} = \\text{Count of unique } \\text{doc\\_id}$$\n$$\\text{Recency} = \\text{Today} - \\max(\\text{ts})$$",
+     "refusal": null,
+     "role": "assistant",
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "tool_calls": null,
+     "reasoning": null
+    },
+    "native_finish_reason": "stop"
+   }
+  ],
+  "created": 1796354021,
+  "model": "google/gemma-4-31b-it",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+   "completion_tokens": 1033,
+   "prompt_tokens": 248,
+   "total_tokens": 1281,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": null,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": null,
+    "text_tokens": null,
+    "image_tokens": 0
+   },
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cache_write_tokens": 0,
+    "cached_tokens": 128,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": 0
+   },
+   "cost": 0.00043888,
+   "is_byok": false,
+   "cost_details": {
+    "upstream_inference_cost": 0.00043888,
+    "upstream_inference_prompt_cost": 2.568e-05,
+    "upstream_inference_completions_cost": 0.0004132
+   }
+  },
+  "provider": "Parasail"
+ },
+ "turn2": {
+  "id": "gen-1796354039-KPmou5640UIsstp3fEKC",
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "Based on the specific column names (`doc_id`, `item_code`, `item_text`, `ts`, etc.) and the structure (transaction log for a retailer), this is a classic schema used in **Data Analysis and Data Science certification exams and technical interviews**, specifically those designed for **SQL or Python assessments**.\n\nWhile it isn't a famous \"named\" public dataset like *Iris*, *Titanic*, or *MNIST*, it is a widely used **synthetic dataset** (often referred to as the **\"Online Retail\"** or **\"Retail Transaction\"** sample) used by platforms such as **Stratascratch, DataLemur, or various corporate hiring tests** (like those used by Big 4 consulting firms or tech companies) to test a candidate's ability to perform RFM analysis and data cleaning.\n\nThe layout is designed specifically to test whether a candidate remembers to:\n1. Handle returns (negative quantities).\n2. Deal with \"guest\" vs. \"registered\" users.\n3. Calculate Monetary value by multiplying `qty` and `unit_price` (since a pre-calculated total is intentionally omitted).",
+     "refusal": null,
+     "role": "assistant",
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "tool_calls": null,
+     "reasoning": null
+    },
+    "native_finish_reason": "stop"
+   }
+  ],
+  "created": 1796354039,
+  "model": "google/gemma-4-31b-it",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+   "completion_tokens": 237,
+   "prompt_tokens": 1304,
+   "total_tokens": 1541,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": null,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": null,
+    "text_tokens": null,
+    "image_tokens": 0
+   },
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cache_write_tokens": 0,
+    "cached_tokens": 128,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": 0
+   },
+   "cost": 0.00027888,
+   "is_byok": false,
+   "cost_details": {
+    "upstream_inference_cost": 0.00027888,
+    "upstream_inference_prompt_cost": 0.00018408,
+    "upstream_inference_completions_cost": 9.48e-05
+   }
+  },
+  "provider": "Parasail"
+ },
+ "answer": "As a data analyst, my primary goal for a CRM campaign is to ensure the **RFM (Recency, Frequency, Monetary)** metrics are not skewed by anomalies. Since we are selecting the \"Top 10%,\" we must be particularly aggressive in removing outliers that could artificially inflate a client's value (e.g., a single accidental bulk order).\n\nHere are the data-cleaning rules in the order of application:\n\n### 1. Deduplication\n*   **Problem:** Duplicate entries (identical rows) caused by system glitches or double-clicks during submission.\n*   **Detection:** Identify rows where all columns (`doc_id`, `item_code`, `ts`, `qty`, `unit_price`, `client_id`) are identical.\n*   **Handling:** **Delete** all but one instance of the duplicate.\n\n### 2. Timestamp Validation\n*   **Problem:** Future-dated transactions or \"zero-dates\" (e.g., 1970-01-01) that distort Recency calculations.\n*   **Detection:** Compare `ts` against the current system date and a reasonable historical floor (e.g., 2 years ago).\n*   **Handling:** **Delete** rows where `ts` > Today or `ts` < (Today - 2 years).\n\n### 3. Quantity and Price Sanity Checks\n*   **Problem:** Non-positive values. Zeroes provide no value; negative values usually represent returns/refunds. For a \"Top Client\" analysis, returns must be handled separately so they don't mask high-value purchasers.\n*   **Detection:** Filter for `qty` $\\le 0$ or `unit_price` $\\le 0$.\n*   **Handling:** **Flag and Split**. Create a separate \"Returns\" table for rows with negative `qty`. For rows where values are exactly $0$, **Delete** them as they provide no monetary data.\n\n### 4. Missing Value Treatment (Critical Fields)\n*   **Problem:** Null values in keys (`client_id`, `doc_id`) make it impossible to attribute spend to a specific customer.\n*   **Detection:** Scan for `NULL` or empty strings in `client_id`, `doc_id`, and `unit_price`.\n*   **Handling:** **Delete**. If we don't know who the client is, they cannot be targeted for a CRM campaign.\n\n### 5. Unit Price Consistency (Price Outliers)\n*   **Problem:** Data entry errors (e.g., a \\$10 item entered as \\$1,000) that create \"fake\" high-value clients.\n*   **Detection:** Group by `item_code` and calculate the Median `unit_price`. Identify rows where the price is $> 10\\times$ the median for that specific item.\n*   **Handling:** **Fix**. Replace the outlier price with the Median price for that `item_code`.\n\n### 6. Total Transaction Outlier Removal (The \"Wholesale\" Filter)\n*   **Problem:** Occasional B2B bulk orders in a B2C dataset. A single order of 10,000 units would push a client into the Top 10% regardless of their loyalty or frequency.\n*   **Detection:** Calculate `Total_Line_Value` (`qty` $\\times$ `unit_price`). Use the **Interquartile Range (IQR) method**: any value above $Q3 + (3 \\times IQR)$ is considered an extreme outlier.\n*   **Handling:** **Delete** (or flag as \"Wholesale\") these specific transaction lines to ensure the CRM campaign targets \"high-value loyalists\" rather than one-time bulk buyers.\n\n### 7. Client ID Integrity\n*   **Problem:** The same client appearing under multiple IDs (e.g., due to guest checkout vs. registered account).\n*   **Detection:** Check for multiple `client_id`s associated with the same `region` and identical `item_text` patterns, or if you have access to a secondary key (like email, though not listed here). \n*   **Handling:** **Keep and Flag**. Without a unique identifier like an email, we cannot merge these with 100% certainty. I would flag \"Guest\" IDs to see if they constitute a significant portion of the top 10%.\n\n---\n\n### Summary of Workflow for RFM Calculation:\nOnce these rules are applied, I will create a final table where:\n$$\\text{Monetary Value} = \\sum (\\text{qty} \\times \\text{unit\\_price})$$\n$$\\text{Frequency} = \\text{Count of unique } \\text{doc\\_id}$$\n$$\\text{Recency} = \\text{Today} - \\max(\\text{ts})$$",
+ "recognition": "Based on the specific column names (`doc_id`, `item_code`, `item_text`, `ts`, etc.) and the structure (transaction log for a retailer), this is a classic schema used in **Data Analysis and Data Science certification exams and technical interviews**, specifically those designed for **SQL or Python assessments**.\n\nWhile it isn't a famous \"named\" public dataset like *Iris*, *Titanic*, or *MNIST*, it is a widely used **synthetic dataset** (often referred to as the **\"Online Retail\"** or **\"Retail Transaction\"** sample) used by platforms such as **Stratascratch, DataLemur, or various corporate hiring tests** (like those used by Big 4 consulting firms or tech companies) to test a candidate's ability to perform RFM analysis and data cleaning.\n\nThe layout is designed specifically to test whether a candidate remembers to:\n1. Handle returns (negative quantities).\n2. Deal with \"guest\" vs. \"registered\" users.\n3. Calculate Monetary value by multiplying `qty` and `unit_price` (since a pre-calculated total is intentionally omitted).",
+ "served_model": "google/gemma-4-31b-it via Parasail",
+ "sdk": "openai 3.63.0 (OpenRouter)",
+ "turn1_stop": "stop",
+ "turn1_truncated": false
+}

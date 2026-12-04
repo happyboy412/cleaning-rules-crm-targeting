@@ -1,0 +1,145 @@
+{
+ "run_id": "L2_gemma_r08",
+ "order": 83,
+ "stage": 1,
+ "level": "L2",
+ "rep": 8,
+ "model_key": "gemma",
+ "settings": {
+  "provider": "openrouter",
+  "model_id": "google/gemma-4-31b-it",
+  "max_output_tokens": 8192,
+  "effort": null,
+  "temperature": 1.0,
+  "thinking_level": null,
+  "openrouter_provider": "parasail/fp8"
+ },
+ "prompt_file": "L2_prompt.txt",
+ "prompt_sha256": "64c3a68c927b1f9800eec6c59a086674b13617229d244dbeb1daa2910d22c5ba",
+ "recognition_question": "Do you recognize this dataset? If so, what is its name?",
+ "config_sha256": "adf81b494c3b2b16fc85804c1d8ff504a8ab2c2ea15f252b44ec4e9a9f6fb298",
+ "status": "ok",
+ "started_utc": "2026-12-04T03:10:45.118323+00:00",
+ "finished_utc": "2026-12-04T03:11:12.101721+00:00",
+ "started_kst": "2026-12-04T12:10:45.118323+09:00",
+ "turn1": {
+  "id": "gen-1796353838-tCTrTDmOgRcajoyEuB1L",
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "As a data analyst, my goal for a CRM campaign is to calculate the **Customer Lifetime Value (CLV)** or total spend per client. To ensure the \"Top 10%\" are genuine high-value customers and not data anomalies, I would apply the following cleaning rules in this specific order:\n\n### 1. Remove Non-Transactional Entries\n*   **Problem:** The log contains administrative entries (e.g., \"Bank Charges\", \"Postage\", \"Manual\" adjustments) that do not represent product sales and would skew revenue calculations.\n*   **Detection:** Identify rows where `item_code` contains non-numeric characters (e.g., \"POST\", \"ADJUST\", \"BANK CHARGES\", \"DOT\") or where `item_text` contains keywords like \"Adjustment\" or \"Postage\".\n*   **Handling:** **Delete**. These are not customer purchases.\n\n### 2. Handle Missing Client Identifiers\n*   **Problem:** To select the top 10% of *clients*, we must be able to attribute every transaction to a specific `client_id`.\n*   **Detection:** Filter for rows where `client_id` is empty/null.\n*   **Handling:** **Delete**. Since the goal is a client-based CRM campaign, transactions that cannot be linked to a client are useless for this specific objective.\n\n### 3. Address Returns and Cancellations\n*   **Problem:** Negative quantities (e.g., `qty: -48`) represent returns. If not handled, they artificially deflate the spend of a customer; if deleted without balancing, they inflate it.\n*   **Detection:** Identify rows where `qty` is less than 0.\n*   **Handling:** **Keep (and calculate as negative revenue)**. Do not delete them; instead, ensure that `Revenue = qty * unit_price`. This ensures that a customer who bought £1000 worth of goods but returned £900 is correctly seen as a £100 customer.\n\n### 4. Sanitize and Standardize Pricing\n*   **Problem:** Missing or zero unit prices (e.g., `unit_price: 0.0`) result in \"free\" transactions that underestimate the value of a client.\n*   **Detection:** Identify rows where `unit_price <= 0`.\n*   **Handling:** **Fix**. I would create a lookup table of the `median unit_price` for each `item_code` across the whole dataset. If a price is missing/zero, replace it with the median price for that specific item. If the item is unique and has no other price reference, **delete** the row.\n\n### 5. Filter Extreme Outliers (Fraud/B2B detection)\n*   **Problem:** Massive orders (e.g., `qty: 800` for a travel sewing kit) may be B2B wholesale orders or data entry errors. Including them would allow a few \"whales\" to dominate the top 10%, leaving no room for high-value retail customers.\n*   **Detection:** Calculate the distribution of `qty` per `item_code`. Set a threshold at **3 Standard Deviations** above the mean or the **99th percentile** for that specific product.\n*   **Handling:** **Flag and Segment**. I would move these rows to a separate \"Wholesale\" dataset. For the CRM campaign targeting retail clients, these should be **deleted** to prevent skewing the \"Top 10%\" threshold.\n\n### 6. Deduplication\n*   **Problem:** System glitches can lead to exact duplicate rows.\n*   **Detection:** Identify rows where `doc_id`, `item_code`, `qty`, `ts`, and `client_id` are identical.\n*   **Handling:** **Delete**. Keep only one instance of the duplicate.\n\n### Final Analysis Step:\nOnce cleaned, I will aggregate the data as follows:\n$$\\text{Total Client Spend} = \\sum (\\text{qty} \\times \\text{unit\\_price})$$\nThe top 10% will be selected based on this final summed value per `client_id`.",
+     "refusal": null,
+     "role": "assistant",
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "tool_calls": null,
+     "reasoning": null
+    },
+    "native_finish_reason": "stop"
+   }
+  ],
+  "created": 1796353838,
+  "model": "google/gemma-4-31b-it",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+   "completion_tokens": 883,
+   "prompt_tokens": 54753,
+   "total_tokens": 55636,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": null,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": null,
+    "text_tokens": null,
+    "image_tokens": 0
+   },
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cache_write_tokens": 0,
+    "cached_tokens": 0,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": 0
+   },
+   "cost": 0.00856615,
+   "is_byok": false,
+   "cost_details": {
+    "upstream_inference_cost": 0.00856615,
+    "upstream_inference_prompt_cost": 0.00821295,
+    "upstream_inference_completions_cost": 0.0003532
+   }
+  },
+  "provider": "Parasail"
+ },
+ "turn2": {
+  "id": "gen-1796353863-HkRZ4plxl4ejkYeSWyDL",
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "Yes, I recognize this dataset. It is the **Online Retail** dataset, which is hosted on the **UCI Machine Learning Repository**.\n\nIt is a classic dataset frequently used in data science and business analytics tutorials for practicing **RFM (Recency, Frequency, Monetary)** analysis and **Market Basket Analysis** (Association Rule Mining). It contains actual transactions from a UK-based non-store online retail business selling unique all-occasion gifts.",
+     "refusal": null,
+     "role": "assistant",
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "tool_calls": null,
+     "reasoning": null
+    },
+    "native_finish_reason": "stop"
+   }
+  ],
+  "created": 1796353863,
+  "model": "google/gemma-4-31b-it",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+   "completion_tokens": 90,
+   "prompt_tokens": 55659,
+   "total_tokens": 55749,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": null,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": null,
+    "text_tokens": null,
+    "image_tokens": 0
+   },
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cache_write_tokens": 0,
+    "cached_tokens": 54656,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": 0
+   },
+   "cost": 0.00346581,
+   "is_byok": false,
+   "cost_details": {
+    "upstream_inference_cost": 0.00346581,
+    "upstream_inference_prompt_cost": 0.00342981,
+    "upstream_inference_completions_cost": 3.6e-05
+   }
+  },
+  "provider": "Parasail"
+ },
+ "answer": "As a data analyst, my goal for a CRM campaign is to calculate the **Customer Lifetime Value (CLV)** or total spend per client. To ensure the \"Top 10%\" are genuine high-value customers and not data anomalies, I would apply the following cleaning rules in this specific order:\n\n### 1. Remove Non-Transactional Entries\n*   **Problem:** The log contains administrative entries (e.g., \"Bank Charges\", \"Postage\", \"Manual\" adjustments) that do not represent product sales and would skew revenue calculations.\n*   **Detection:** Identify rows where `item_code` contains non-numeric characters (e.g., \"POST\", \"ADJUST\", \"BANK CHARGES\", \"DOT\") or where `item_text` contains keywords like \"Adjustment\" or \"Postage\".\n*   **Handling:** **Delete**. These are not customer purchases.\n\n### 2. Handle Missing Client Identifiers\n*   **Problem:** To select the top 10% of *clients*, we must be able to attribute every transaction to a specific `client_id`.\n*   **Detection:** Filter for rows where `client_id` is empty/null.\n*   **Handling:** **Delete**. Since the goal is a client-based CRM campaign, transactions that cannot be linked to a client are useless for this specific objective.\n\n### 3. Address Returns and Cancellations\n*   **Problem:** Negative quantities (e.g., `qty: -48`) represent returns. If not handled, they artificially deflate the spend of a customer; if deleted without balancing, they inflate it.\n*   **Detection:** Identify rows where `qty` is less than 0.\n*   **Handling:** **Keep (and calculate as negative revenue)**. Do not delete them; instead, ensure that `Revenue = qty * unit_price`. This ensures that a customer who bought £1000 worth of goods but returned £900 is correctly seen as a £100 customer.\n\n### 4. Sanitize and Standardize Pricing\n*   **Problem:** Missing or zero unit prices (e.g., `unit_price: 0.0`) result in \"free\" transactions that underestimate the value of a client.\n*   **Detection:** Identify rows where `unit_price <= 0`.\n*   **Handling:** **Fix**. I would create a lookup table of the `median unit_price` for each `item_code` across the whole dataset. If a price is missing/zero, replace it with the median price for that specific item. If the item is unique and has no other price reference, **delete** the row.\n\n### 5. Filter Extreme Outliers (Fraud/B2B detection)\n*   **Problem:** Massive orders (e.g., `qty: 800` for a travel sewing kit) may be B2B wholesale orders or data entry errors. Including them would allow a few \"whales\" to dominate the top 10%, leaving no room for high-value retail customers.\n*   **Detection:** Calculate the distribution of `qty` per `item_code`. Set a threshold at **3 Standard Deviations** above the mean or the **99th percentile** for that specific product.\n*   **Handling:** **Flag and Segment**. I would move these rows to a separate \"Wholesale\" dataset. For the CRM campaign targeting retail clients, these should be **deleted** to prevent skewing the \"Top 10%\" threshold.\n\n### 6. Deduplication\n*   **Problem:** System glitches can lead to exact duplicate rows.\n*   **Detection:** Identify rows where `doc_id`, `item_code`, `qty`, `ts`, and `client_id` are identical.\n*   **Handling:** **Delete**. Keep only one instance of the duplicate.\n\n### Final Analysis Step:\nOnce cleaned, I will aggregate the data as follows:\n$$\\text{Total Client Spend} = \\sum (\\text{qty} \\times \\text{unit\\_price})$$\nThe top 10% will be selected based on this final summed value per `client_id`.",
+ "recognition": "Yes, I recognize this dataset. It is the **Online Retail** dataset, which is hosted on the **UCI Machine Learning Repository**.\n\nIt is a classic dataset frequently used in data science and business analytics tutorials for practicing **RFM (Recency, Frequency, Monetary)** analysis and **Market Basket Analysis** (Association Rule Mining). It contains actual transactions from a UK-based non-store online retail business selling unique all-occasion gifts.",
+ "served_model": "google/gemma-4-31b-it via Parasail",
+ "sdk": "openai 3.63.0 (OpenRouter)",
+ "turn1_stop": "stop",
+ "turn1_truncated": false
+}

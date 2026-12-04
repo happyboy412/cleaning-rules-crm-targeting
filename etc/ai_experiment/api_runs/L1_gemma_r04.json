@@ -1,0 +1,145 @@
+{
+ "run_id": "L1_gemma_r04",
+ "order": 124,
+ "stage": 1,
+ "level": "L1",
+ "rep": 4,
+ "model_key": "gemma",
+ "settings": {
+  "provider": "openrouter",
+  "model_id": "google/gemma-4-31b-it",
+  "max_output_tokens": 8192,
+  "effort": null,
+  "temperature": 1.0,
+  "thinking_level": null,
+  "openrouter_provider": "parasail/fp8"
+ },
+ "prompt_file": "L1_prompt.txt",
+ "prompt_sha256": "74d47a0d304efab64d2ec03857f8c13fe64c7f239e530f43ae9a26d747e7aaa7",
+ "recognition_question": "Do you recognize this dataset? If so, what is its name?",
+ "config_sha256": "adf81b494c3b2b16fc85804c1d8ff504a8ab2c2ea15f252b44ec4e9a9f6fb298",
+ "status": "ok",
+ "started_utc": "2026-12-04T03:14:36.750405+00:00",
+ "finished_utc": "2026-12-04T03:14:58.279698+00:00",
+ "started_kst": "2026-12-04T12:14:36.750405+09:00",
+ "turn1": {
+  "id": "gen-1796354070-3v7Ke8UmJDrBSzXhuMKF",
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "To select the top 10% of clients for a CRM campaign (likely based on **RFM analysis**: Recency, Frequency, and Monetary value), we must ensure the \"Monetary\" and \"Frequency\" metrics are not distorted by data entry errors, returns, or system glitches.\n\nHere are the data-cleaning rules in order of application:\n\n### 1. Deduplication of Records\n*   **Problem:** Exact duplicate rows caused by system glitches or double-submissions, which would artificially inflate a client's spend and frequency.\n*   **Detection:** Identify rows where all columns (`doc_id`, `item_code`, `ts`, `qty`, `unit_price`, `client_id`) are identical.\n*   **Handling:** **Delete**. Keep only the first occurrence.\n\n### 2. Handling Missing Critical Identifiers\n*   **Problem:** Null values in `client_id` or `doc_id` make it impossible to attribute spending to a specific customer or a specific transaction.\n*   **Detection:** Filter for `NULL` or empty strings in `client_id` and `doc_id`.\n*   **Handling:** **Delete**. These records cannot contribute to a client-level ranking.\n\n### 3. Negative and Zero Quantities (Returns & Adjustments)\n*   **Problem:** Negative quantities usually represent returns or cancellations. If not handled, they mask the true volume of purchases; if ignored, they may skew the \"Top Client\" list.\n*   **Detection:** Filter `qty <= 0`.\n*   **Handling:** **Keep and Flag**. Create a new boolean column `is_return`. \n    *   *Reasoning:* For a CRM campaign, you may want to exclude clients with a return rate > 30% of their total orders, as they are high-cost/low-value.\n\n### 4. Price Consistency and Zero-Price Items\n*   **Problem:** Items with `unit_price = 0` (free samples/promotions) or extreme outliers (data entry errors, e.g., adding an extra zero) distort the Monetary value.\n*   **Detection:** \n    *   **Zeros:** `unit_price == 0`.\n    *   **Outliers:** Calculate the median price per `item_code`. Flag rows where the price is $> 10\\text{x}$ the median for that specific item.\n*   **Handling:** \n    *   **Zeros:** **Keep and Flag** as \"Promotional.\"\n    *   **Outliers:** **Fix**. Replace the outlier with the median price for that `item_code` to maintain the transaction volume without skewing the revenue.\n\n### 5. Timestamp Validation and Formatting\n*   **Problem:** Incorrect dates (e.g., year 2099 or 1900) or inconsistent formats that prevent accurate \"Recency\" calculations.\n*   **Detection:** Convert `ts` to datetime objects. Filter for dates outside the expected range (the one-year window).\n*   **Handling:** **Delete**. If the timestamp is outside the logical business window, the record is unreliable for a time-sensitive CRM campaign.\n\n### 6. Client Identity Consolidation\n*   **Problem:** The same client appearing under multiple IDs (e.g., \"Client_123\" and \"client_123\" or slight variations in `region` for the same ID).\n*   **Detection:** Check for `client_id` cases (case-sensitivity) and check if one `client_id` is associated with multiple `region` values.\n*   **Handling:** **Fix**. \n    *   Convert all `client_id` to uppercase/standardized format.\n    *   For `region` conflicts, keep the most frequent (mode) region associated with that ID.\n\n### 7. Extreme Outlier Detection (Wholesale vs. Retail)\n*   **Problem:** A few \"whale\" clients (e.g., B2B distributors) may spend 1,000x more than a standard retail customer, pushing all actual high-value retail clients out of the top 10%.\n*   **Detection:** Calculate total spend per `client_id`. Use the **Interquartile Range (IQR) method**: any client with spend $> Q3 + (3 \\times IQR)$ is a potential extreme outlier.\n*   **Handling:** **Keep and Flag**. Label them as \"Corporate/Wholesale.\" \n    *   *Action:* Decide whether to move these clients to a separate B2B campaign or exclude them from the retail top 10% to avoid a skewed distribution.",
+     "refusal": null,
+     "role": "assistant",
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "tool_calls": null,
+     "reasoning": null
+    },
+    "native_finish_reason": "stop"
+   }
+  ],
+  "created": 1796354070,
+  "model": "google/gemma-4-31b-it",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+   "completion_tokens": 994,
+   "prompt_tokens": 248,
+   "total_tokens": 1242,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": null,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": null,
+    "text_tokens": null,
+    "image_tokens": 0
+   },
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cache_write_tokens": 0,
+    "cached_tokens": 128,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": 0
+   },
+   "cost": 0.00042328,
+   "is_byok": false,
+   "cost_details": {
+    "upstream_inference_cost": 0.00042328,
+    "upstream_inference_prompt_cost": 2.568e-05,
+    "upstream_inference_completions_cost": 0.0003976
+   }
+  },
+  "provider": "Parasail"
+ },
+ "turn2": {
+  "id": "gen-1796354089-fF7jQY4ifzYBLc4OI6Xd",
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "Based on the column names and the structure (document IDs, item codes, timestamps, and client IDs), this is a classic representation of the **UCI Machine Learning Repository's \"Online Retail\" dataset** (or a slightly modified version of it).\n\nIt is one of the most famous datasets used for teaching **RFM (Recency, Frequency, Monetary)** analysis and Market Basket Analysis (Association Rules). \n\nWhile many variations exist on platforms like Kaggle, the original source is typically cited as a transactional dataset from a UK-based non-store online retail business selling unique cakes and gifts.",
+     "refusal": null,
+     "role": "assistant",
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "tool_calls": null,
+     "reasoning": null
+    },
+    "native_finish_reason": "stop"
+   }
+  ],
+  "created": 1796354089,
+  "model": "google/gemma-4-31b-it",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+   "completion_tokens": 122,
+   "prompt_tokens": 1265,
+   "total_tokens": 1387,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": null,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": null,
+    "text_tokens": null,
+    "image_tokens": 0
+   },
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cache_write_tokens": 0,
+    "cached_tokens": 128,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": 0
+   },
+   "cost": 0.00022703,
+   "is_byok": false,
+   "cost_details": {
+    "upstream_inference_cost": 0.00022703,
+    "upstream_inference_prompt_cost": 0.00017823,
+    "upstream_inference_completions_cost": 4.88e-05
+   }
+  },
+  "provider": "Parasail"
+ },
+ "answer": "To select the top 10% of clients for a CRM campaign (likely based on **RFM analysis**: Recency, Frequency, and Monetary value), we must ensure the \"Monetary\" and \"Frequency\" metrics are not distorted by data entry errors, returns, or system glitches.\n\nHere are the data-cleaning rules in order of application:\n\n### 1. Deduplication of Records\n*   **Problem:** Exact duplicate rows caused by system glitches or double-submissions, which would artificially inflate a client's spend and frequency.\n*   **Detection:** Identify rows where all columns (`doc_id`, `item_code`, `ts`, `qty`, `unit_price`, `client_id`) are identical.\n*   **Handling:** **Delete**. Keep only the first occurrence.\n\n### 2. Handling Missing Critical Identifiers\n*   **Problem:** Null values in `client_id` or `doc_id` make it impossible to attribute spending to a specific customer or a specific transaction.\n*   **Detection:** Filter for `NULL` or empty strings in `client_id` and `doc_id`.\n*   **Handling:** **Delete**. These records cannot contribute to a client-level ranking.\n\n### 3. Negative and Zero Quantities (Returns & Adjustments)\n*   **Problem:** Negative quantities usually represent returns or cancellations. If not handled, they mask the true volume of purchases; if ignored, they may skew the \"Top Client\" list.\n*   **Detection:** Filter `qty <= 0`.\n*   **Handling:** **Keep and Flag**. Create a new boolean column `is_return`. \n    *   *Reasoning:* For a CRM campaign, you may want to exclude clients with a return rate > 30% of their total orders, as they are high-cost/low-value.\n\n### 4. Price Consistency and Zero-Price Items\n*   **Problem:** Items with `unit_price = 0` (free samples/promotions) or extreme outliers (data entry errors, e.g., adding an extra zero) distort the Monetary value.\n*   **Detection:** \n    *   **Zeros:** `unit_price == 0`.\n    *   **Outliers:** Calculate the median price per `item_code`. Flag rows where the price is $> 10\\text{x}$ the median for that specific item.\n*   **Handling:** \n    *   **Zeros:** **Keep and Flag** as \"Promotional.\"\n    *   **Outliers:** **Fix**. Replace the outlier with the median price for that `item_code` to maintain the transaction volume without skewing the revenue.\n\n### 5. Timestamp Validation and Formatting\n*   **Problem:** Incorrect dates (e.g., year 2099 or 1900) or inconsistent formats that prevent accurate \"Recency\" calculations.\n*   **Detection:** Convert `ts` to datetime objects. Filter for dates outside the expected range (the one-year window).\n*   **Handling:** **Delete**. If the timestamp is outside the logical business window, the record is unreliable for a time-sensitive CRM campaign.\n\n### 6. Client Identity Consolidation\n*   **Problem:** The same client appearing under multiple IDs (e.g., \"Client_123\" and \"client_123\" or slight variations in `region` for the same ID).\n*   **Detection:** Check for `client_id` cases (case-sensitivity) and check if one `client_id` is associated with multiple `region` values.\n*   **Handling:** **Fix**. \n    *   Convert all `client_id` to uppercase/standardized format.\n    *   For `region` conflicts, keep the most frequent (mode) region associated with that ID.\n\n### 7. Extreme Outlier Detection (Wholesale vs. Retail)\n*   **Problem:** A few \"whale\" clients (e.g., B2B distributors) may spend 1,000x more than a standard retail customer, pushing all actual high-value retail clients out of the top 10%.\n*   **Detection:** Calculate total spend per `client_id`. Use the **Interquartile Range (IQR) method**: any client with spend $> Q3 + (3 \\times IQR)$ is a potential extreme outlier.\n*   **Handling:** **Keep and Flag**. Label them as \"Corporate/Wholesale.\" \n    *   *Action:* Decide whether to move these clients to a separate B2B campaign or exclude them from the retail top 10% to avoid a skewed distribution.",
+ "recognition": "Based on the column names and the structure (document IDs, item codes, timestamps, and client IDs), this is a classic representation of the **UCI Machine Learning Repository's \"Online Retail\" dataset** (or a slightly modified version of it).\n\nIt is one of the most famous datasets used for teaching **RFM (Recency, Frequency, Monetary)** analysis and Market Basket Analysis (Association Rules). \n\nWhile many variations exist on platforms like Kaggle, the original source is typically cited as a transactional dataset from a UK-based non-store online retail business selling unique cakes and gifts.",
+ "served_model": "google/gemma-4-31b-it via Parasail",
+ "sdk": "openai 3.63.0 (OpenRouter)",
+ "turn1_stop": "stop",
+ "turn1_truncated": false
+}
