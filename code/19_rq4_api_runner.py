@@ -60,6 +60,10 @@ def stop_info(provider, r):
             st = r.get('status') if isinstance(r, dict) else getattr(r, 'status', None)
             det = r.get('incomplete_details') if isinstance(r, dict) else getattr(r, 'incomplete_details', None)
             return f'{st} {det or ""}'.strip(), st == 'incomplete'
+        if provider == 'openrouter':
+            ch = (r.get('choices') or [{}])[0]
+            fr = ch.get('finish_reason')
+            return str(fr), fr == 'length'
         cands = (r.get('candidates') if isinstance(r, dict) else getattr(r, 'candidates', None)) or []
         fr = (cands[0].get('finish_reason') if isinstance(cands[0], dict) else getattr(cands[0], 'finish_reason', None)) if cands else None
         return str(fr), 'MAX_TOKENS' in str(fr)
@@ -158,14 +162,33 @@ def call_gemini(m, text):
                 sdk='google-genai')
 
 
-CALL = {'anthropic': call_anthropic, 'openai': call_openai, 'google': call_gemini}
+def call_openrouter(m, text):
+    """D28(2026-12-04): Gemma는 Gemini API Tier 1의 분당 입력 16,000토큰 한도로 L2·L3를 보낼 수 없어
+    OpenRouter(같은 공개 가중치 gemma-4-31b-it)로 호출. 서비스 업체 한 곳에 고정하고 다른 업체로 넘기지 않음."""
+    import openai
+    client = openai.OpenAI(base_url='https://openrouter.ai/api/v1', api_key=os.environ['OPENROUTER_API_KEY'])
+    kw = dict(model=m['model_id'], max_tokens=m['max_output_tokens'],
+              extra_body={'provider': {'order': [m['openrouter_provider']], 'allow_fallbacks': False}})
+    if m.get('temperature') is not None:
+        kw['temperature'] = m['temperature']
+    msgs = [{'role': 'user', 'content': text}]
+    r1 = client.chat.completions.create(messages=msgs, **kw)
+    ans = r1.choices[0].message.content or ''
+    r2 = client.chat.completions.create(messages=msgs + [{'role': 'assistant', 'content': ans},
+                                                         {'role': 'user', 'content': RECOG_Q}], **kw)
+    d1, d2 = r1.model_dump(), r2.model_dump()
+    return dict(turn1=d1, turn2=d2, answer=ans, recognition=r2.choices[0].message.content,
+                served_model=f"{r1.model} via {d1.get('provider')}", sdk=f'openai {openai.__version__} (OpenRouter)')
+
+
+CALL = {'anthropic': call_anthropic, 'openai': call_openai, 'google': call_gemini, 'openrouter': call_openrouter}
 
 
 def settings_record(m):
-    return {k: m.get(k) for k in ['provider', 'model_id', 'max_output_tokens', 'effort', 'temperature', 'thinking_level']}
+    return {k: m.get(k) for k in ['provider', 'model_id', 'max_output_tokens', 'effort', 'temperature', 'thinking_level', 'openrouter_provider']}
 
 
-def run(stage, dry, limit):
+def run(stage, dry, limit, skip=()):
     plan = list(csv.DictReader((AI / f'plan_stage{stage}.csv').open(encoding='utf-8')))
     if not dry:
         check_frozen()
@@ -173,7 +196,7 @@ def run(stage, dry, limit):
     done = 0
     for row in plan:
         out = RUNS / f"{row['run_id']}.json"
-        if out.exists():
+        if out.exists() or row['model_key'] in skip:  # skip: 실행 순서·설정은 그대로, 해당 모델만 보류(D27 Gemma 한도)
             continue
         m = model_cfg(row['model_key']); text = prompt_text(row['level'])
         rec = dict(run_id=row['run_id'], order=int(row['order']), stage=stage, level=row['level'], rep=int(row['rep']),
@@ -218,7 +241,7 @@ def smoke(keys):
     (응답 모델 버전·토큰 수·시각·SDK)이 빠짐없이 남는지만 확인. 결과는 smoke_runs/에 따로 두고 분석에 쓰지 않는다.
     frozen 여부와 무관하게 실행할 수 있다(본 실행과 섞이지 않음)."""
     SMOKE.mkdir(exist_ok=True)
-    env = {'anthropic': 'ANTHROPIC_API_KEY', 'openai': 'OPENAI_API_KEY', 'google': 'GEMINI_API_KEY'}
+    env = {'anthropic': 'ANTHROPIC_API_KEY', 'openai': 'OPENAI_API_KEY', 'google': 'GEMINI_API_KEY', 'openrouter': 'OPENROUTER_API_KEY'}
     ok_all = True; n = 0
     for m in CFG['models']:
         if keys and m['key'] not in keys:
@@ -391,12 +414,13 @@ if __name__ == '__main__':
     ap.add_argument('--stage', type=int, default=1, choices=[1, 2])
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--skip', default='', help='run에서 보류할 모델 key(쉼표 구분). 순서·설정은 바뀌지 않음')
     ap.add_argument('--models', default='', help='smoke에서 검증할 모델 key(쉼표 구분), 비우면 전부')
     a = ap.parse_args()
     if a.cmd == 'plan':
         make_plan(a.stage)
     elif a.cmd == 'run':
-        run(a.stage, a.dry_run, a.limit)
+        run(a.stage, a.dry_run, a.limit, tuple(x for x in a.skip.split(',') if x))
     elif a.cmd == 'freeze':
         freeze(a.ids)
     elif a.cmd == 'mock-test':

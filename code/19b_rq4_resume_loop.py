@@ -43,9 +43,10 @@ def n_done():
 
 def main():
     retries, wait = 0, 60
-    log(f'실행 시작(이미 저장된 응답 {n_done()}개)')
+    skip = sys.argv[1] if len(sys.argv) > 1 else ''
+    log(f'실행 시작(이미 저장된 응답 {n_done()}개{", 보류 모델 " + skip if skip else ""})')
     while True:
-        p = subprocess.run([sys.executable, str(ROOT / 'code' / '19_rq4_api_runner.py'), 'run', '--stage', '1'],
+        p = subprocess.run([sys.executable, str(ROOT / 'code' / '19_rq4_api_runner.py'), 'run', '--stage', '1', '--skip', skip],
                            cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
         sys.stdout.write(p.stdout); sys.stdout.flush()
         out = (p.stdout or '') + (p.stderr or '')

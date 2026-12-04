@@ -215,3 +215,10 @@
 - 소량 점검(smoke, 중립 문장 1회·2턴, 11:02~11:03 KST): 5종 모두 통과, 응답 모델 = 고정 ID. 실제 비용 합계 약 $0.02(모델당 $0.000~0.007). check-limits: 5종 모두 입력 한도 안(Gemma L3 2턴 약 64k / 262k).
 - 코드 수정(실험 조건 변화 없음): code/19 list-models의 Google 목록 조회가 google-genai 3.x에서 클라이언트가 먼저 닫혀 실패 → 클라이언트를 변수로 잡도록 수정. code/26 비용 추정이 글자÷3.2로 L2·L3 토큰을 약 절반으로 과소 추정 → check-limits 실측 토큰으로 교체, GPT·Gemini 가격을 고정 모델 가격으로 교체.
 - 비용 재추정(상한, 캐시 할인 없음, 1턴 출력 8,000토큰 가정): 10회 기준 Fable $28.3, Sonnet $7.1, GPT-6.2 Astra $28.3, Gemini 4 Carbon $14.1, Gemma $0(무료 등급) → 합계 약 $77.8. 회사별 Anthropic $35.3(충전 $30), OpenAI $28.3(충전 $25), Google $14.1(충전 $20). 실제 출력이 가정보다 짧고 OpenAI·Gemini 자동 캐시가 적용되면 더 낮음.
+
+## D28. Gemma 호출 경로 변경: Gemini API → OpenRouter (2026-12-04 KST 정오, Gemma 연구 응답을 받기 전)
+- 계기: 본 실행 중 L2_gemma_r06에서 429 RESOURCE_EXHAUSTED. 원인은 Gemini API Tier 1의 Gemma 분당 입력 한도 16,000토큰(quotaId GenerateContentPaidTierInputTokensPerModelPerMinute). L2·L3 프롬프트가 한 번에 약 5.5만 토큰이라 기다려도 보낼 수 없음(02:28~02:43 UTC 5회 재시도 모두 실패, api_runs_log.md). check-limits는 문맥 한도만 보고 분당 한도는 보지 않아 사전에 못 잡음.
+- 결정(준형 님 선택 A, 2026-12-04 11:53 KST): 같은 공개 가중치 모델 gemma-4-31b-it를 OpenRouter(google/gemma-4-31b-it)로 호출. 서비스 업체는 Parasail 한 곳(fp8 양자화)에 고정하고 다른 업체로 자동 전환하지 않음(allow_fallbacks=false). bf16 업체는 당시 가동률 0%라 제외. temperature 1.0·max_output_tokens 8192·프롬프트·2턴 구조·실행 순서는 그대로.
+- 차이(원고 3.6·한계에 적을 것): Google 서버의 Gemma와 서빙 환경·양자화(fp8)가 다를 수 있음. Gemma는 공개 가중치라 같은 모델이지만 출력 분포가 완전히 같다고 보장할 수 없음.
+- 그 전까지 Gemma 연구 응답은 0개(L2_gemma_r06은 응답 없이 실패, error.json 보존). 다른 4종의 응답·설정은 영향 없음. 비용은 준형 님 OpenRouter 계정 $5 충전(본인 카드).
+- 코드: code/19에 call_openrouter 추가, run에 --skip(보류 모델, 순서·설정 불변) 추가, code/19b(일시적 오류 자동 이어 감·실행 기록) 추가. smoke(gemma, OpenRouter) 통과 12:04 KST.
