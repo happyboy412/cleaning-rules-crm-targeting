@@ -222,3 +222,4 @@
 - 차이(원고 3.6·한계에 적을 것): Google 서버의 Gemma와 서빙 환경·양자화(fp8)가 다를 수 있음. Gemma는 공개 가중치라 같은 모델이지만 출력 분포가 완전히 같다고 보장할 수 없음.
 - 그 전까지 Gemma 연구 응답은 0개(L2_gemma_r06은 응답 없이 실패, error.json 보존). 다른 4종의 응답·설정은 영향 없음. 비용은 준형 님 OpenRouter 계정 $5 충전(본인 카드).
 - 코드: code/19에 call_openrouter 추가, run에 --skip(보류 모델, 순서·설정 불변) 추가, code/19b(일시적 오류 자동 이어 감·실행 기록) 추가. smoke(gemma, OpenRouter) 통과 12:04 KST.
+- 1단계 실행 결과(2026-12-04 11:16~16:20 KST): 150/150 응답 저장, 응답 모델은 모두 고정 ID와 일치(Gemma는 전부 Parasail). 1턴 출력 한도 잘림 2회(claude_mid 1, gemini_top 1, 재시도 없이 기록). 중단 2번: ① Gemma 분당 한도(위 D28) ② Anthropic 잔액 부족 15:04 KST(L1_claude_top_r09 응답 없이 실패) → Claude만 보류하고 나머지 계속, 16:02 충전 확인 후 같은 설정으로 이어 감. PC 재시작·절전 없음(부팅 10:53 이후 연속 가동). 모든 시각은 api_runs_log.md. 정가 기준 비용 상한 약 $70(Fable $30.0, Sonnet $8.0, GPT $16.0, Gemini $15.5, Gemma $0.35; GPT 캐시 할인 미반영).

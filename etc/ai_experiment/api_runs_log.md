@@ -13,3 +13,10 @@
 - 2026-12-04 03:05:01 UTC / 12:05:01 KST: 실행 시작(이미 저장된 응답 17개, 보류 모델 claude_top,claude_mid,gpt_top,gemini_top)
 - 2026-12-04 03:16:51 UTC / 12:16:51 KST: 1단계 끝(저장된 응답 52개)
 - 2026-12-04 03:17 UTC / 12:17 KST: (위 '1단계 끝'은 Gemma 전용 실행의 끝) Gemma 30회 완료, 전부 Parasail에서 응답, 잘림 0. 다른 4종은 계속 실행 중.
+- 2026-12-04 06:04:01 UTC / 15:04:01 KST: 멈춤(사람 확인 필요): 오류로 멈춤: L1_claude_top_r09 BadRequestError: 400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChgBQCgVStbum6Td4yocA, path: /v1/messages, type: invalid_request_error) / 저장된 응답 129개
+- 2026-12-04 06:58 UTC / 15:58 KST: Anthropic 잔액 부족으로 Claude 2종만 보류하고 GPT·Gemini를 같은 순서·설정으로 이어 감(L1_claude_top_r09는 응답 없이 실패, error.json 보존). Claude는 충전 후 이어 감.
+- 2026-12-04 06:58:01 UTC / 15:58:01 KST: 실행 시작(이미 저장된 응답 129개, 보류 모델 gemma,claude_top,claude_mid)
+- 2026-12-04 07:02 UTC / 16:02 KST: Anthropic 충전 확인(smoke claude_mid 통과), Claude 2종 남은 11회를 같은 순서·설정으로 이어 감.
+- 2026-12-04 07:02:12 UTC / 16:02:12 KST: 실행 시작(이미 저장된 응답 130개, 보류 모델 gemma,gpt_top,gemini_top)
+- 2026-12-04 07:17:39 UTC / 16:17:39 KST: 1단계 끝(저장된 응답 148개)
+- 2026-12-04 07:20:10 UTC / 16:20:10 KST: 1단계 끝(저장된 응답 150개)
