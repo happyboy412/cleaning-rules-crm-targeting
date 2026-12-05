@@ -223,3 +223,9 @@
 - 그 전까지 Gemma 연구 응답은 0개(L2_gemma_r06은 응답 없이 실패, error.json 보존). 다른 4종의 응답·설정은 영향 없음. 비용은 준형 님 OpenRouter 계정 $5 충전(본인 카드).
 - 코드: code/19에 call_openrouter 추가, run에 --skip(보류 모델, 순서·설정 불변) 추가, code/19b(일시적 오류 자동 이어 감·실행 기록) 추가. smoke(gemma, OpenRouter) 통과 12:04 KST.
 - 1단계 실행 결과(2026-12-04 11:16~16:20 KST): 150/150 응답 저장, 응답 모델은 모두 고정 ID와 일치(Gemma는 전부 Parasail). 1턴 출력 한도 잘림 2회(claude_mid 1, gemini_top 1, 재시도 없이 기록). 중단 2번: ① Gemma 분당 한도(위 D28) ② Anthropic 잔액 부족 15:04 KST(L1_claude_top_r09 응답 없이 실패) → Claude만 보류하고 나머지 계속, 16:02 충전 확인 후 같은 설정으로 이어 감. PC 재시작·절전 없음(부팅 10:53 이후 연속 가동). 모든 시각은 api_runs_log.md. 정가 기준 비용 상한 약 $70(Fable $30.0, Sonnet $8.0, GPT $16.0, Gemini $15.5, Gemma $0.35; GPT 캐시 할인 미반영).
+
+## D29. BG/NBD R 교차 검증 추가 (2026-12-05 KST, 결과 산출 뒤, 검증 보고 추가)
+- 무엇을: D8에서 R(CLVTools) 대신 Python으로 구현한 BG/NBD를 R 패키지로 다시 적합해 비교. BG/NBD 입력이 서로 다른 4개 시나리오(s01, s05, s17, s21)를 code/31로 내보내고 code/r/bgnbd_crosscheck.R을 준형 님 PC(R 4.6.0, CLVTools 0.12.1, BTYD 2.4.3)에서 실행. 로그 output/verification/r_crosscheck_log_20261205.txt.
+- 결과: CLVTools가 거래 기록으로 계산한 x·tₓ·T가 모든 고객에서 Python 입력과 같음. 상위 434명 일치율 BTYD 100%(bgnbd_spend 99.77~100%), CLVTools 99.08~99.31%(98.16~99.08%). base R optim은 100%. 로그우도는 Python 해가 가장 높음(BTYD 0.0~0.2 낮음, CLVTools 1.7~3.5 낮음). CLVTools는 a → 0, b → ∞(이탈 없는 극한) 경계에서 멈춤. D9의 경계 해(a/(a+b) 고정, a + b → ∞)와는 다른 방향.
+- 원고: 3.4 BG/NBD 도구 문장 끝에 한 문장, 부록 B 표 B1에 질문 1행, 참고문헌 2편(CLVTools, BTYD) 추가(한·영·익명본, Google 문서). 결과를 본 뒤 추가한 검증이라 원고에 '결과 산출 뒤'로 표기. 주 분석·지표 값은 바뀌지 않음.
+- 결정: 준형 님 요청(2026-12-05 23:54 KST "넣어줘").
