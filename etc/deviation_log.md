@@ -223,3 +223,9 @@
 - 그 전까지 Gemma 연구 응답은 0개(L2_gemma_r06은 응답 없이 실패, error.json 보존). 다른 4종의 응답·설정은 영향 없음. 비용은 준형 님 OpenRouter 계정 $5 충전(본인 카드).
 - 코드: code/19에 call_openrouter 추가, run에 --skip(보류 모델, 순서·설정 불변) 추가, code/19b(일시적 오류 자동 이어 감·실행 기록) 추가. smoke(gemma, OpenRouter) 통과 12:04 KST.
 - 1단계 실행 결과(2026-12-04 11:16~16:20 KST): 150/150 응답 저장, 응답 모델은 모두 고정 ID와 일치(Gemma는 전부 Parasail). 1턴 출력 한도 잘림 2회(claude_mid 1, gemini_top 1, 재시도 없이 기록). 중단 2번: ① Gemma 분당 한도(위 D28) ② Anthropic 잔액 부족 15:04 KST(L1_claude_top_r09 응답 없이 실패) → Claude만 보류하고 나머지 계속, 16:02 충전 확인 후 같은 설정으로 이어 감. PC 재시작·절전 없음(부팅 10:53 이후 연속 가동). 모든 시각은 api_runs_log.md. 정가 기준 비용 상한 약 $70(Fable $30.0, Sonnet $8.0, GPT $16.0, Gemini $15.5, Gemma $0.35; GPT 캐시 할인 미반영).
+
+## D29. RQ4 채점 방식: LLM 2개 교차 채점 + 사람 20% 검증 (2026-12-09 KST, 채점 전)
+- 계기: 지도교수 답변(2026-12-08) — 채점은 LLM 2개 교차 채점 + 준형 20% 검증(모델명 가림). 처리 유형 정의와 판정 기준을 LLM 채점 전에 문서로 고정하고 불일치 판정·κ도 같은 기준으로. 채점 LLM은 실험 5종과 겹치지 않게.
+- 채점 기준서: etc/ai_experiment/scoring/채점기준서_v1.md (README 범주는 그대로, 처리 유형 3분류·조건부 제안·과잉 정제·불일치 판정·κ 절차를 구체화). LLM 채점 호출 전에 커밋.
+- 채점 LLM 후보(실험 5종과 다른 모델, 개발사 겹침 최소): ① OpenAI 1개(실험에 OpenAI는 gpt-6.2-astra 1개뿐; Google은 2개라 제외, Anthropic은 2개라 제외) ② DeepSeek deepseek/deepseek-v4-pro-0813(OpenRouter, 개발사 DeepSeek 직접 서빙 고정, 실험 모델과 개발사 겹침 없음). OpenAI 모델과 최종 ID는 준형 님 확인 후 이 항목에 적음.
+- 사람 검증 표본: human_sample_codes.csv(30개, 시드 20261130, 12/04 작성).
