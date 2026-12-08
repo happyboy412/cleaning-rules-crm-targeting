@@ -229,3 +229,4 @@
 - 채점 기준서: etc/ai_experiment/scoring/채점기준서_v1.md (README 범주는 그대로, 처리 유형 3분류·조건부 제안·과잉 정제·불일치 판정·κ 절차를 구체화). LLM 채점 호출 전에 커밋.
 - 채점 LLM 후보(실험 5종과 다른 모델, 개발사 겹침 최소): ① OpenAI 1개(실험에 OpenAI는 gpt-6.2-astra 1개뿐; Google은 2개라 제외, Anthropic은 2개라 제외) ② DeepSeek deepseek/deepseek-v4-pro-0813(OpenRouter, 개발사 DeepSeek 직접 서빙 고정, 실험 모델과 개발사 겹침 없음). OpenAI 모델과 최종 ID는 준형 님 확인 후 이 항목에 적음.
 - 사람 검증 표본: human_sample_codes.csv(30개, 시드 20261130, 12/04 작성).
+- D29 고정값(2026-12-09 03:30 KST, 준형 님 확인 12/09 03:01 KST): 채점자 A = gpt-6.1-terra(OpenAI, reasoning effort medium, temperature 미지정), 채점자 B = deepseek/deepseek-v4-pro-0813(OpenRouter, temperature 0, reasoning effort medium). B는 DeepSeek 직접 서빙이 OpenRouter 계정의 학습 금지 설정에 걸려 Alibaba 서빙으로 고정(설정은 바꾸지 않음). 실행기 code/31_rq4_llm_scoring.py(동시 6개, 응답끼리 독립). 시험 채점: A 2개(B010·B011, 같은 설정이라 본 채점에 포함), B 1개(B010, 추론 강도 기본값·5분·출력 1.4만 토큰 → 시간·잘림 위험으로 medium 지정, 시험 결과는 llm_runs/pilot_B_default_effort/에 따로 보관하고 본 채점에 쓰지 않음).
