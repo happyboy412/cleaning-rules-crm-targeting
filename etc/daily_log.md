@@ -114,3 +114,7 @@
 | 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
 |---|---|---|---|---|---|
 | 05:00 | D29 채점 기준서 v1 고정(LLM 채점 전), 채점 LLM 2개(gpt-6.1-terra, deepseek-v4-pro-0813 via Alibaba)로 응답 150개 독립 채점(실행기 code/31). 형식 오류 A 9개·B 7개 응답(1회 재요청 후에도 목록 밖 범주 → 사람 판정). 비용 A 약 $2.0, B 약 $2.9. 판정 전 일치도: treatment κ 0.818(일치율 84.1%), finding κ 0.803, implementable κ 0.605, over_cleaning κ 0.560. 불일치 323줄(응답 134개) 판정용 엑셀 작성(code/31b) | 지도교수 답변(채점 방식 3), 준형 님 확인 | code/31_rq4_llm_scoring.py, code/31b_rq4_adjudication_sheet.py, etc/ai_experiment/scoring/{채점기준서_v1.md,llm_runs/,score_sheet_A.csv,score_sheet_B.csv,agreement_report.md,disagreements.csv,불일치판정_RQ4.xlsx}, etc/deviation_log.md | 이 커밋 | 해당 없음(판정 전) |
+
+## 2026-12-10 14:25
+- 사람 채점 표본 30개 한국어 직역본 만들어 Drive(Other Materials)에 올림(D30, gpt-6.2-sol, 실험·채점 모델과 다름). 채점은 영어 원문 기준.
+- 채점 방법 시범은 표본 밖 응답 B037로만 설명(블라인드 유지).

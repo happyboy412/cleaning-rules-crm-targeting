@@ -230,3 +230,9 @@
 - 채점 LLM 후보(실험 5종과 다른 모델, 개발사 겹침 최소): ① OpenAI 1개(실험에 OpenAI는 gpt-6.2-astra 1개뿐; Google은 2개라 제외, Anthropic은 2개라 제외) ② DeepSeek deepseek/deepseek-v4-pro-0813(OpenRouter, 개발사 DeepSeek 직접 서빙 고정, 실험 모델과 개발사 겹침 없음). OpenAI 모델과 최종 ID는 준형 님 확인 후 이 항목에 적음.
 - 사람 검증 표본: human_sample_codes.csv(30개, 시드 20261130, 12/04 작성).
 - D29 고정값(2026-12-09 03:30 KST, 준형 님 확인 12/09 03:01 KST): 채점자 A = gpt-6.1-terra(OpenAI, reasoning effort medium, temperature 미지정), 채점자 B = deepseek/deepseek-v4-pro-0813(OpenRouter, temperature 0, reasoning effort medium). B는 DeepSeek 직접 서빙이 OpenRouter 계정의 학습 금지 설정에 걸려 Alibaba 서빙으로 고정(설정은 바꾸지 않음). 실행기 code/31_rq4_llm_scoring.py(동시 6개, 응답끼리 독립). 시험 채점: A 2개(B010·B011, 같은 설정이라 본 채점에 포함), B 1개(B010, 추론 강도 기본값·5분·출력 1.4만 토큰 → 시간·잘림 위험으로 medium 지정, 시험 결과는 llm_runs/pilot_B_default_effort/에 따로 보관하고 본 채점에 쓰지 않음).
+
+## D30 (2026-12-10) 사람 채점 표본의 한국어 직역본 제공
+- 무엇: 사람 채점 표본 30개 응답(가린 원문)을 한국어로 직역한 읽기 보조본을 만들어 채점자(준형)에게 제공(`code/32_rq4_translate_sample.py`, `scoring/blind_ko/`).
+- 왜: 채점자가 영어 원문을 읽는 데 부담이 커서. 판정 기준(채점기준서_v1)과 판정 대상(영어 원문)은 그대로.
+- 어떻게: gpt-6.2-sol(reasoning effort low)로 직역만 지시(요약·평가·보충 금지, 코드·숫자·열 이름 원형 유지). 실험 대상 5개 모델, 채점 모델 A(gpt-6.1-terra)·B(DeepSeek)와 겹치지 않는 모델. 30개 모두 원문과 줄 수 차이 ±15% 이내, 모델 이름 노출 없음 확인.
+- 보고: 방법에 "사람 채점자는 영어 원문과 함께 기계 번역 직역본을 참고했다" 한 줄. 채점 전 시범 설명은 표본 밖 응답(B037)으로만 함.
