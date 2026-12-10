@@ -29,3 +29,4 @@ Drive 폴더(202232044_임준형) 하위: Code, Codebook_for_inputdata, Input_da
 | 2026-12-09 | Code | D29: 21b_rq4_human_sample.py(1GRNtKUfwlEm4Qf0dY35ueazGVb_At6_j)·31_rq4_llm_scoring.py(1eJwqzZ5eGtH5lnE7TIC-_8sPrsu-9iZH)·31b_rq4_adjudication_sheet.py(1ucYdI3nUMy57TTp4_JScUnetER279P9p) 추가 | 7a44d2a |
 | 2026-12-09 | Other Materials | 노트북 채점용: 사람채점_RQ4(Google 시트 1Dg5TkDUHVvLoshWTGbzgdzFxmcpoWScj5X7ElraolqA)·불일치판정_RQ4(1XjJjKwMrGL2_-xR9wD29668Z820fwiznQzqUqXqeLZ8)·채점기준서_v1(1xHK3gZ96hydavD0BIbRiHgtyC1FFls0j2gkLee9Cpow)·사람채점_안내(1pIyTMQF1xN3pT6hsTU51gpmeNbEVsk7XS4AwPektvj8). 드롭다운은 목록 참조를 값 목록으로 바꿔 올림(셀 값·노란 칸 동일 확인). 다 채우면 Claude가 xlsx로 내려받아 scoring/ 원래 이름으로 덮어씀. 엑셀 파일은 GitHub 추적 해제 | 이 커밋 |
 | 2026-12-10 | Other Materials·Code | D30: 응답원문_한국어번역 (Google 문서 1RO0dH1kWA3FS3DoIunz3n__sD6a6Qp5chTVzA_mawmU), 32_rq4_translate_sample.py | 이 커밋 |
+| 2026-12-10 | Other Materials | 드롭다운_쉬운설명 (Google 문서 1XNrx75szcKYMHlbHo8zJa1rWp_XgZfci1ijFm-kI7Ew): 채점 시트 드롭다운 값을 쉬운 말로 푼 표(기준서 범주 그대로) | 이 커밋 |
