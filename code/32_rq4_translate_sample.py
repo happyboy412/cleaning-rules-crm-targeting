@@ -2,6 +2,7 @@
 
   python code/32_rq4_translate_sample.py            # 표본 30개 번역 (이미 있는 번호는 건너뜀)
   python code/32_rq4_translate_sample.py --limit 1  # 1개만 시험
+  python code/32_rq4_translate_sample.py --set adjudication  # 불일치판정 대상 응답(134개) 번역·합본
 
 - 입력: scoring/human_sample_codes.csv, scoring/blind/B###.md (모델 이름 가린 원문)
 - 출력: scoring/blind_ko/B###.md, scoring/blind_ko/응답원문_한국어번역.md (30개 합본)
@@ -49,9 +50,17 @@ def one(code):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--limit', type=int)
+    ap.add_argument('--set', choices=['human', 'adjudication'], default='human')
     a = ap.parse_args()
     load_dotenv(); OUT.mkdir(exist_ok=True)
-    rows = list(csv.DictReader((SC / 'human_sample_codes.csv').open(encoding='utf-8-sig')))
+    if a.set == 'human':
+        rows = list(csv.DictReader((SC / 'human_sample_codes.csv').open(encoding='utf-8-sig')))
+        combined = '응답원문_한국어번역.md'
+    else:
+        lv = {r['code']: r['level'] for r in csv.DictReader((SC / 'blind_level.csv').open(encoding='utf-8-sig'))}
+        codes = sorted({r['code'] for r in csv.DictReader((SC / 'disagreements.csv').open(encoding='utf-8-sig'))})
+        rows = [{'code': c, 'level': lv[c]} for c in codes]
+        combined = '불일치판정_응답원문_한국어번역.md'
     codes = [r['code'] for r in rows][:a.limit]
     with ThreadPoolExecutor(6) as ex:
         for code, msg in ex.map(one, codes):
@@ -63,7 +72,7 @@ def main():
         body = p.read_text(encoding='utf-8') if p.exists() else '(번역 없음)\n'
         body = body.replace(f"# {r['code']}\n", '', 1).strip()
         parts.append(f"\n---\n\n# {r['code']} ({r['level']})\n\n{body}\n")
-    (OUT / '응답원문_한국어번역.md').write_text(''.join(parts), encoding='utf-8')
+    (OUT / combined).write_text(''.join(parts), encoding='utf-8')
 
 
 if __name__ == '__main__':
