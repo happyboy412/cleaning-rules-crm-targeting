@@ -31,3 +31,4 @@ Drive 폴더(202232044_임준형) 하위: Code, Codebook_for_inputdata, Input_da
 | 2026-12-10 | Other Materials·Code | D30: 응답원문_한국어번역 (Google 문서 1RO0dH1kWA3FS3DoIunz3n__sD6a6Qp5chTVzA_mawmU), 32_rq4_translate_sample.py | 이 커밋 |
 | 2026-12-10 | Other Materials | 드롭다운_쉬운설명 (Google 문서 1XNrx75szcKYMHlbHo8zJa1rWp_XgZfci1ijFm-kI7Ew): 채점 시트 드롭다운 값을 쉬운 말로 푼 표(기준서 범주 그대로) | 이 커밋 |
 | 2026-12-11 | Other Materials·Code | 불일치판정_응답원문_한국어번역(1Zy59jWqXZ9szNlbiT7Sg2nGDzAdkLqGT8wmLXoa66gI), 사람채점_RQ4_확정_2026-12-11.xlsx(1TWkkgmyn0XWKpL0JTzKkBFvuM5_xhhlb), 32_rq4_translate_sample.py 갱신 | 이 커밋 |
+| 2026-12-12 | Code·Other Materials | D31: 30(1KaaUH-x_VfITLTe-AJnpwmrMmrEBIVSJ)·31(1Jf-3xvWZqQIYkLltwdv3N02XXSwCjqLX)·33(1FI1cWM8IXvQ1gb8HcUOelUiZjssrlJ-_)·34(1EY04t86hoJrNkyQc91gIGc0L0FnR3mVE) 갱신·추가, 원고_RQ4_초안(15qFySF_CUBtGFMs6prQ60EkDIMvOvZFCw07Aa2OBCI0, 20회 여부 결정 뒤 Manuscript에 옮김) | 이 커밋 |
