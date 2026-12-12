@@ -193,7 +193,11 @@ def kappa(a, b):
 
 
 def read_sheet(p):
-    return {(r['code'], r['defect']): r for r in csv.DictReader(Path(p).open(encoding='utf-8'))}
+    rows = {(r['code'], r['defect']): r for r in csv.DictReader(Path(p).open(encoding='utf-8'))}
+    for r in rows.values():  # Google 시트를 거친 값은 0.0/1.0으로 저장되므로 0/1로 맞춰 비교(값 자체는 같음)
+        for c in ('over_cleaning', 'self_identified'):
+            r[c] = {'0.0': '0', '1.0': '1'}.get(r.get(c), r.get(c))
+    return rows
 
 
 def report(pairs, keys, title):
@@ -240,6 +244,8 @@ def human():
         S = read_sheet(SC / f'score_sheet_{key}.csv')
         ks = [k for k in keys if k in S]
         L += report((H, S), ks, f'사람 vs 채점자 {key}') + ['']
+    F = read_sheet(SC / 'score_sheet.csv')  # 기준서 10절: 사람(판정 전) vs 최종값
+    L += report((H, F), [k for k in keys if k in F], '사람 vs 최종값(불일치 판정 반영)') + ['']
     (SC / 'agreement_human.md').write_text('\n'.join(L) + '\n', encoding='utf-8')
     print('\n'.join(L))
 

@@ -67,6 +67,11 @@ def parse(param):
     for part in str(param or '').split(';'):
         if '=' in part:
             k, v = part.split('=', 1)
+            # D31: 'z=3|pct=99'처럼 기준이 대안으로 둘 적힌 경우 먼저 적힌 것을 쓴다(채점기준서의 '먼저 적힌 것' 규칙)
+            if k.strip() in ('max', 'pct', 'iqr', 'z', 'cap'):
+                v = v.split('|')[0]
+            elif k.strip() == 'regex':  # POSIX 문자 묶음은 파이썬 정규식에 없으므로 같은 뜻으로 바꿈
+                v = v.replace('[:alnum:]', 'A-Za-z0-9')
             out[k.strip()] = v.strip()
     return out
 
