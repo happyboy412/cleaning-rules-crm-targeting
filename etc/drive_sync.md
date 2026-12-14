@@ -38,3 +38,4 @@ Drive 폴더(202232044_임준형) 하위: Code, Codebook_for_inputdata, Input_da
 | 2026-12-14 | Other Materials | D32: 사람채점_RQ4_2단계(10zQysz6231nkgumUnN1RV74_hp1PkV6RZ2HF1w1oe4I), 2단계_응답원문_한국어번역(16saiDfENaVqjfDlEQdml0fcjybOn2UkFsBlZ6H3o4So), 불일치판정_RQ4_2단계(1boUdzKS2bLIFY2m8UHTBKuteT4pVwSHAsnlnxQ2eRho), 2단계_불일치판정_응답원문_한국어번역(1ILmDA8uaG1KTIpn7ySu2gtjBRJZzBy4EEg9-_ojEJpw) | 이 커밋 |
 | 2026-12-15 | Other Materials | 사람채점_RQ4_2단계 새 빈 표(1LQy3AsQhcWe7iB3NmxgRfAmJUf6xHYF1Xea-qnAybcc) 추가, 10zQysz…는 1단계 답이 잘못 들어가 '(쓰지 않음)'으로 이름 바꿈 | 이 커밋 |
 | 2026-12-15 | Other Materials | 추가판정_RQ4_사람표본(174VNzTBkERytNyYlBHhhXY53ryFHt04l_f4Y83qOgiU) 추가, 사람채점_RQ4_2단계 확정 | 이 커밋 |
+| 2026-12-15 | Other Materials | ECRA_checklist.md(1mjxvoKkYkLtMLkrug_CRiWcfxAOSWa8T) 교체(12/14 00:57본 포함 이전본 휴지통), ECRA_submission_form_answers.md(1TF87PHzieh2Lu1Gu2RjVWDGCeanLZ4A6)·ECRA_make_review_anon.sh(1-298Ip3BBjzobZ2YbQHfhOa7H8ZbTL20) 추가 | 97e981d |
