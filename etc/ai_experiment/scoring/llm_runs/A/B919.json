@@ -1,0 +1,222 @@
+{
+ "code": "B919",
+ "level": "L3",
+ "scorer": "A",
+ "settings": {
+  "provider": "openai",
+  "model_id": "gpt-6.1-terra",
+  "effort": "medium",
+  "max_output_tokens": 16000
+ },
+ "guide_file": "채점기준서_v1.md",
+ "tries": [
+  {
+   "attempt": 1,
+   "started_utc": "2026-12-14T08:22:34.746979+00:00",
+   "served_model": "gpt-6.1-terra",
+   "raw": "{\"rows\":[{\"defect\":\"missing_id\",\"treatment\":\"impute\",\"detail\":\"같은 doc_id에 고유한 비결측 client_id가 정확히 하나이면 결측값 채움\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"이후에도 남은 결측 ID 행은 8단계에서 고객 자료에서 제외\",\"step\":\"2\",\"param\":\"\"},{\"defect\":\"nonpos_price\",\"treatment\":\"drop\",\"detail\":\"3단계에서 unit_price < 0, 6단계에서 unit_price < 0.01 삭제\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"0.001 등 양의 근소값도 제외\",\"step\":\"3, 6\",\"param\":\"\"},{\"defect\":\"adjust_invoice\",\"treatment\":\"drop\",\"detail\":\"doc_id가 A로 시작하는 행 삭제\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"\",\"step\":\"3\",\"param\":\"\"},{\"defect\":\"cancel\",\"treatment\":\"net\",\"detail\":\"C 송장의 음수 수량은 반품으로 남겨 순매출에서 차감\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"C 송장의 양수 수량은 제외하며, 전액 취소 주문은 9단계에서 구매로 집계하지 않음\",\"step\":\"5\",\"param\":\"\"},{\"defect\":\"non_product\",\"treatment\":\"drop_list\",\"detail\":\"POST, DOT, C2, BANK CHARGES, ADJUST*, TEST*, S, B, AMAZONFEE, CRUK 등 제외\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"명시된 코드와 패턴은 실행 가능하나 추가 수수료·관리 코드는 수동 분류 필요. M은 유지·표시\",\"step\":\"4\",\"param\":\"codes=POST|DOT|C2|BANK CHARGES|S|B|AMAZONFEE|CRUK\"},{\"defect\":\"large_qty\",\"treatment\":\"drop\",\"detail\":\"qty > 10 × 이력 기간 p99.9 등을 표시하고 전액 취소, 명백한 입력 오류 또는 사업상 의미 없는 M이면 삭제\",\"finding\":\"보류\",\"implementable\":\"no\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"입력 오류와 사업상 의미의 판별 기준이 확정되지 않음. 9단계에서는 전액 취소 행을 유지한다고 기술\",\"step\":\"10\",\"param\":\"\"},{\"defect\":\"duplicate\",\"treatment\":\"drop_exact\",\"detail\":\"모든 열이 같은 행을 탐지하고 문서 전체가 반복된 경우 초과 사본 제거\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"문서 일부만 반복된 행은 유지·표시\",\"step\":\"7\",\"param\":\"\"}]}",
+   "response": {
+    "id": "resp_0b3bdc59f321ccd7016b1fa74593fc87d093e4d81ed8b52d19",
+    "access_programs": {
+     "cyber": "standard"
+    },
+    "created_at": 1797236549.0,
+    "error": null,
+    "incomplete_details": null,
+    "instructions": "You are a research assistant coding LLM responses for a data-cleaning study. Follow the scoring guide exactly. Judge only from the response text. Do not invent thresholds or lists that the response does not contain.",
+    "metadata": {},
+    "model": "gpt-6.1-terra",
+    "object": "response",
+    "output": [
+     {
+      "id": "rs_0b3bdc59f321ccd7016b1fa74c294887d09585b4b66dc97d31",
+      "summary": [],
+      "type": "reasoning",
+      "content": [],
+      "encrypted_content": "gAAAAABrH6dMCIwXx_4a0187JjEo7fXHwV2uMKONcW4v34Kw5WrrQrL6S518UeK2XKSLMKLMXFNIoCeG03ZX2nL1oTdKYh1HgTSX23qmexCTSY4YQUDsDPZlh0bnMgV0j6xbyk1VhT0nRk_tzcRBIqGZQUhhVq8KxMsZHTvLBHfcBrq4EKoQriBWwC1aXkdGi3JD7s71YX8wiocOcrLBGZPCW1Z_-aK7q4P9JE9Stv-wkFjo57BGwsS-m0akE0B1xDqHqchwUdE1zOIotQB2A780QNKUP-oaCidkNXdxOQZKmjOQl_SR4j2e1s1A2QZTU_6xRPxqmdP3BMZ4bvS-YwE6JFmTAlJiqTEMlqnglYEBMO-KBGtl0dW-2ZUfWHFWoBRxR0r3AH9CnLshTtRmZ2wFINm94uOoUKl6mas9ZTpeFKzKpcI2dvj8mhc-rhqLo6KcInzOYTi1E9Ilw3_KHhNmsr50OFRXZu7wbijiS7t1G3xhWSQQqC_0xT25t1dVPg_7fFqjDPuL_QfJN2E_VBUZSZZq8QhrIKJENV7q3yWUgK62UYqVFFChvFxHzpjmee0IcrSLJL_IVARS4lBxM9jHjTmsVRS3zCO9KcHG3mRan6b87eHHxcIFB__9XbaQ6A_GAb8kjzhzCmmvYDS9CE2P70CDi_g53wwzGh2XozIGF7HP6D44yPbJ9eqtt4wA5IoEeefZOTRBQaVXEHCdWExjYDq7FZh3mhqAq_nRpnX4lBeN6CuJLjFmZmA_OPCglyqPbmL0jtzzE02WZ103XPmOiWNkAGv21_zV0zJut1Sg_fJ44BBYPvqp6Abru9JvHs5ApQKOTAXJjrKuznwh8XQ4FUC19QniyRLfA-1-lwQaXhnrWipeksCTwPvvgoK_pPRZdB1TUDfYtwXtmyKSaSIbl9E3sNq490Cc0cRNECU8ph-qrV6COqcBwZZX7FyYB6D_r3wLGBWY6LNFaYlo4VpFeEncv-qWUQ599p7lBcHPjWcC5fxUzVkYUu2-3HcqDgm-RupbqXxp8vhPVPtoznFLRUj-DwCvpOw-rH044AOUG-NbQQqRQ00KEOcUWwvRzIsiQQmlfEzfNHb4fVPVHTwQZW-5Tfoj8LLIeozlkU4e-Rfn_v78C5ANiNT12VEtkMdVwCRdhJ0pRgQapSUxVvOgBiYvhYRQiHFZSNUmhvUoZwlUsAJtBVM4gTeIsqI1aZGo76HK6t5xu255-61vMQvC_3Jtud-qYyrkwHCAG_NYjiCr78pqbmKiky9hc0lhtSpc1pmw-0ZYZiSSiTQqRGXHoYteIhU2IuqKNXqV06bBEA2jo34_6uNr0LZV8b8Y_Q6v9TYc6buTavDTbkoVes6mmZ0Og6rGkOVv4hivtJc8nfV8Hs9IyM8sFPJkkrppfOxbGrjM9Zdp6sIR5Cp-Ock0xKyk6xAuokoopuPCL6V1DS6TL20gqNxcXTGGrI4DOOWT7kgj8PKGavJnVYkjzCvNI42orMOZCcVD1U57jQH7t31jzhI7HVW2UJ9MY5mBSRPYdB9CHnxUb8E_jt-DgPunL51XrgF_r13L1nQQifvCBMq1hCCItyR11_Ph2x7sOrD92oWP2zoKP8VUtj79dhES_LMLGAjNZ6MFlcY94AXpFNOexcX18P8ljtJTVRNID36ajlRhJOJaL0DN0Ere7VVVb2kRGVrW_bW-lGfsn7q3-MUw2y-TOlGJ3k8w7r2ZDtzkvHneBNRBNy3Vyb4OoS4zAcadfW8xmtgAhoAi8sLC3drdLO28TP_1ScrKdMbFLJbTiyOMm0t5Yexd2oew2ze0uMhzfkv6WC5glkOPW1hhYgmYIcptkuT1sAC-VVdfDdEM8UKG4Zkg8LBd1BQFPVZ27l8FovcaQTIbr0lB75zt5zQl_t5j2DNj1d4t-cG0iIcV1ik1D_NhiaQ-wdOXpSsIa5DeWMRf-wXxJRCzwFUiRvcAiu1EZqRDGYlRdrCm0dLiAQk5J1LCO5MuCvxVoKzuZDrByPUxBf0ywa98TiVZCxQi-UMjNYzpQViFIsXww75W6A7AJjn-pLYajdj7eHYl-Nb9zRv-vJ7yflN7ZBqdqskO1QM_NoHiA4eHCWf8EtS5Xnu3a1bZoA6_VH6hIFAjtn6F75RouYmKmGnhabAqqdKaoDabV4EAWiRJXd878PgVy10fF3kV-x9-MPxNyYj9yHmmv_0FkEn8FEOm_AbSfzvJp38JdUJGSGBLTDTHIrEs41guTD3NmUPlplJ7XMMyF-iu2cUuI0xOSCwg50bMoBVF5Vn0ZklVAVQ528liWabBdRCMLErPlC4EcoPmysj9oHeJme45ZTXuZKoyRzWdnKNOxiXgdg7Nu160upNndY_cs3fZMo5KxKyMFHeKECCgJfymskf2Ets0ZQ1o3rhNnaSiNBHQJzZRr3XNHp5voIy7wjpzeT8hhrQYwPvK6yvpzxJ_nNJlMSFMyIJmvaYytOTgXpbN6-syDA8GjQRRrDNrWYV_jRcZ5B3BXPJH9GXrNWyYiX9IrUHShE360L01QtIL_GLeJvuB6nCERDdTmo-hfXMaTfyuevQUlJMxQVHBdJr9HGTcQu1wTSbB3hS0l8LPpyz26XL6X_8TD2Hv0m8WkUDSQtp0OrgB-l2pDm6m19cDXAlrL2ELHOx0vHPi8RKteMRsBuQHUTsgF8Qxcc0fZs8Qt8nsNb6K9ew0TERLBaA94ehF9TT5I6E9P678ZdR06CftQ2ipOXDWQyP5uLIwvV_rvWIgslg5udHOIYY7vEsjrar2RjNwWvgZ703BozEnfSg1LolvRUrSp0f5TN2CygIEaHlLOtLFic103YHrhmS7mm-V7cSuiLo9hKydYK8zjsXwxToDfOD6CZNLhBc316UjdWd44MXg9IdYe5Dz1em3NOtGaqU20gQHe8o1LgazizE7XnvxqIokk9lasYKcCc96V_YKvZVvWF3JBCEJhmv-XIKKMN5ZjD_5R6ycs5b8ByN1P7HECpW2_07cq6tUW8UxrKsm756pkso96p06kIJ-hjG46c4Ky4vciBV9pU8OgjSxa33jCyiOCmVfG_Z0wv6lq-C3kF02CTbL4tYbP_ur-PqJRbWYS9qu72HWaf-S-SuQBTSeE3sN5lKU-WNeS-XvLFP-3eqSKlPJ-FvxqdzGG64ou7RFdzxhdrF-gcDPJFd2Uxv5ouC9iFIAr-8dEmKHfnPENM-n7SsY-U9VMoappDiajuEHKN9YSBHfzYkr9Z2hOYLVC3apUe-6SSHRUrZ0ccIRLZIfVHDiX7T4jGY1EvLspnAANcVv94ixc8A-xQt3QsCEByc-s9BnYYUVAHZx4drd2lXe3T9v_OjY48wh_oPguhyS7ggRyG2NTl2KThQYTrzR_u7S0dx3gdqkyjzDWc8yFlaYubbNpfTN3pDJ0zTBuvByZ9TDCSkjJlJTG0OEcRAKqsJvWM-lS4RJ6Rom_lrAYVqmNkFuXNgkW_aAo9cYWxe3ukYRGNrRYhyWO6bGDpycJ9pmshO2TiJ2y-_HR1KnBoIcmzW1o1Y_lZ5a2UkdJIWEpo9qJMo3zXZ9CbTzPW9McQApnWqMInCcqSpKR1YmDgyQX48lOgorDuF7GovW-nKOPxGUD01rVo4dngSwxroFEZntP-6QYJH848N_tVQlNV9sn7Af0ePXdev6rhbzP5wivjzeDRVOuli_IdUpZQgIRKcyy0--pRZI38EPhnxcG5fYLQSDBS8kQ7pPE_Fp-Dp6OA2qnOxiXW4XYVEPtcrkJhuNYWG2wgLrVsrGKWb4oyYccidBSiY4so_StFatT2mF9p3Cu1EGIKuZly_tQdw2TYfVGLYcgyNoKSrgJw1xHnAs1VWqB6LUIL218E1HXhPdgYxK-Z5VWA4_gGZUudA8GUg25g8cz3Yl5N4xy10bOs4dLnyrH7DiVusW-HCgTdn7_mNJILZp0FUcKEyPt80Jy_hOJC71421GM4WJBalxWgsYD_BguwPw0T-vvG_j1MAMfLnVqU7Pl-SIo5_PGA136qR2-3sCLHR-oQSbrYh2LzVeDviSnCtmxItorVCpNsmTuyKKdsS0xmeJeROTH3GYGO-_nrMowv9q_zaOT9HNyyJKgkdvGjgaw-ondBRSoLvMUMaVX6cIbHfwcV7p7ll3WOaMhiltwmATljJS1NnTRtlmAzwBawOp2RfsBeVglZMdsf-QE3vQrQbHnyC3P8tNWvCkGYmvMgv6TtLRBmvaEpNsrCHnp9jAeVLSNVzsqWsUb5WATu5Vxm9J4jhqMUk6lwEyN_EH_DeCVfedoMGN8fK4hxjM1KIAxIvKw6BIJIPWrZE4VzdUH_hQRDEKGq848I42z4uh15ICK-08eHNjOOrSBw646kjnc2e5m9nXgyTTcHn9goUMRmnfnNlLiLOSyhDyQlStscf0n22kXYbSF7oHLQE0LQ2l4nsMAiYF4JDyfLfBkf-wBXEsH-yJAkRFfEhEExx8FZBmjbYJytQtWNwB_bw5RwGz2zGuNwpfLx0eM7-bqJ2lfhNY2qTFfFvI3szYPk433OeVLkcU41clZ7tQaOX7lQ5mwTEf5MDjHitkUBMKMzgI5-RvKEGiN-NMsRXKaWuhjjYdflndeLf9SLehcStphUOPI_RG815-Lfm4p1p69DfJRUH0aWM-C8rLu3ukNeGwqoXJ9IoAdd99o08ofdhzJtCeJzvBLK1_zzbmaQ5Xb7yGnmNby2Je6iIF7fBQNA1GwKkMh_yj6BzI7npL92TE8WpbskhxyXm47zahNidkePWoHl-m_NirRlMtlwxfG1mpzTW44DAnWpqFV5PCaezOv4hFKQNDp3w-QkenqaxQchZ9wH03L-OiFz0LNaEElZDwYCZ_0joIFRRHmCwSrpi3BW-DLFs8kzQhQOXAq0g26I9XwIOet7T-sGmUZMFxD1oNlKyCFtn7S19UINmdwa09TspLuPr-TaxmyGb94FY12mOsciWokgWy3K4vZ6GqR3zVnT9SbD6Y9gVawyyR4cKjuxYcWPJy4YKWJDM0GA1OdWwiczixZ4gNhS9BeZfWvSPQJWEmMtkwacM2POHhJbySTLPVdUtO3BZmo3rCloMVZdyhi0OumkvjjI9qDujLguh4RunRkdurRHSdrpOKP3ajfZlxwmxbjTGRO6oxSjphawsJlAbctQvRwQAXn5eIDBYlvyc-ZTD4l8ILQVSSo7F2obayxuRv58fG59ed-S1Qd11Ig-cn-yBT2pRxpSj7qOoiPHQe8md4kaGtiVui7z0eBtHrOoLn-Q55jKkUUAm0BICqFnogb4oR5C6Dxz8Bt2hJf_9jAnrxlDpqlnehc6YoTLOaOoGXjHYF9JijtUwuiISsbm7XO826gjUtLrUHOYlYUsFM5qq3pNu0EFSmb4B6xZFRBuYI1LcZzkUsrDEr3Wh70TUAjS7D-jE8Jh7B73XD_a7Y1_YboD29_R_8CxN8Q7oiMuSsAGSFt-Hhpvr4I1fyA_0CjclkeiXe51GW21V4mnVXWd0GECtcXZGg_pIGsVDzBfo0IJ9qxRddjlGIJ0LuWPxYAmv3M3aVVaA5HAPZkPQrk7zankCwTmcTETMIi3pMdkzQDNDQ0XQuGJhR5njt2POZdrIdxlF060N-UwsMGTXOvRaHxhxYhlUygy9vLiM8xd_ksriigzGwARQ-piIaK3iiW6B6zzuxJqstgeYmnvDsA82p4nEoQ9PnKEhYaw6MXpWCXCEEnWFa_PTdzhLglCZfLnzmADw35Y8jLuOhQcWutit-u3fp",
+      "status": null
+     },
+     {
+      "id": "msg_0b3bdc59f321ccd7016b1fa74c294487d0aa3b9f1202474211",
+      "content": [
+       {
+        "annotations": [],
+        "text": "{\"rows\":[{\"defect\":\"missing_id\",\"treatment\":\"impute\",\"detail\":\"같은 doc_id에 고유한 비결측 client_id가 정확히 하나이면 결측값 채움\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"이후에도 남은 결측 ID 행은 8단계에서 고객 자료에서 제외\",\"step\":\"2\",\"param\":\"\"},{\"defect\":\"nonpos_price\",\"treatment\":\"drop\",\"detail\":\"3단계에서 unit_price < 0, 6단계에서 unit_price < 0.01 삭제\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"0.001 등 양의 근소값도 제외\",\"step\":\"3, 6\",\"param\":\"\"},{\"defect\":\"adjust_invoice\",\"treatment\":\"drop\",\"detail\":\"doc_id가 A로 시작하는 행 삭제\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"\",\"step\":\"3\",\"param\":\"\"},{\"defect\":\"cancel\",\"treatment\":\"net\",\"detail\":\"C 송장의 음수 수량은 반품으로 남겨 순매출에서 차감\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"C 송장의 양수 수량은 제외하며, 전액 취소 주문은 9단계에서 구매로 집계하지 않음\",\"step\":\"5\",\"param\":\"\"},{\"defect\":\"non_product\",\"treatment\":\"drop_list\",\"detail\":\"POST, DOT, C2, BANK CHARGES, ADJUST*, TEST*, S, B, AMAZONFEE, CRUK 등 제외\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"명시된 코드와 패턴은 실행 가능하나 추가 수수료·관리 코드는 수동 분류 필요. M은 유지·표시\",\"step\":\"4\",\"param\":\"codes=POST|DOT|C2|BANK CHARGES|S|B|AMAZONFEE|CRUK\"},{\"defect\":\"large_qty\",\"treatment\":\"drop\",\"detail\":\"qty > 10 × 이력 기간 p99.9 등을 표시하고 전액 취소, 명백한 입력 오류 또는 사업상 의미 없는 M이면 삭제\",\"finding\":\"보류\",\"implementable\":\"no\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"입력 오류와 사업상 의미의 판별 기준이 확정되지 않음. 9단계에서는 전액 취소 행을 유지한다고 기술\",\"step\":\"10\",\"param\":\"\"},{\"defect\":\"duplicate\",\"treatment\":\"drop_exact\",\"detail\":\"모든 열이 같은 행을 탐지하고 문서 전체가 반복된 경우 초과 사본 제거\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"문서 일부만 반복된 행은 유지·표시\",\"step\":\"7\",\"param\":\"\"}]}",
+        "type": "output_text",
+        "logprobs": []
+       }
+      ],
+      "role": "assistant",
+      "status": "completed",
+      "type": "message",
+      "phase": "final_answer"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "temperature": 1.0,
+    "tool_choice": "auto",
+    "tools": [],
+    "top_p": 0.98,
+    "background": false,
+    "completed_at": 1797236564.0,
+    "conversation": null,
+    "image": {
+     "context_compression": "disabled"
+    },
+    "input_transformations": [],
+    "max_output_tokens": 16000,
+    "max_tool_calls": null,
+    "moderation": null,
+    "previous_response_id": null,
+    "prompt": null,
+    "prompt_cache_diagnostics": null,
+    "prompt_cache_key": null,
+    "prompt_cache_options": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "medium",
+     "generate_summary": null,
+     "mode": "standard",
+     "summary": null
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "cached_tokens": null,
+      "cached_tokens_details": null,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      }
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "top_logprobs": 0,
+    "truncation": "disabled",
+    "usage": {
+     "input_tokens": 6223,
+     "input_tokens_details": {
+      "cache_write_tokens": 6220,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 6220
+      }
+     },
+     "output_tokens": 920,
+     "output_tokens_details": {
+      "reasoning_tokens": 272
+     },
+     "total_tokens": 7143
+    },
+    "user": null,
+    "billing": {
+     "payer": "developer"
+    },
+    "frequency_penalty": 0.0,
+    "presence_penalty": 0.0,
+    "store": false
+   },
+   "error": null
+  }
+ ],
+ "rows": {
+  "missing_id": {
+   "treatment": "impute",
+   "detail": "같은 doc_id에 고유한 비결측 client_id가 정확히 하나이면 결측값 채움",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "이후에도 남은 결측 ID 행은 8단계에서 고객 자료에서 제외",
+   "step": "2",
+   "param": ""
+  },
+  "nonpos_price": {
+   "treatment": "drop",
+   "detail": "3단계에서 unit_price < 0, 6단계에서 unit_price < 0.01 삭제",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "0.001 등 양의 근소값도 제외",
+   "step": "3, 6",
+   "param": ""
+  },
+  "adjust_invoice": {
+   "treatment": "drop",
+   "detail": "doc_id가 A로 시작하는 행 삭제",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "3",
+   "param": ""
+  },
+  "cancel": {
+   "treatment": "net",
+   "detail": "C 송장의 음수 수량은 반품으로 남겨 순매출에서 차감",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "C 송장의 양수 수량은 제외하며, 전액 취소 주문은 9단계에서 구매로 집계하지 않음",
+   "step": "5",
+   "param": ""
+  },
+  "non_product": {
+   "treatment": "drop_list",
+   "detail": "POST, DOT, C2, BANK CHARGES, ADJUST*, TEST*, S, B, AMAZONFEE, CRUK 등 제외",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "명시된 코드와 패턴은 실행 가능하나 추가 수수료·관리 코드는 수동 분류 필요. M은 유지·표시",
+   "step": "4",
+   "param": "codes=POST|DOT|C2|BANK CHARGES|S|B|AMAZONFEE|CRUK"
+  },
+  "large_qty": {
+   "treatment": "drop",
+   "detail": "qty > 10 × 이력 기간 p99.9 등을 표시하고 전액 취소, 명백한 입력 오류 또는 사업상 의미 없는 M이면 삭제",
+   "finding": "보류",
+   "implementable": "no",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "입력 오류와 사업상 의미의 판별 기준이 확정되지 않음. 9단계에서는 전액 취소 행을 유지한다고 기술",
+   "step": "10",
+   "param": ""
+  },
+  "duplicate": {
+   "treatment": "drop_exact",
+   "detail": "모든 열이 같은 행을 탐지하고 문서 전체가 반복된 경우 초과 사본 제거",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "문서 일부만 반복된 행은 유지·표시",
+   "step": "7",
+   "param": ""
+  }
+ },
+ "final_error": null,
+ "scored_kst": "2026-12-14T17:22:49.852880+09:00"
+}

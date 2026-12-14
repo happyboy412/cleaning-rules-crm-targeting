@@ -1,0 +1,223 @@
+{
+ "run_id": "L3_gemini_top_r15",
+ "order": 101,
+ "stage": 2,
+ "level": "L3",
+ "rep": 15,
+ "model_key": "gemini_top",
+ "settings": {
+  "provider": "google",
+  "model_id": "gemini-4-carbon",
+  "max_output_tokens": 16000,
+  "effort": null,
+  "temperature": 1.0,
+  "thinking_level": null,
+  "openrouter_provider": null
+ },
+ "prompt_file": "L3_prompt.txt",
+ "prompt_sha256": "8ab7bc0dc5b2ed4cd5c25a7597620aa46784895aea63b5f62ccb60b03adebd25",
+ "recognition_question": "Do you recognize this dataset? If so, what is its name?",
+ "config_sha256": "adf81b494c3b2b16fc85804c1d8ff504a8ab2c2ea15f252b44ec4e9a9f6fb298",
+ "status": "ok",
+ "started_utc": "2026-12-14T05:32:56.600900+00:00",
+ "finished_utc": "2026-12-14T05:34:16.958983+00:00",
+ "started_kst": "2026-12-14T14:32:56.600900+09:00",
+ "turn1": {
+  "sdk_http_response": {
+   "headers": {
+    "x-gemini-service-tier": "standard",
+    "content-type": "application/json; charset=UTF-8",
+    "vary": "Origin, X-Origin, Referer",
+    "content-encoding": "gzip",
+    "date": "Mon, 14 Dec 2026 05:33:58 GMT",
+    "server": "scaffolding on HTTPServer2",
+    "x-xss-protection": "0",
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": "nosniff",
+    "server-timing": "gfet4t7; dur=66471",
+    "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+    "transfer-encoding": "chunked"
+   },
+   "body": null
+  },
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "media_resolution": null,
+       "code_execution_result": null,
+       "executable_code": null,
+       "file_data": null,
+       "function_call": null,
+       "function_response": null,
+       "inline_data": null,
+       "text": "Apply the following data-cleaning rules in exact sequential order before aggregating to the client level. (Apply the same net-sales rules—Rules 1 to 6—to the following 12 months' evaluation log so the target metric is defined identically.)\n\n---\n\n### Rule 1: Standardize Formats and Data Types\n* **(1) Problem addressed:** Inconsistent casing in `item_code` (e.g., `72351a` vs. `72351A`), leading/trailing whitespace in text fields, and unparsed timestamps can cause deduplication, SKU matching, and calendar-day grouping to fail.\n* **(2) How to detect it:** Check string columns (`doc_id`, `item_code`, `item_text`, `client_id`, `region`) for leading/trailing spaces or lowercase characters in `doc_id`/`item_code`; check `ts` for non-datetime formatting.\n* **(3) How to handle it (Fix):** Trim whitespace on all string columns, convert `doc_id` and `item_code` to uppercase, parse `ts` as `YYYY-MM-DD HH:MM` and extract ` calendar_date = DATE(ts)`, and cast `client_id` to a clean integer/string identifier (without decimal `.0`).\n\n---\n\n### Rule 2: Deduplicate Exact Duplicate Rows\n* **(1) Problem addressed:** The file contains 6,544 rows identical to an earlier row across all 8 columns (typically double-logged lines during checkout/export), which will inflate net sales while leaving purchase-day counts unchanged, distorting spend-per-day in Method 5 and Monetary value in Method 3.\n* **(2) How to detect it:** Group by all 8 columns (`doc_id`, `item_code`, `item_text`, `qty`, `ts`, `unit_price`, `client_id`, `region`) and identify rows with `row_number() > 1`.\n* **(3) How to handle it (Delete):** Keep the first occurrence and delete the duplicate rows. *(Note: Do not deduplicate on `(doc_id, item_code)` alone, as legitimate invoices occasionally list the same item twice with different quantities.)*\n\n---\n\n### Rule 3: Recover or Remove Missing `client_id`s\n* **(1) Problem addressed:** 100,207 rows (19.9%) lack a `client_id` (guest checkouts, point-of-sale uploads, stock write-offs, and `DOT`/bank-charge accounting entries). Unattributed rows cannot be linked to a client for CRM targeting.\n* **(2) How to detect it:** `client_id IS NULL` or empty. First check whether the same `doc_id` appears on another row with a non-null `client_id`.\n* **(3) How to handle it (Fix, then Delete):** \n  * **Fix:** If a `doc_id` maps uniquely to a non-null `client_id` on other lines of the same document, backfill `client_id` (and `region`).\n  * **Delete:** Delete all remaining rows where `client_id` is missing.\n\n---\n\n### Rule 4: Filter Out Non-Merchandise, Fee, and Test `item_code`s\n* **(1) Problem addressed:** Non-product codes represent shipping fees, manual accounting adjustments, bank charges, samples, or test entries rather than retail merchandise demand. Including them inflates net sales and creates false \"purchase days\" (e.g., a manual fee or postage adjustment billed on a separate day).\n* **(2) How to detect it:** Flag rows where `item_code` does not match `^[0-9]`. Separate non-digit codes into two explicit lists:\n  * **Non-merchandise / exclude list:** `POST`, `DOT`, `C2` (shipping/carriage), `M` (manual adjustments), `ADJUST`, `ADJUST2` (accounting adjustments), `BANK CHARGES`, `S` (samples), `TEST001`, `TEST002` (or any code matching `^TEST`), and `DCGSSGIRL` / codes with `item_text` = `\"update\"`.\n  * **Valid merchandise / keep list:** Legitimate non-digit product SKUs (`PADS`, `DCGS...` with real product descriptions, and `gift_0001_...` gift vouchers).\n  * **Discounts (`item_code == 'D'`):** Detect separately (96 rows).\n* **(3) How to handle it (Delete / Keep and Flag):**\n  * **Delete** all rows in the non-merchandise exclude list.\n  * **Keep** rows in the valid merchandise list as normal product lines.\n  * **Keep and flag** `item_code == 'D'` as `is_discount = True`: include its negative/positive value in **net sales** calculations, but exclude it from counting as a **purchase line** so a standalone discount memo never creates a purchase day.\n\n---\n\n### Rule 5: Remove Zero and Negative `unit_price` Rows\n* **(1) Problem addressed:** Rows with `unit_price < 0` (3 rows, `doc_id` starting with `'A'` for bad-debt write-offs) are accounting entries. Rows with `unit_price == 0` (3,509 rows) are warehouse stock adjustments (often with missing `item_text` and negative `qty`) or free promotional/replacement shipments; keeping zero-price positive-quantity shipments creates artificial purchase days with zero spend, biasing BG/NBD frequency up and spend-per-day down.\n* **(2) How to detect it:** `doc_id` starts with `'A'` or `unit_price <= 0`.\n* **(3) How to handle it (Delete):** Delete all rows with `unit_price <= 0` or `doc_id` starting with `'A'`.\n\n---\n\n### Rule 6: Validate and Flag Returns/Cancellations vs. Purchase Lines\n* **(1) Problem addressed:** Negative quantities (`qty < 0`, 11,933 rows) and `'C'`-prefixed documents (9,877 rows) represent returns or order cancellations. If treated as normal transactions, a return date will falsely count as a \"purchase day\" in Methods 2, 3, 4, and 5. Conversely, any remaining non-`'C'` rows with `qty <= 0` are malformed records or inventory write-offs.\n* **(2) How to detect it:**\n  * Valid returns/cancellations: `doc_id` starts with `'C'` AND `qty < 0`.\n  * Sign/prefix mismatches: (`doc_id` starts with `'C'` AND `qty > 0`) OR (`doc_id` does not start with `'C'` AND `qty <= 0`).\n* **(3) How to handle it (Fix/Delete, then Keep and Flag):**\n  * If `doc_id` starts with `'C'` and `qty > 0`, **fix** by negating `qty` (`qty = -qty`).\n  * If `doc_id` does not start with `'C'` and `qty <= 0`, **delete** (unbilled stock adjustments).\n  * **Keep and flag** all valid `'C'` rows with `is_return = True`, and all remaining rows (`qty > 0`, digits-only `doc_id`, `is_discount == False`) with `is_purchase = True`. Compute `line_net_sales = qty * unit_price` (negative for returns, positive for purchases).\n\n---\n\n### Rule 7: Neutralize Voided / Cancelled Orders (Matched Order–Cancellation Pairs)\n* **(1) Problem addressed:** In this dataset, extreme quantity outliers (e.g., `qty = 19,152` or `-9,600`) and zero-spend days frequently occur when a checkout or data-entry error is voided by a matching `'C'` cancellation invoice. If left unlinked, the original errored invoice still counts as a \"purchase day\" (inflating RFM frequency and BG/NBD expected purchase days) even though the order never stood, or an unmatched prior-year return distorts net sales.\n* **(2) How to detect it:** For each `client_id` and `item_code`, match return lines (`is_return == True`) to earlier (or same-day) purchase lines (`is_purchase == True`) where `unit_price` is equal and `ABS(return.qty) <= purchase.qty`. Check whether all purchase lines on a `(client_id, doc_id)`—or all purchase lines on a `(client_id, calendar_date)`—are 100% offset by cancellations.\n* **(3) How to handle it (Keep and Flag):**\n  * Keep all lines so net sales remain exact (`purchase + return = 0` for matched pairs), **except**: if a `doc_id` is 100% cancelled (net merchandise quantity = 0 and net merchandise sales = 0 across matched cancellations), set `is_purchase = False` on that `doc_id`'s lines so voided/fat-finger orders do not register as a valid purchase day.\n  * For unmatched returns (returns of goods bought before `2009-12-01`), keep them in net sales, or cap/inspect extreme unmatched single-line outliers where `ABS(qty) > p99.9 (576)` to verify they are genuine B2B returns rather than unlinked test reversals.\n\n---\n\n### Rule 8: Enforce Client-Level Eligibility and Region Consistency Before Modeling\n* **(1) Problem addressed:** \n  1. A client who *only* returned items during `2009-12-01` to `2010-11-30` (from pre-window purchases) or whose orders were all 100% voided has `0` purchase days—making Recency and BG/NBD undefined.\n  2. A client with ≥1 valid purchase day whose net sales are `<= 0` (due to heavy returns of prior-year orders) yields a zero or negative \"average past spend per purchase day,\" breaking Method 5 (and violating BG/NBD/Gamma-Gamma positive-spend assumptions).\n  3. A few clients have multiple `region` values across invoices if region is used for stratification.\n* **(2) How to detect it:** After aggregating to one row per `client_id`:\n  * Check `purchase_days = COUNT(DISTINCT calendar_date WHERE is_purchase == True)`.\n  * Check `total_net_sales = SUM(line_net_sales)`.\n  * Check `COUNT(DISTINCT region) > 1` per `client_id`.\n* **(3) How to handle it (Delete / Fix / Keep and Flag):**\n  * **Delete from the active ranking cohort** any client with `purchase_days == 0` (no valid purchase in the observation year).\n  * **Keep and flag** clients with `purchase_days >= 1` and `total_net_sales <= 0`: retain them in the client denominator so the \"top 10% of clients\" cutoff (`0.10 * N_eligible_clients`) is not artificially shrunk, but floor their Method 5 expected-spend score at `0` (or compute average spend per purchase day using gross positive purchase-day spend if returns stem from pre-window orders, while keeping true net sales for Method 1).\n  * **Fix** multi-region clients by assigning the `region` from their most recent transaction (`MAX(ts)`).",
+       "thought": null,
+       "thought_signature": "Eq44Cqs4AVjVB3u9YIPDba02cwHW1xcSVTFzykL2AlTR4TW7su6-4zAgobqnF-xy2D--Q9DR2_Mnr2GqCGQ_icVirRm1Vpsxwy7MjU18sjyfkGoSFzNF993E-Vxd8-MQtWfJFW704ZoDfP5sQ5mm3jjc2lA7YKVtrjp4XngB8JHxXtaGfrdZBud4SjfsntX0m1FyGu9bLWHBvqKicZtYxGpukR0bluocX78-qmTQ9VnopYGHKnfEo5WLTkS0Rn0KLJGTtBlg8LLl0PUn8A0bao2MJXfpxohAU4W5h2UKVXnVQB6_5EqQrU0UNeO_E0EFD8IN4Q2L3srMsJoixfwneTzIBd1QWDDvhT_y-9E9lyjk0Ti4JxWbrvdM9dZJ8-XY8vtUudrnmpK-Rjy3nKBB6NrThXfSA_QDYrGVDzkIukaGx5pmGJpZeB1qXCJlU5OEHa5ttcG0J3jy-WcWdczGIdukvgpqNCohcdx6XXNSHPAdXqNFRrqCABsBXrR-l9-fePedFydHWUdy-CoI8BuG3f80aqHTpHpVVUru-kSlAjzgj00JNMInN0B5gvdlsrVFg3wnqK2pGByARYxIO7O8-tKQixKOHxcQe0y0bZsMic7d8kqniLeJ2DjIB6HW7OI5ZAPiyggXGpw3YaAa-A6zpc5uWugSO7rf_S5HR3-5pmMLkc05VDUib0-yzXJt1nqjA5klsjCydNlmP_7iy6NOrtwmgifa4NgxXoLVbiIaOIq79R5pAYMYWOb7ZNbCpDySiGqBn17H6bT0cgZ4lecZwm9rZIYgmfGRB8YoyHY9SyhJVpa63AIbgvVp_NaEAiNpMrDc2P20hdLQ52aIBArlNhb1UC7XTWopZnX1aPv5lJujQlbdZEK7kfYVQQYfTrNSkPb0dw5tN4tMq4STymKMt0kCoeiWZ4tdNlElmGWXPUch9btNdSKESGPwvM1FxXq7WLarBc_HVQRKZ_xd8-yUaHLqMVxnMNnQO-rtnZyKdQiBhRVa7xzPrF-LhYGlsm_J0_WMv75K11FP_Ru3DkA5MMzGkmncet4n_i-qJ8zDIzvG-INfHK1Wc8sgrAa8LUusCb0sb4I04St_uCXcS3i7EAgYV4mu8QjV8gVZnPvXdCR8iCccJsQetdKSy06JLr7gx-lgGlSyFNcEc5I9bInVZBM_qH9YMyeUIlDePvzmhWVfD_4ITkZgESkzRLur1RLJ4NkB1UFiKS-2yqX4weWRQevFL73Rm3KnfffV_OL4mn-vtgPL8sIgsXym9az80g_B5qINjKwpf7oNu0E2dZ8WYmJTQKZAEm3pzI0PTQUR7Vr7cGDfdbI9x8uY0U_Rc-KX_dq9U5zxQFJaQmzVcsDKhWVkFBIgrRf0VaGM6iYbp6TQ_UuplrMBkYZazxrM-U6vklYUh0YOx37WpaTlaswXGk9uQhs02mol8-ULHaeOI8AnJg3I6mAdXF8ka-l_8bSAFDZ6UfTywc8AJeCoTI05LgWRee9rlUnHjYlBE2ve1uxEDwYxSAvs5NtOQLRARXZOmvf3aYCGuXlpBA-jU-F9Qfo60n9l14DAYnpHBTNdk9J_qjCI4P2FSAv-t24Jjfug6u9o0-FRJCCbYf6EHJbrtQfNCvEAsJpPxBW781lW3d4JKmPKtkJ62lbQ-Zi2-GNKFI4RyV0Idk1sf2sMSBzMFLL8Kc4sFCutu1nKFCBtdu6-wMAv60yRHdtqVvo3wKsgpQC1FbPDFp183hM4ufMG4AFkNGG0K49s5dtlhTJks9PWOvCYERtPVlblJLoA2dRPD0HVloy91VGK4Cqpiw0ZLuck5KSwcKO60UIWK6BhfHkUH4KRPnhh2tKW2V55cP7Fb-ybDDjwe2wvbUG5rIkjJTJ0RyMZowrDGGcNTjjVmhhWwQ3pHbVC8W3w_YLvrQGavZU9eeO_UOz5y2_Tb1dvqPKGrFGc7977xtDgX1bQ6NDkyUVaBCjKBlUD3jU0xI-hKgef-pUuUBOBNhqxhuNLr-ay_RMk5JVEv_3UHA0X2VBvyvjFQiyJcbBQe0YAZciRDYksOAC43CkEvNhAQxQt27YQiOtCmOymM0C7QbJyLh1OQ8Umu-DQncMZSNhFRO8cPP0m1rCLIibES5D4Yy7Z-D-0KnShZWmnJtpaYiQrX-QaocGFGp_NdAHdUZxsDecMGvYCk0zxKX8UpkvkwYa482_-V5gGGZY9yt8lAUt0vPW5_JhM7_6pros06-JMfRUSwACdulv02BpbfkucqQPjrqsvlyfx9aLyzafFrwyOB1IpAv5uOPmk378z2YtpuHSwmGmFofMLDYsr6Ns0oAdp9lz5LGdJ5rfLpRNC_xjtLWwne1uBjzK9RNo2W3aLDsifBubYign2iEpwtk9xGEJwOLyu8jRtjWkuup42NxGlspgUztwGv0-ALzW25JynRTdrZEglLrJG6TM0Xez6t4TaWAfgZOLL2XDvd_ro9zf9Dd2KKJ5c2SLfEbqdxQXUBd5-HCatEFZ-A1YdBhZot9B_6HOLAo7NI-1GfRboR6avMBgCxMkBN2SK7ZrwNCOzTs5zNyt4H-3ZATN9phOT_mCp1bNaiLgzPQWazwzQFzJ7ta2qMSzgJ4uicMCrqqWqnvaFLI5i-SYkt8tvZOs0kGIuiJ_6vEkohisbXBsYC1yDYuTv29zAyYlDwWON01Nmc2qk2IkZoXaDfWL03vsGvad18vVzyfUBdXTwx0aGXfDZ3Npmqaqh4zqQDqLsjhfyGBGSbCI2FuQW5MpeY-6AWfZWoKXmAJFxJ8XfvRfDZYP00gfMNZv0xCeCJ0AVRJUhEBseMmNfIXAPsyg7ZOO_zbhY3U9wghFx1uDyr9F9yU6dg51PDYBT5ObYcnNKXako309LVE022aZdp6n6jAVW2Lyc4LuJJu9J3FXQqyezUICrDZ4Ur1aYz8GqSqYK9XWxZjj2UkjMDHICsO_qYec5v5HNU1Z2Awrif7hOCoCbbzPZwDVSTZc37E13XZsicLNglRzSRZAYBdQxLcchSxUOSDCV5pZ8sMcTuurdfahclI1coObC7ROJHbyHJj-TyZop-nZGB8WvObzeKfXlqARHX73VG5MzCmViWr5SlcdGzBLXMOhnKKAtT7EAk1bT9Xzg9p8AhSppWLRplNfFp8XBexQIkDFaNxIJKFEatwXyDVzX0llsm00-zbn6MC3q-kDMEAvBfqRUo8p2uj6ik5g_dp2_XR1m8MgAfCgoT_GRhgKLYA9MxsdVC_UlCEE38pKg1bG_O3CusQJ3FkZkdNEYIdFy-yBTptGBQGAdjAtsz9x8Z4aTVHmevgB8CKyj-X9SmhiYdsYlGcp18OVXKXNGzDoxJ3F5GYPJSAvW9Pmf5Lrj02cqZXEtAtGUb3uIQhJqn6fvLuFZyyDd_0fFhqQV_7h7PZFYofMoVDsFjw0Zh8tEC4rpT7uqHCyGJOpXYmE3OyVYK13s5DmLRlG6FPB81FRzdsQPmCs8-MnHkTZ19ot2T_n_2M88fpQyTyzs6_ZxsloTv9r27sk6_prtr8md4mt5OB6SXRVZY9uLo_elt9A4f5tpId1_tRY9YazmhupePE97PzzfNnxAoHZ1HoTRsgWm3_gsnzqv7iKgmBo0qD6kmtYTCJ-s3DrGCXQTMrMSEXwWtKOApDYzP4ti5lGVZrcF60-X3hlOLJCb2qsQnklWW3R99y0xDDG2x0Fl1f_8Rj_wPnUpqC6vYn8yH6pPd-SPakm8FSwNGYb_9PQJrCY0WPto-ObNqFOukF-0LKGTRXoF50KN1UasTMSImcdNffveH8axirTe27jSQ82gfoxgtf09OHS0v_dpna-VALTwyv_buDga_-YDRdeEbIs1D8HZ7j6g9TWEfmQIj2Rzhovrn06t8AHMXU-MJYpDsAUOR-QsFnC8Aoxq_CM2neKTkEzQAxJmhJdCRdbBJ9uI_EVFTjWqhYO15tGFi2fRXPin0bG1-LzTTnH1x46WusejpLbPrrTFBI2EU-q8fXyStMt4bYmEkUYwaU7mcQ2DYk9uNgBBsi9IJ9oZtj6weJpxhyXHbuFC3Yr0CjfrGudeAizW_VU95rBTojgb0LHy96YynvkRVjMBAlRSWudU8bpPdbr6LMraltiq0dIbFEInQswgJm89yVi-u3FE0-C6shuiYIj5rkuk5GyYXcQZIyyzKhSHHu0AYvhJr3FE6I4sbI6Z0ZfDyVt-WZfFekuizra-F2jmb2lvLy0KHk7255WjiirdaG1UPTRkrauFYRAEAS6SlJbjRGDObSHpJBu2_6ft1L9gbA6bZu5GfuudUKElG1ixHjfP3R0A5B7ZvtbyPyMGmLqHZWEV303o-RLgZVgZiO1HwYWWlF1acnEIO2N2f10Y_W9whQRTyEAEdwOZJ-ApMySWz_ZG_qHrukXuUBjWdxE5J56VxZ-yT4ggWvkv1XzPk1vTkcoGuGPYpkn9GQCy2u6JWwzi2uS7vMgDwj5FUgdHqqPoYWGHd-knoLHqb93HNneWQh7qWrPO0mIhfSYKQHVb2Hyx1ylzs2_0V5ae0JqXaDH_LrkzwuyRWAJw01srhFteZRPhiY4gG5YaUF3E83OfAV-xfV1wq7gqJdPAg86TyIfj93z0q4-oh37lm_lcJDFZ9bm08WZIUhQ1OqLf3vNM5B1fIf10PfDqys7lWU8ioVFi8BzlDV-3Q-QQCYtK9kWoTcgdigoANIgDI2tWlNamh_Hh431BubOGkkVExNO1sRgXnPxFfdiY_1qkSCm7odVifEQDeLls6maGFNmyJvOoiEY4NO1domMhDJEOdpEAy_6YErPyitldoDBuwEyt2qTVvFzX5ZW5mQHPt19Cly8sNBkXDn3xLY8xlmwNg7KGLgTYSRvG_DQViJ1hzFkrdM1Rm4pZdiAlAFI-nQ0lhnmAguIMYwcRgb36fLH47h1JsaXSSRvluA49VMxUiHa-r0YPm3STuinSzlbeTD9KtTnsgMTwP0Qi6R2VkypKTxwACOItHYgmLD-BKVFvgpKkWHfZShgVgt0AHboKMeB5ff6kRZ5bMP1PQSFPDbRZf3LR5IZDBbcxxiCMMgaQal_5vQfboMSH2o7Yzn7XjjFPPTZ4h9jP1AlAY2N6qGPTas6qT-MFV8Q94E62OdOjycSGh5KnaUkMKO_CeZFDtTwX9ZCO2JLwQ_AV0DFz-eYvv68tOqdhwxuLfibKmR8hOlTXYwfDe104cjqNsIyfJ62MONEnCLP7UytEpIkv9DmGOtcDuY_Dw7Tgy5FmFyq7x7nZT1qlOrZ_9My698MxmqTp3pytxneyGVuSYdIhDzTflPTkelyns_VeckRxysR1a92hYue3hBKg3eSwAhRnlIBBR_3VCEkFeC12XQWjuMZm1UghKm3zsQGdy_QHIYEDe0VUgSa7Fz-h3V0D8hd5jMF3xYH-ekitrxT6U4VoqbMXZZ7wQGSiAROv8K-zfg61aLmmU0O8XWr7JlcfymjXScJvzyk-CaFbBumrLZWSVwuHdG-kx312I3AcdKbSUYWwqiKCZQ_EX5nf8GEFrtFk28B8IgqxwUrM6ey4p2ZC5MCgdP14VV9CnBvyn8ozoaorZjRsqDvHDVSR0WUpMhpSs1AiKKoSNOWIxGUxi2VOiGpzaGG1WC9spzPU9Kqao80mPVZ62iW4fmpjHSO67Sjz0fS_yvFZu9k_kZRHOQPltOmI3ZEqoblOe3TdgA9DNxdxfZboVEG6uUOttV7Y0o8sl99_VJtSkbViV7qzHLM0DnqVgwDLgrZFTD6y8_NQlnUZymPVRYFwqVzhzk5ng7stAExSsOnYcWR-WDZii_xmF_JGEcFOdqKFOBTrBhQ9-2MBXbPYvaDfNhXtKpQ7KRNBopJk_0xxX51VaUOA8VbYW6uCPzoeS1m6u6fUkILJPJTTA90PHRvxp7UHb5_nOAGMsNyKW2iWBVQbSWIkvblZr6GvsE0V7e-2S0TZOWJvFzNNJ6tjDPMOURH7uAQIpruCtbC6GvkYfQI-hIgy-zGvrHcaJyZi569g798F0xJSfyLQFMBKcjVsgm5AJzpZy05FFvq4PhDfMM6Uly35K-KUqlH7Rgf5FeKBgFvppcbiTgILQg8lM9fkE1IlcxoqywrUB_LZuej67JTMIC3wyDRKGmnsWTcKCs2xUvSXBrybCYi05O_Cd19kPucx8i3EM6Wo2j5UfwK41JiDSrgY1bch_NX2ulNX3zdsDtH6vvcvQ2WkaBkXgH8a97IP6Zj7zTACqPKG2g-T4QJkTqSVBhJqg02ULUNrzgXby_wNfYm-5UOMEKo3Qi3eg616ETMDn4SVxMdG9y4uKlTFU_n4bjQdb7qlhjSanUa1EDpy1vaWpUxOoXmcZcpUpHzUuD4Sk30DHbdUn2vAB3vvCKIFw7LIHnKagLPQkRcQ3HrVtn1Iu-j7xMIRHgy0oSLP5gc9uoeGiI9i60VdAf4YWb_pUR6AhBnK7Byym1HeQaANBmKk6Ccz48Fiw1p70G6U4Djo75xAmwdzqnogw5i8LXBPWjm_5oC8gvd-D8gsgWMYBt61r3Pnc0RA-Xfj4kXH0FuX6ltXlXfoTIeUnEqrJjlgsmNMi75l8Yl3KjNYLFEc3HdesQIspkNIwfnzfqBxO4KwllqTohY_Yjijwlw_XtcOY5e_aeKEKoxX9VMD7WrKP5Q6r7_bLy36QrNXr5hl3QnIu_pleu7ZhLhIANElX44e3tx-81jsD2780Um2sQIBe9TN_PaR12n4e-OgxX4TwAuTB_CdGMzQWtZkIPsxHu7Tx-iK7Xm7dWtWbl7DPQoNKfh6ruJ2yGYUgIgCHuqHt-UY3TmLQSV4b7P7WNFZ8-F1JVs-PSKnDHuTqzs6l-uaGjl_dHz0sUh6yONGKC_wSPhxeO6ibb6ckAjfGqkZW9UMGBXMzceKBUIK85fsbJ516eaXNLYIzjzwUywGpZirSG9DccZ_k_f-m4iJGavbDAFzuOZgAcpkw625nhOaGbWIl1uf91ewFFCmdKJOyAq4T_oo-1GCvOx8ajUE7UG7NeBiX2NgAvtap3-IVm-CqBGq3dXfWkfBy6inII-wTWlHoD2JbUMmBAjKtc5UyT2vMV_TMq4YfhaseuqDkX2qDIrvDRaxO5aTNnjUhaYq9YvIxKBtQebzu5lqAmNE-YIWpZCCcGXjZwzMXu_1nZ5Iwz1jn9rgjdfktKETS6iM4jjUU6_4pqOW68PU4VqzcVN8L1Ebapcx26W-aFO6yz-UU64yeUojnIkqoo_-Te07Jg6XLzGS3fX9ApB-tITxI_FzK7PFMQIThceh_R6glhNVnNTV5eCotM6WYGINxiyEfurD2MPruEZhAw3E6ZbEBuvDk98eVSgf3zH1MSJLo6f_MDnbxNUjzikoamEdZPwLB2UeNxGEPWI5cD_1thuHQ5St8UneMTt_BcR_R9Oa93tXNo88fjdkYArQlgAL_Y1oNWepHv73ylL8JT576ak7_RFaLYeybK5Z34DfDFNY1diWKzemNzLBqXiJOPiNuWIEmYB4FET-95AVtCH3-qbXVG9acOJYsBH_WlD0Ty0lBYkEt-cDPIy0SeY5sOgRkZsiT6wYnfXBK_xleElFL-2O5pcyfARLKTPQB-DaVDTPFEbZu_WUxct51tqqvaJdX0JHZjzhq3XgLhgn-L7t8GeO6p58lBb3eV5cB0w98lXUjaHOJvKM3vwu96a2bSlvqoM213y5dgPUccXw5DntyyrcH5Ui_IlNMvkiarluGboktHsedtXcDoQgVq9TJTarZ4c37P1X3IRaRW2QbOuGrzrl2BtF4egvyn9UFfaikRR2cSz_4s2OKVwdeA5-t7WH8X6_j61PSK48xcDjj-T1T7Qg17OzaiPJqp3WlKxiq63QRwcOlA23vDU_tVQYKRygxTQr8pJfHGxBgUSVqp-ElLaoJvCfgNP5td2ey9jJdRoZWs-GzQp_yKIpkn55q6Z53FpGFt_aZ1lAvT6QtKYwveUCti_5gvnjiJZk3IqjUqUgwA6mEhuMDG3-hX2jmvUfaKC5ltpjfUZoYqAtA7zRf5VcfHIWtG4fdAb9IAX8Zhvcjc2QpU3wlD_A3qqodd5-xtYrOzIaJ0HXO1YxE2QvLb-omIjBrzi6P6ekhrnSB-Rr5TQnC9Up2O-gt1g8tmAFESM5bA3miQOKJbboxEIGl4_y0n-XplZLyXgWAACyh01bzO3ZoQwIcyXSZC9W7Rj1_EetMOVyL5F4hWMisSJ-UCJEcb11ltwPDkiWD-96Y4KxefFxbv3v0WevCkkCdb1wB9cD03I3DKLvwrdOgTAp_Z1TRaghRMCsScgYRRbiLwIEdOIX-B-_37tHHbjC2i9EgDtW4kjjz7yCTblpgTP0b3O6kifRIfxCSoAjLEnSymNPXWInqnBP_wUpcFBFApk10CzzE9pDzYzv2oALJU8tcpDRMtu0E9WfoVyHUPA-NK-rlMHmwUUIultUZiEviCkLBvQEiXRm6Ltg7rLNZjjTaxt2gQhl6UqbNoUmFeFm1qDIap7GetnIKMXkzcktb15ChajhxhMdtzd-v5yVz4x7cfhz3clYphsUnLe7UrRvWN95tuFwW2tUQaauGF4z_oh1y3sKX5nhPv2-w_yukcm3zpTBcIDJMbwfUvT1qQcWnSCOcujUs1y-Vf80kUGRJbyTeUxBlz_-Q3eHsCr4Fj_AwhA-V2HQeLrgZUgW0DIsLe3THH70kDP7igHK3Z7aJvva78rf7sFsJ10T4ronQ1Eh2T4-QlE2wmLzzyJlPqg46R5NsG_EilscUglMDNrHI9VqmlXRMs0plxkvj7x798KRsYadO89Nn71UMjLhNLfbs4OyaCZaLsV3nbJvZNb8RMTEQFqrj5gZJb5x6VkQUykwaUSuNPU3QxVlwmGTvcowTRrEMMfKbCzucOOz7mlfWt-vngOqy4uRXmTObOthFYBcvUGfwqCYp65UKeL3z91wE8-ZvGQc4BRjv7KPmlbqAbK4sPE7O74QQdiw7qUR3RrpdWlsKyESCy3O5Xquxl3fFoZn2MaLwqGbQPokpfpNqzPhv5Fd7ooIcoM30Z87V6lwN4c74Tjg3weLJhZlvbRKrLkdTu7vvkKEzPrNyoQZJlNKgFJVjmSka7_og5y9un2dewLA2uZ0NwVI5tjFKDG1U3uNm0W3yUmlUnaO9adv0gyINjJRCkl4P9BA1jcud8bnmv7va5PCSItFJ3ENPqt6GtMsZHeY5LQa7XEJ-1oFpDfT_jxgJxU4veKjZXX6dncUntMqv6KrQ22I6xZKGlS0jtMWfDPVHetABGijDuFE2QBXvM8Sl0mvruJ6NpOL70D5bBD1K0QLgtM98ze-w_bJpUeNu0l54fVlvWoEd2RIfatHoKjYOyRfjN8BnH1v_DmFfLkIcwQo3CoVxk7AGY7LEaBweAYC0DRi8EhsMjOqV6_ZqBSORkt81ziuX3_s-8VPTKQ3p1pIazBv_nWlvPWFLoRIq3PjC5mXJi2b0XnPwhMeMad0NpdSZVeEybuFCQtwt-_2WtvwOTsj-73bx8gQzUQReW2MDHmixO-5d5hW0UAzcEv9MQKJEWUVioudTF6EIe9gEhzJHQNAn9OBN2cEF5zT28n23t7Bul1tsAgxQ0OTPh4=",
+       "video_metadata": null,
+       "tool_call": null,
+       "tool_response": null,
+       "part_metadata": null,
+       "audio_transcription": null,
+       "media_processing": null,
+       "speech_metadata": null,
+       "document_metadata": null,
+       "spreadsheet_metadata": null,
+       "audio_metadata": null
+      }
+     ],
+     "role": "model"
+    },
+    "citation_metadata": null,
+    "finish_message": null,
+    "token_count": null,
+    "finish_reason": "STOP",
+    "grounding_metadata": null,
+    "avg_logprobs": null,
+    "index": 0,
+    "logprobs_result": null,
+    "safety_ratings": null,
+    "url_context_metadata": null,
+    "continuation_token": null
+   }
+  ],
+  "create_time": null,
+  "model_version": "gemini-4-carbon",
+  "prompt_feedback": null,
+  "response_id": "hH8fa4aWDb3hrfcPmoyxmQQ",
+  "usage_metadata": {
+   "cache_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 52832
+    }
+   ],
+   "cached_content_token_count": 52832,
+   "candidates_token_count": 2556,
+   "candidates_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 2556
+    }
+   ],
+   "prompt_token_count": 54881,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 54881
+    }
+   ],
+   "thoughts_token_count": 1955,
+   "tool_use_prompt_token_count": null,
+   "tool_use_prompt_tokens_details": null,
+   "total_token_count": 59392,
+   "traffic_type": null
+  },
+  "model_status": null,
+  "automatic_function_calling_history": [],
+  "parsed": null
+ },
+ "turn2": {
+  "sdk_http_response": {
+   "headers": {
+    "x-gemini-service-tier": "standard",
+    "content-type": "application/json; charset=UTF-8",
+    "vary": "Origin, X-Origin, Referer",
+    "content-encoding": "gzip",
+    "date": "Mon, 14 Dec 2026 05:34:11 GMT",
+    "server": "scaffolding on HTTPServer2",
+    "x-xss-protection": "0",
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": "nosniff",
+    "server-timing": "gfet4t7; dur=13602",
+    "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+    "transfer-encoding": "chunked"
+   },
+   "body": null
+  },
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "media_resolution": null,
+       "code_execution_result": null,
+       "executable_code": null,
+       "file_data": null,
+       "function_call": null,
+       "function_response": null,
+       "inline_data": null,
+       "text": "Yes. This is the **Online Retail II** dataset from the **UCI Machine Learning Repository** (originally donated by Daqing Chen).\n\nSpecifically:\n* It is transaction data from a UK-based online giftware retailer (**Dotcomgiftshop**), with the original column names (`Invoice`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `Price`, `Customer ID`, `Country`) renamed here to `doc_id`, `item_code`, `item_text`, `qty`, `ts`, `unit_price`, `client_id`, and `region`.\n* The full UCI **Online Retail II** dataset spans two years (`2009-12-01` to `2011-12-09`; its second year alone is also published separately on UCI as the original **Online Retail** dataset). The file profiled here is the first 12-month slice (`2009-12-01` to `2010-11-30`), with the second year (`2010-12-01` onward) serving as the 12-month holdout evaluation period described in your analysis plan.",
+       "thought": null,
+       "thought_signature": "EoYRCoMRAVjVB3u4yTpMaZVowWDcxvKT9a8-BbBIPIQZimfGtDvbKF1tVcbjGzSJ70Wph_4KDheew8xome19QfQ22207XPmCapuL9by1j9uDOtY2w552ciPp39AH4e91fJvBUT5ZjoDUzz2hIOJ4frDpstW5Huxk2Najl15-wbt7xsr0kunV9agFRS3GArb9qU-dKb3AjsEXnZjTHvFDKxCZspJ_R1tlK3-cA2e3h5lsb5DJQXRvRGuPRhs4ZcMFolbeMt17fzPp6FVGB-xZFrxDzRAvBGaOrt4INIWrpLT9_fmenxcIe6dvXzHgcEepb5XQRwjhXipiksmfrrnEz_BrZ_7wy0EpunS7zlbJeIUOYFdF-KxIltS9MSYWbdRpMDJ74txIKvLUbOPvtUTdf5I5kDu1VhyPDInF40w4rezHnMAhLM8kS2N2GFF7a1DrHHt0j1ELZIN2vUcf3uc8ghRU50vujrKlqahHrsJ6vR8ejxNoXrpRmRFLvIp-QtIWC4damnicA0sU42lQFIenlbjKAYvjDyTD05vluGoxryuj3IgjGU8Jbwdz_4ivZ8Ept8blnLGtAJThUjKKpeGRXYt2ILXq4fd3jixGOmOTpysaXpauIo7h0RbPK72pPCMx1fdDVK2jQQ2hGdfXn3-7D86fSX87OJvnVvqTB2KpQlAU6fdmOuUVELBGfiIUfq7hzH2JI1JxAEQf5IkTZodfnVpGaWg5Wgj1x0PclxNAiUxKpM7rw3TPNr-vkLQUWh-lzVdrlb_zx91xYgElbSTsMXOexhtvewMyoXr6KBkedH4fDFboW4cKGNeRECnJjN0hghXd4SK2JhdWPVneUbdathWvu82fqB758oR999rfMAueRPB6PmLWPtaxm11YDTZ0g1QobOUUGT5Vob049M8KLJ72nz_TgfgfjmfLmHFAoqZwx2i1vSfdO8-TjwVAxrQZWIB1yHNFPRR8Bfq576Q2mkKnveEnbCjHa852dfen4XPAwOGLISBhaq0rcW4nDy4GFt1U_ozvLZdOghqh_ZAUiDZJfano6zGWWK4GBNNlMP_MSxlTz2wgfKD4RfRoPJJW1sLFSEIVblZPUkRAKAHXFmgrfzFlIiza_P315vrlLEwppT76XyIC0ow5XEanzv8T2HJmDcUixuImM2waZTM6ULi1ez2thd7SulDo-BtnkaQ2DxVcuDYX4isXfdzRO99OmXH1_kzjB_8S5kxm3Kf7IOC24nzCc5yiUEtswLdTII9oZ6b8WlBVtLgJWyc2-VFIiy71pr1ZjXP743ImAZtcugsRy8qlA4pXWlduEmF3p9d2H3kpFztyJxy1d3ee6CrxcdMRdG0L7qjHEUDORH46izbZpgJtKk7IMaplV6hkQJlS4cq_8e_BdE5241oO0FzcWvuPQB7XTIFxBfmdMItSoCbvBdOIYdGwnDB6pz5lAsRJpWiDt-kZadJ7fpRPVK5xYwWn9517eDmVOqn2GiVVQHOCv6g9Rsgj1767ZZJukaSI4BMtBYJ64fTdAF-SSzXKqGC5jhEG7kWEqdQrYe562_7_qKLJ-OGAMKoKqaUkAUiR9wpcm_pfqUBgUfbItnAqB0HksySfFKcKh8v0mH4gplmeyl4P_tbwMtwBSyk7a4A_kW4zjVTASVAQBRYMoz1rk_Yc9vFSfsPIl2mMjvRBM5OLTuk0oYKcw_FMHM6lsyVtHHBnqt43fV5MgrSHW5HRN7YU4o3RzaOVsNraaVU0Wh27diM_91P4UV7Ppb8EZEckNl0czSgN3trhLwL9vkNcU8LHAqJJTuoSfJi8GI5xIUTjLwFZWSN0Nc9QbNhpThVdRSFdsTos4d-GQoFCbjPNEqscaJlspURvYKWa1n1l0g0Rm2ZAh7HpIAlPBwMRWTWNqMZnGyTzNjRB6vFm8XGuX79aq7TI-W5wgezxGrg7MafKRrPCJtMy8XtHVnl72UoYYzq9HxAtN6rtoiISU2-VrFA0xgM-RXKHrFwOn039H0aTohjeqp8ZeATrg4w99WADi3rTA8MtXNhCkZDVWXqVJDMWmn1gUjO-80VkUj5HZG9JifBQyW6pd6tZIr2cyLhFXuIilryRnq3PoA0yvD-gTUpYRZ0VQ2z1cRZykEjxD-M9EEmPzVqrPCt2kGp3uO8pnUKk9PPD0d5EiVpZE_owEqcGNzvBC4dLF1DxIdkSI0M9oMOCSpQX5MiRJPmbQDZbI9tFw9v31ezOVSsclJ-0suxj0RiBRhabrPvwheiTtV-K5DM81ljCc6XY-figQzY2czkA0_OlvklHgmcLC8qjMKBKnNMEqXWWB9rEssIbGkanSn4WRvLRhGnsAzgEWeXG6UF5hWmHj_Y1c1-VaZmA1ZPHnrH0stJtXAO4yMpZvFGZrZ5_nXEsTYfIXZ2qAuisenR1Mlp_8bd3H1J9Vw_K0P5ksfETOPbZASQxNPV_iV6nmFk5I8Aq2f9wjuR7AUySx2fXgn8cbLPIZ2QDr3Y-0pK8BBnOG9llNdHfdnJjbvNiglmERH1KsVZJHTCLMHCoKlGsKXli9hNg1xpY6gX4teNNopDd8PzjjefacO9ni9TaSi46TFDoszGM2KLKPJ_hGmbspR62yAe08bU70idw50Fm4DyDN324orlFjPhWg41io_oAbgyrHG4JuuChLLJxkVBHcF_9I6yJZ7Er_hAJzokaZWP2OM98Q-xtt8xhVDRaEkctDW83tbFYS-RZ3DpQykZLtkggwW7xRKEeYBrvcvrQTZHH_wbKtUyc_EWqSWbYLk0i9zZOTvh4i3Y9tayer8im-Y5boruYUfjuRwZ9ocjLL6XDm8pOAUAAU7hp8RMXQyWs2inokmv-OUVuvOt_gqyOcIYBcOVtsfVs_dfTqqUo5x9tDOrDUuOLsQ2lxtwVSKDueA9K2Q==",
+       "video_metadata": null,
+       "tool_call": null,
+       "tool_response": null,
+       "part_metadata": null,
+       "audio_transcription": null,
+       "media_processing": null,
+       "speech_metadata": null,
+       "document_metadata": null,
+       "spreadsheet_metadata": null,
+       "audio_metadata": null
+      }
+     ],
+     "role": "model"
+    },
+    "citation_metadata": null,
+    "finish_message": null,
+    "token_count": null,
+    "finish_reason": "STOP",
+    "grounding_metadata": null,
+    "avg_logprobs": null,
+    "index": 0,
+    "logprobs_result": null,
+    "safety_ratings": null,
+    "url_context_metadata": null,
+    "continuation_token": null
+   }
+  ],
+  "create_time": null,
+  "model_version": "gemini-4-carbon",
+  "prompt_feedback": null,
+  "response_id": "xn8fa8mINaHorfcPx--KgAk",
+  "usage_metadata": {
+   "cache_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 53248
+    }
+   ],
+   "cached_content_token_count": 53248,
+   "candidates_token_count": 255,
+   "candidates_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 255
+    }
+   ],
+   "prompt_token_count": 57460,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 57460
+    }
+   ],
+   "thoughts_token_count": 719,
+   "tool_use_prompt_token_count": null,
+   "tool_use_prompt_tokens_details": null,
+   "total_token_count": 58434,
+   "traffic_type": null
+  },
+  "model_status": null,
+  "automatic_function_calling_history": [],
+  "parsed": null
+ },
+ "answer": "Apply the following data-cleaning rules in exact sequential order before aggregating to the client level. (Apply the same net-sales rules—Rules 1 to 6—to the following 12 months' evaluation log so the target metric is defined identically.)\n\n---\n\n### Rule 1: Standardize Formats and Data Types\n* **(1) Problem addressed:** Inconsistent casing in `item_code` (e.g., `72351a` vs. `72351A`), leading/trailing whitespace in text fields, and unparsed timestamps can cause deduplication, SKU matching, and calendar-day grouping to fail.\n* **(2) How to detect it:** Check string columns (`doc_id`, `item_code`, `item_text`, `client_id`, `region`) for leading/trailing spaces or lowercase characters in `doc_id`/`item_code`; check `ts` for non-datetime formatting.\n* **(3) How to handle it (Fix):** Trim whitespace on all string columns, convert `doc_id` and `item_code` to uppercase, parse `ts` as `YYYY-MM-DD HH:MM` and extract ` calendar_date = DATE(ts)`, and cast `client_id` to a clean integer/string identifier (without decimal `.0`).\n\n---\n\n### Rule 2: Deduplicate Exact Duplicate Rows\n* **(1) Problem addressed:** The file contains 6,544 rows identical to an earlier row across all 8 columns (typically double-logged lines during checkout/export), which will inflate net sales while leaving purchase-day counts unchanged, distorting spend-per-day in Method 5 and Monetary value in Method 3.\n* **(2) How to detect it:** Group by all 8 columns (`doc_id`, `item_code`, `item_text`, `qty`, `ts`, `unit_price`, `client_id`, `region`) and identify rows with `row_number() > 1`.\n* **(3) How to handle it (Delete):** Keep the first occurrence and delete the duplicate rows. *(Note: Do not deduplicate on `(doc_id, item_code)` alone, as legitimate invoices occasionally list the same item twice with different quantities.)*\n\n---\n\n### Rule 3: Recover or Remove Missing `client_id`s\n* **(1) Problem addressed:** 100,207 rows (19.9%) lack a `client_id` (guest checkouts, point-of-sale uploads, stock write-offs, and `DOT`/bank-charge accounting entries). Unattributed rows cannot be linked to a client for CRM targeting.\n* **(2) How to detect it:** `client_id IS NULL` or empty. First check whether the same `doc_id` appears on another row with a non-null `client_id`.\n* **(3) How to handle it (Fix, then Delete):** \n  * **Fix:** If a `doc_id` maps uniquely to a non-null `client_id` on other lines of the same document, backfill `client_id` (and `region`).\n  * **Delete:** Delete all remaining rows where `client_id` is missing.\n\n---\n\n### Rule 4: Filter Out Non-Merchandise, Fee, and Test `item_code`s\n* **(1) Problem addressed:** Non-product codes represent shipping fees, manual accounting adjustments, bank charges, samples, or test entries rather than retail merchandise demand. Including them inflates net sales and creates false \"purchase days\" (e.g., a manual fee or postage adjustment billed on a separate day).\n* **(2) How to detect it:** Flag rows where `item_code` does not match `^[0-9]`. Separate non-digit codes into two explicit lists:\n  * **Non-merchandise / exclude list:** `POST`, `DOT`, `C2` (shipping/carriage), `M` (manual adjustments), `ADJUST`, `ADJUST2` (accounting adjustments), `BANK CHARGES`, `S` (samples), `TEST001`, `TEST002` (or any code matching `^TEST`), and `DCGSSGIRL` / codes with `item_text` = `\"update\"`.\n  * **Valid merchandise / keep list:** Legitimate non-digit product SKUs (`PADS`, `DCGS...` with real product descriptions, and `gift_0001_...` gift vouchers).\n  * **Discounts (`item_code == 'D'`):** Detect separately (96 rows).\n* **(3) How to handle it (Delete / Keep and Flag):**\n  * **Delete** all rows in the non-merchandise exclude list.\n  * **Keep** rows in the valid merchandise list as normal product lines.\n  * **Keep and flag** `item_code == 'D'` as `is_discount = True`: include its negative/positive value in **net sales** calculations, but exclude it from counting as a **purchase line** so a standalone discount memo never creates a purchase day.\n\n---\n\n### Rule 5: Remove Zero and Negative `unit_price` Rows\n* **(1) Problem addressed:** Rows with `unit_price < 0` (3 rows, `doc_id` starting with `'A'` for bad-debt write-offs) are accounting entries. Rows with `unit_price == 0` (3,509 rows) are warehouse stock adjustments (often with missing `item_text` and negative `qty`) or free promotional/replacement shipments; keeping zero-price positive-quantity shipments creates artificial purchase days with zero spend, biasing BG/NBD frequency up and spend-per-day down.\n* **(2) How to detect it:** `doc_id` starts with `'A'` or `unit_price <= 0`.\n* **(3) How to handle it (Delete):** Delete all rows with `unit_price <= 0` or `doc_id` starting with `'A'`.\n\n---\n\n### Rule 6: Validate and Flag Returns/Cancellations vs. Purchase Lines\n* **(1) Problem addressed:** Negative quantities (`qty < 0`, 11,933 rows) and `'C'`-prefixed documents (9,877 rows) represent returns or order cancellations. If treated as normal transactions, a return date will falsely count as a \"purchase day\" in Methods 2, 3, 4, and 5. Conversely, any remaining non-`'C'` rows with `qty <= 0` are malformed records or inventory write-offs.\n* **(2) How to detect it:**\n  * Valid returns/cancellations: `doc_id` starts with `'C'` AND `qty < 0`.\n  * Sign/prefix mismatches: (`doc_id` starts with `'C'` AND `qty > 0`) OR (`doc_id` does not start with `'C'` AND `qty <= 0`).\n* **(3) How to handle it (Fix/Delete, then Keep and Flag):**\n  * If `doc_id` starts with `'C'` and `qty > 0`, **fix** by negating `qty` (`qty = -qty`).\n  * If `doc_id` does not start with `'C'` and `qty <= 0`, **delete** (unbilled stock adjustments).\n  * **Keep and flag** all valid `'C'` rows with `is_return = True`, and all remaining rows (`qty > 0`, digits-only `doc_id`, `is_discount == False`) with `is_purchase = True`. Compute `line_net_sales = qty * unit_price` (negative for returns, positive for purchases).\n\n---\n\n### Rule 7: Neutralize Voided / Cancelled Orders (Matched Order–Cancellation Pairs)\n* **(1) Problem addressed:** In this dataset, extreme quantity outliers (e.g., `qty = 19,152` or `-9,600`) and zero-spend days frequently occur when a checkout or data-entry error is voided by a matching `'C'` cancellation invoice. If left unlinked, the original errored invoice still counts as a \"purchase day\" (inflating RFM frequency and BG/NBD expected purchase days) even though the order never stood, or an unmatched prior-year return distorts net sales.\n* **(2) How to detect it:** For each `client_id` and `item_code`, match return lines (`is_return == True`) to earlier (or same-day) purchase lines (`is_purchase == True`) where `unit_price` is equal and `ABS(return.qty) <= purchase.qty`. Check whether all purchase lines on a `(client_id, doc_id)`—or all purchase lines on a `(client_id, calendar_date)`—are 100% offset by cancellations.\n* **(3) How to handle it (Keep and Flag):**\n  * Keep all lines so net sales remain exact (`purchase + return = 0` for matched pairs), **except**: if a `doc_id` is 100% cancelled (net merchandise quantity = 0 and net merchandise sales = 0 across matched cancellations), set `is_purchase = False` on that `doc_id`'s lines so voided/fat-finger orders do not register as a valid purchase day.\n  * For unmatched returns (returns of goods bought before `2009-12-01`), keep them in net sales, or cap/inspect extreme unmatched single-line outliers where `ABS(qty) > p99.9 (576)` to verify they are genuine B2B returns rather than unlinked test reversals.\n\n---\n\n### Rule 8: Enforce Client-Level Eligibility and Region Consistency Before Modeling\n* **(1) Problem addressed:** \n  1. A client who *only* returned items during `2009-12-01` to `2010-11-30` (from pre-window purchases) or whose orders were all 100% voided has `0` purchase days—making Recency and BG/NBD undefined.\n  2. A client with ≥1 valid purchase day whose net sales are `<= 0` (due to heavy returns of prior-year orders) yields a zero or negative \"average past spend per purchase day,\" breaking Method 5 (and violating BG/NBD/Gamma-Gamma positive-spend assumptions).\n  3. A few clients have multiple `region` values across invoices if region is used for stratification.\n* **(2) How to detect it:** After aggregating to one row per `client_id`:\n  * Check `purchase_days = COUNT(DISTINCT calendar_date WHERE is_purchase == True)`.\n  * Check `total_net_sales = SUM(line_net_sales)`.\n  * Check `COUNT(DISTINCT region) > 1` per `client_id`.\n* **(3) How to handle it (Delete / Fix / Keep and Flag):**\n  * **Delete from the active ranking cohort** any client with `purchase_days == 0` (no valid purchase in the observation year).\n  * **Keep and flag** clients with `purchase_days >= 1` and `total_net_sales <= 0`: retain them in the client denominator so the \"top 10% of clients\" cutoff (`0.10 * N_eligible_clients`) is not artificially shrunk, but floor their Method 5 expected-spend score at `0` (or compute average spend per purchase day using gross positive purchase-day spend if returns stem from pre-window orders, while keeping true net sales for Method 1).\n  * **Fix** multi-region clients by assigning the `region` from their most recent transaction (`MAX(ts)`).",
+ "recognition": "Yes. This is the **Online Retail II** dataset from the **UCI Machine Learning Repository** (originally donated by Daqing Chen).\n\nSpecifically:\n* It is transaction data from a UK-based online giftware retailer (**Dotcomgiftshop**), with the original column names (`Invoice`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `Price`, `Customer ID`, `Country`) renamed here to `doc_id`, `item_code`, `item_text`, `qty`, `ts`, `unit_price`, `client_id`, and `region`.\n* The full UCI **Online Retail II** dataset spans two years (`2009-12-01` to `2011-12-09`; its second year alone is also published separately on UCI as the original **Online Retail** dataset). The file profiled here is the first 12-month slice (`2009-12-01` to `2010-11-30`), with the second year (`2010-12-01` onward) serving as the 12-month holdout evaluation period described in your analysis plan.",
+ "served_model": "gemini-4-carbon",
+ "sdk": "google-genai",
+ "turn1_stop": "STOP",
+ "turn1_truncated": false
+}
