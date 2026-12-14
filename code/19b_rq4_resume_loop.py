@@ -6,7 +6,7 @@ code/19 run --stage 1을 반복 실행한다. 19는 오류가 나면 *.error.jso
 - 일시적 오류(접속·시간 초과·한도 초과·서버 과부하·5xx)만 기다렸다가 이어 감(최대 8번, 대기 시간 점점 늘림),
 - 잔액 부족·인증·잘못된 요청 같은 오류는 바로 멈춤(사람 판단 필요),
 - 시작·멈춤·이어 감을 시각(UTC·KST)과 함께 etc/ai_experiment/api_runs_log.md에 남긴다(원고에 보고할 수 있게).
-실행: python code/19b_rq4_resume_loop.py
+실행: python code/19b_rq4_resume_loop.py [보류할 모델 key] [단계 1|2]
 """
 import datetime as dt, json, re, subprocess, sys, time
 from pathlib import Path
@@ -44,14 +44,15 @@ def n_done():
 def main():
     retries, wait = 0, 60
     skip = sys.argv[1] if len(sys.argv) > 1 else ''
-    log(f'실행 시작(이미 저장된 응답 {n_done()}개{", 보류 모델 " + skip if skip else ""})')
+    stage = sys.argv[2] if len(sys.argv) > 2 else '1'
+    log(f'{stage}단계 실행 시작(이미 저장된 응답 {n_done()}개{", 보류 모델 " + skip if skip else ""})')
     while True:
-        p = subprocess.run([sys.executable, str(ROOT / 'code' / '19_rq4_api_runner.py'), 'run', '--stage', '1', '--skip', skip],
+        p = subprocess.run([sys.executable, str(ROOT / 'code' / '19_rq4_api_runner.py'), 'run', '--stage', stage, '--skip', skip],
                            cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
         sys.stdout.write(p.stdout); sys.stdout.flush()
         out = (p.stdout or '') + (p.stderr or '')
         if p.returncode == 0:
-            log(f'1단계 끝(저장된 응답 {n_done()}개)')
+            log(f'{stage}단계 끝(저장된 응답 {n_done()}개)')
             return 0
         err = next((l for l in out.splitlines() if '오류로 멈춤' in l), out.strip().splitlines()[-1] if out.strip() else '알 수 없음')
         err_short = err[:300]
