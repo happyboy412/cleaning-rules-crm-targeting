@@ -129,3 +129,9 @@
 
 ## 2026-12-13 15:00
 - RQ4 2단계 비용 추정(전체 약 $75, 3개 조건 약 $14), plan_stage2.csv와 건식 점검 준비. 유료 실행 없음, 교수님 답 대기.
+
+## 2026-12-13 15:30 (ECRA 투고 서류)
+
+| 시각(KST) | 한 일 | 이유 | 파일 | 커밋 | 주 지표 전/후 |
+|---|---|---|---|---|---|
+| 15:30 | ECRA 공식 Guide for Authors 확인(분량 한도 없음, 첫 투고 참고문헌 양식 자유, Highlights 별도 파일, 생성형 AI 선언은 원고 참고문헌 앞, 부록 표 번호 Table B.1 형식, 표 음영 피하기, 그림 별도 파일 300 dpi, 연구 데이터 Option C). 투고 부속 서류(커버레터·제목 페이지·Highlights·그림 2개)와 점검표 갱신, 익명 원고 다시 생성(본문 숫자 변화 없음, AI 선언 절 추가·표 번호·머리행 음영만 바뀜). RQ4 문장은 자리 표시 | 투고 형식 맞춤 | 로컬 전용: etc/submission/ECRA/*, code/docs/make_ecra_submission.py, code/docs/make_manuscript_en.js, Manuscript_EN.docx. 저장소: .gitignore(etc/submission/ 전체 제외, 점검표 추적 해제) | (이 행의 커밋) | 후 (결과 값 변화 없음) |
