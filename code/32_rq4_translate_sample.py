@@ -50,17 +50,18 @@ def one(code):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--limit', type=int)
-    ap.add_argument('--set', choices=['human', 'adjudication'], default='human')
+    ap.add_argument('--set', choices=['human', 'adjudication', 'human_s2', 'adjudication_s2'], default='human')
     a = ap.parse_args()
     load_dotenv(); OUT.mkdir(exist_ok=True)
-    if a.set == 'human':
-        rows = list(csv.DictReader((SC / 'human_sample_codes.csv').open(encoding='utf-8-sig')))
-        combined = '응답원문_한국어번역.md'
+    s2 = '_s2' if a.set.endswith('_s2') else ''; tag = '2단계_' if s2 else ''  # 2단계(D32)
+    if a.set.startswith('human'):
+        rows = list(csv.DictReader((SC / f'human_sample_codes{s2}.csv').open(encoding='utf-8-sig')))
+        combined = f'{tag}응답원문_한국어번역.md'
     else:
         lv = {r['code']: r['level'] for r in csv.DictReader((SC / 'blind_level.csv').open(encoding='utf-8-sig'))}
-        codes = sorted({r['code'] for r in csv.DictReader((SC / 'disagreements.csv').open(encoding='utf-8-sig'))})
+        codes = sorted({r['code'] for r in csv.DictReader((SC / f'disagreements{s2}.csv').open(encoding='utf-8-sig'))})
         rows = [{'code': c, 'level': lv[c]} for c in codes]
-        combined = '불일치판정_응답원문_한국어번역.md'
+        combined = f'{tag}불일치판정_응답원문_한국어번역.md'
     codes = [r['code'] for r in rows][:a.limit]
     with ThreadPoolExecutor(6) as ex:
         for code, msg in ex.map(one, codes):

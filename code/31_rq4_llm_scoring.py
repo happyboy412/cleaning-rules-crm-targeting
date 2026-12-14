@@ -172,7 +172,7 @@ def score(key, limit, workers=6):
 def write_sheet(key):
     rows = []
     for f in sorted((SC / 'llm_runs' / key).glob('B*.json')):
-        if f.name.endswith('.error.json'):
+        if '.error' in f.name:
             continue
         r = json.loads(f.read_text(encoding='utf-8'))
         for d in DEFECTS:
