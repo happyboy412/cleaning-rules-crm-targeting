@@ -1,4 +1,4 @@
-"""38. RQ4 2단계 사람 채점 반영과 단계별 사람-LLM 일치도 (D32, 채점기준서_v1 10절).
+"""38. RQ4 2단계 사람 채점 반영과 단계별 사람-LLM 일치도 (D33, 채점기준서_v1 10절).
 
   python code/38_rq4_stage2_human.py <사람채점 xlsx>   # 형식 검사 → score_sheet_human_s2.csv → agreement_human_by_stage.md
                                                       # → 추가판정_RQ4_사람표본.xlsx (두 LLM은 같고 사람만 다른 줄, 1·2단계)
