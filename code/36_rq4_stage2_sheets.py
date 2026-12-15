@@ -1,4 +1,4 @@
-"""36. RQ4 2단계(반복 11~20) 채점 파일 만들기 (D32). 1단계 파일은 바꾸지 않는다.
+"""36. RQ4 2단계(반복 11~20) 채점 파일 만들기 (D33). 1단계 파일은 바꾸지 않는다.
 
   python code/36_rq4_stage2_sheets.py backup    # code/21 blind 전에: 1단계 채점 파일을 scoring/locked/stage1/에 복사
   python code/36_rq4_stage2_sheets.py sample    # code/21 blind 뒤: blind_level.csv 갱신, 새 응답 150개 중 무작위 30개로 사람 채점 파일

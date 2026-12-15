@@ -125,6 +125,12 @@ def apply_item(df, defect, treat, p):
             return df[~m], None
         raise NotImplementable(treat)
     if defect == 'large_qty':
+        for k in ('cap', 'max', 'pct', 'iqr', 'z'):  # D33: 'cap=상품별 99.9백분위'처럼 숫자가 아닌 기준은 code/30 형식으로 적용 불가 → 미적용으로 기록
+            if k in p:
+                try:
+                    float(p[k])
+                except ValueError:
+                    raise NotImplementable(f'{k}={p[k]}')
         q = df.quantity.abs()
         if treat == 'cap' and 'cap' in p:
             v = int(float(p['cap']))
