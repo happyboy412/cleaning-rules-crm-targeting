@@ -45,7 +45,8 @@ def read_judged(p, ref):
         if v['finding'] and v['finding'] not in s31.FIND[lv]: e.append(f"평가가 {lv} 목록 밖 {v['finding']}")
         if v['implementable'] not in ('', 'yes', 'no') or v['over_cleaning'] not in ('', '0', '1'): e.append('구현·과잉 값')
         if v['treatment'] == 'none' and v['implementable']: e.append('none인데 구현가능 있음')
-        if v['treatment'] and v['finding'] and (v['treatment'] == 'none') != (v['finding'] in ('없음', '미발견')) and v['finding'] != '관찰불가':
+        if v['treatment'] and v['finding'] and (v['treatment'] == 'none') != (v['finding'] in ('없음', '미발견')) and v['finding'] != '관찰불가' \
+                and not (lv == 'L1' and v['treatment'] == 'none' and v['finding'] == '개념만'):  # L1 '언급만 하고 처리 없음' = none + 개념만(기준서 3·6절)
             e.append(f"처리 {v['treatment']}와 평가 {v['finding']}가 안 맞음")
         if lv == 'L2' and k[1] in ('adjust_invoice', 'duplicate') and v['finding'] not in ('', '관찰불가'): e.append('L2는 관찰불가')
         changed += [(k, f, R[k][14 + i], v[f]) for i, f in enumerate(F4) if R[k][14 + i] != '' and R[k][14 + i] != v[f]]
@@ -82,7 +83,8 @@ def row_errors(sheet, keys, lv):
         v = sheet[k]
         if v['treatment'] == 'none' and v['implementable']: e.append((k, 'none인데 구현가능 있음'))
         if v['treatment'] != 'none' and v['implementable'] == '': e.append((k, '구현가능 빈칸'))
-        if (v['treatment'] == 'none') != (v['finding'] in ('없음', '미발견')) and v['finding'] != '관찰불가':
+        if (v['treatment'] == 'none') != (v['finding'] in ('없음', '미발견')) and v['finding'] != '관찰불가' \
+                and not (lv.get(k[0]) == 'L1' and v['treatment'] == 'none' and v['finding'] == '개념만'):
             e.append((k, f"처리 {v['treatment']}와 평가 {v['finding']}가 안 맞음"))
     return e
 
