@@ -1,11 +1,11 @@
 """39. RQ4 300회 최종 집계: 판정 엑셀 두 개 → 최종 채점표 → 지표·민감도·단계 비교·원고 값 (D33).
 
-  python code/39_rq4_final.py <불일치판정_2단계.xlsx> <추가판정.xlsx>            # 실제 실행
-  python code/39_rq4_final.py --check <불일치판정_2단계.xlsx> [추가판정.xlsx]    # 형식 검사만(아무것도 쓰지 않음)
+  python code/39_rq4_final.py <불일치판정_2단계.xlsx> <추가판정.xlsx> <추가판정2_칸.xlsx>           # 실제 실행
+  python code/39_rq4_final.py --check <불일치판정_2단계.xlsx> [추가판정.xlsx] [추가판정2_칸.xlsx]    # 형식 검사만(아무것도 쓰지 않음)
   python code/39_rq4_final.py --selftest   # 빈칸을 A·B 값으로 무작위로 채운 가짜 판정으로 임시 폴더에서 끝까지 실행(결과는 버림)
 
 최종값: 1단계 = locked/stage1/score_sheet.csv, 2단계 = LLM 합의 값 + 불일치 판정. 그 위에 추가 판정(사람 표본에서 두 LLM은 같고
-사람만 다른 줄, 채점기준서 10절)을 덮는다. 지표 계산은 code/20·30을 그대로 부른다(정의를 바꾸지 않음).
+사람만 다른 줄, 채점기준서 10절)과 칸 단위 추가 판정(불일치 줄 안에서 두 LLM은 같고 사람만 다른 칸, 2026-12-15)을 덮는다. 지표 계산은 code/20·30을 그대로 부른다(정의를 바꾸지 않음).
 출력(output/rq4): 300회 값 = 기존 파일 이름 그대로, 1단계 150회의 예전 값 = stage1_10reps/, 단계별 = by_stage/, final_compare.md
 """
 import csv, importlib.util, random, shutil, sys, tempfile
@@ -54,7 +54,40 @@ def read_judged(p, ref):
     return out, err, changed, blank
 
 
-def build(judged, extra):
+KO_F = {'처리': 'treatment', '평가': 'finding', '구현가능': 'implementable', '과잉정제': 'over_cleaning'}
+
+
+def read_cells(p, ref):
+    """칸 단위 추가 판정(code/38 cells). (값 {(번호, 결함): {열: 값}}, 오류, 바뀐 칸, 빈칸 수)"""
+    rd = lambda q: {(txt(r[0]), txt(r[2]), txt(r[5])): [txt(v) for v in r] for r in load_workbook(q)['판정'].iter_rows(min_row=2, max_col=12, values_only=True) if r[0]}
+    J, R = rd(p), rd(ref)
+    if set(J) != set(R):
+        sys.exit(f'칸이 다름: 빠짐 {sorted(set(R) - set(J))[:5]}, 더 있음 {sorted(set(J) - set(R))[:5]}')
+    out, err, blank = {}, [], 0
+    for k, r in J.items():
+        f, v, lv = KO_F[k[2]], r[10], R[k][1]
+        ok = {'treatment': s31.TREAT[k[1]], 'finding': s31.FIND[lv], 'implementable': ['yes', 'no'], 'over_cleaning': ['0', '1']}[f]
+        if v == '':
+            blank += 1; err.append((k[0], lv, k[1], k[2] + ' 빈칸'))
+        elif v not in ok:
+            err.append((k[0], lv, k[1], f'{k[2]} 목록 밖 {v}'))
+        out.setdefault(k[:2], {})[f] = v
+    changed = [(k, c, R[k][i], J[k][i]) for k in J for i, c in enumerate(['번호', '수준', '결함', '뜻', '단계', '항목', '내 값', 'AI 값']) if R[k][i] != J[k][i]]
+    return out, err, changed, blank
+
+
+def row_errors(sheet, keys, lv):
+    e = []
+    for k in keys:
+        v = sheet[k]
+        if v['treatment'] == 'none' and v['implementable']: e.append((k, 'none인데 구현가능 있음'))
+        if v['treatment'] != 'none' and v['implementable'] == '': e.append((k, '구현가능 빈칸'))
+        if (v['treatment'] == 'none') != (v['finding'] in ('없음', '미발견')) and v['finding'] != '관찰불가':
+            e.append((k, f"처리 {v['treatment']}와 평가 {v['finding']}가 안 맞음"))
+    return e
+
+
+def build(judged, extra, cells=None):
     A, B = s31.read_sheet(SC / 'score_sheet_A.csv'), s31.read_sheet(SC / 'score_sheet_B.csv')
     old = s31.read_sheet(S1 / 'score_sheet.csv'); dis = {(r['code'], r['defect']) for r in b36.rd(SC / 'disagreements_s2.csv')}
     assert set(judged) == dis and not (set(judged) & set(old)) and len(old) == 1050
@@ -69,6 +102,9 @@ def build(judged, extra):
             base[k] = r
     final = {k: dict(v) for k, v in base.items()}
     for k, v in extra.items():
+        final[k].update(v)
+    for k, v in (cells or {}).items():
+        assert k not in extra, k
         final[k].update(v)
     assert len(final) == 2100
     return base, final
@@ -156,6 +192,8 @@ def fake(ref, p, rng):
     for r in range(2, ws.max_row + 1):
         if not ws.cell(r, 1).value:
             continue
+        if ref.name.startswith('추가판정2'):
+            ws.cell(r, 11).value = txt(ws.cell(r, rng.choice([7, 8])).value); continue
         o = 5 if ref.name.startswith('불일치') else 6; s = rng.choice([0, 1])
         for i in range(4):
             if txt(ws.cell(r, 15 + i).value) == '':
@@ -166,7 +204,7 @@ def fake(ref, p, rng):
 
 
 def main():
-    a = sys.argv[1:]; refs = [SC / '불일치판정_RQ4_2단계.xlsx', SC / '추가판정_RQ4_사람표본.xlsx']
+    a = sys.argv[1:]; refs = [SC / '불일치판정_RQ4_2단계.xlsx', SC / '추가판정_RQ4_사람표본.xlsx', SC / '추가판정2_RQ4_사람표본_칸.xlsx']
     test, check = a[:1] == ['--selftest'], a[:1] == ['--check']
     if test:
         td = Path(tempfile.mkdtemp()); files = [td / r.name for r in refs]; rng = random.Random(1)
@@ -175,13 +213,17 @@ def main():
         files = [Path(x) for x in a[check:]]
     J = []
     for p, r in zip(files, refs):
-        v, err, chg, blank = read_judged(p, r); J.append(v)
+        v, err, chg, blank = (read_cells if r.name.startswith('추가판정2') else read_judged)(p, r); J.append(v)
         print(f'{r.name}: {len(v)}줄, 덜 채운 줄 {blank}, 문제 {len(err)}, 미리 채운 칸이 바뀐 곳 {len(chg)}')
         for x in err[:60] + [('바뀜',) + c for c in chg[:20]]: print('  ', *x)
         if err and not (check or test): sys.exit('문제를 먼저 고칠 것')
     if check: return
-    assert len(J) == 2, '판정 엑셀 두 개가 필요함'
+    assert len(J) == 3, '판정 엑셀 세 개가 필요함'
     base, final = build(*J)
+    lv = {r['code']: r['level'] for r in b36.rd(SC / 'blind_level.csv')}
+    bad = row_errors(final, set(J[1]) | set(J[2]), lv)
+    for x in bad: print('  추가 판정 뒤 줄 확인:', *x)
+    if bad and not test: sys.exit('추가 판정 뒤 한 줄 안의 값이 서로 안 맞음: 먼저 고칠 것')
     if test:
         analyse(base, final, td / 'out', td / 'sc'); print('\n'.join(agreement(final))); print('selftest ok', td); return
     for p, r in zip(files, refs):
