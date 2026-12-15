@@ -20,3 +20,31 @@
 - 2026-12-04 07:02:12 UTC / 16:02:12 KST: 실행 시작(이미 저장된 응답 130개, 보류 모델 gemma,gpt_top,gemini_top)
 - 2026-12-04 07:17:39 UTC / 16:17:39 KST: 1단계 끝(저장된 응답 148개)
 - 2026-12-04 07:20:10 UTC / 16:20:10 KST: 1단계 끝(저장된 응답 150개)
+- 2026-12-14 02:29:45 UTC / 11:29:45 KST: 2단계 실행 시작(이미 저장된 응답 150개)
+- 2026-12-14 02:34:15 UTC / 11:34:15 KST: 일시적 오류로 멈춤, 60초 뒤 같은 설정으로 이어 감(1번째): 오류로 멈춤: L3_gemma_r12 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 152개
+- 2026-12-14 02:35:18 UTC / 11:35:18 KST: 일시적 오류로 멈춤, 120초 뒤 같은 설정으로 이어 감(2번째): 오류로 멈춤: L3_gemma_r12 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 152개
+- 2026-12-14 02:37:22 UTC / 11:37:22 KST: 일시적 오류로 멈춤, 240초 뒤 같은 설정으로 이어 감(3번째): 오류로 멈춤: L3_gemma_r12 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 152개
+- 2026-12-14 02:44:29 UTC / 11:44:29 KST: 일시적 오류로 멈춤, 480초 뒤 같은 설정으로 이어 감(4번째): 오류로 멈춤: L2_gemma_r20 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 155개
+- 2026-12-14 04:17:55 UTC / 13:17:55 KST: 일시적 오류로 멈춤, 900초 뒤 같은 설정으로 이어 감(5번째): 오류로 멈춤: L2_gemma_r12 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 215개
+- 2026-12-14 04:44:55 UTC / 13:44:55 KST: 일시적 오류로 멈춤, 900초 뒤 같은 설정으로 이어 감(6번째): 오류로 멈춤: L3_gemma_r11 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 224개
+- 2026-12-14 05:36:09 UTC / 14:36:09 KST: 일시적 오류로 멈춤, 900초 뒤 같은 설정으로 이어 감(7번째): 오류로 멈춤: L2_gemma_r13 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 252개
+- 2026-12-14 05:51:52 UTC / 14:51:52 KST: 일시적 오류로 멈춤, 900초 뒤 같은 설정으로 이어 감(8번째): 오류로 멈춤: L2_gemma_r13 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 252개
+- 2026-12-14 06:25:07 UTC / 15:25:07 KST: 멈춤(재시도 한도): 오류로 멈춤: L2_gemma_r17 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 263개
+- 2026-12-14 06:25:08 UTC: Gemma 한도 대기가 다른 모델까지 막아, Gemma만 보류하고 나머지 4종을 같은 순서·설정으로 먼저 끝낸 뒤 Gemma를 마지막에 실행함(모델 ID·설정 변경 없음, D32)
+- 2026-12-14 06:25:09 UTC / 15:25:09 KST: 2단계 실행 시작(이미 저장된 응답 263개, 보류 모델 gemma)
+- 2026-12-14 07:09:40 UTC / 16:09:40 KST: 2단계 끝(저장된 응답 289개)
+- 2026-12-14 07:09:40 UTC / 16:09:40 KST: 2단계 실행 시작(이미 저장된 응답 289개)
+- 2026-12-14 07:09:44 UTC / 16:09:44 KST: 일시적 오류로 멈춤, 60초 뒤 같은 설정으로 이어 감(1번째): 오류로 멈춤: L2_gemma_r17 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 289개
+- 2026-12-14 07:12:21 UTC / 16:12:21 KST: 일시적 오류로 멈춤, 120초 뒤 같은 설정으로 이어 감(2번째): 오류로 멈춤: L1_gemma_r19 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 291개
+- 2026-12-14 07:14:59 UTC / 16:14:59 KST: 일시적 오류로 멈춤, 240초 뒤 같은 설정으로 이어 감(3번째): 오류로 멈춤: L1_gemma_r19 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 291개
+- 2026-12-14 07:19:41 UTC / 16:19:41 KST: 일시적 오류로 멈춤, 480초 뒤 같은 설정으로 이어 감(4번째): 오류로 멈춤: L3_gemma_r15 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 292개
+- 2026-12-14 07:29:05 UTC / 16:29:05 KST: 일시적 오류로 멈춤, 900초 뒤 같은 설정으로 이어 감(5번째): 오류로 멈춤: L1_gemma_r12 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 293개
+- 2026-12-14 07:42:12 UTC: Gemma 재시도 대기 상한을 15분에서 4분으로 줄이려고 대기 중이던 이어달리기를 다시 시작함(호출 중 아님, 모델·설정 변경 없음)
+- 2026-12-14 07:42:57 UTC / 16:42:57 KST: 2단계 실행 시작(이미 저장된 응답 293개)
+- 2026-12-14 07:45:17 UTC / 16:45:17 KST: 일시적 오류로 멈춤, 60초 뒤 같은 설정으로 이어 감(1번째): 오류로 멈춤: L1_gemma_r14 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 295개
+- 2026-12-14 07:48:13 UTC / 16:48:13 KST: 일시적 오류로 멈춤, 120초 뒤 같은 설정으로 이어 감(2번째): 오류로 멈춤: L3_gemma_r13 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 297개
+- 2026-12-14 07:50:16 UTC / 16:50:16 KST: 일시적 오류로 멈춤, 240초 뒤 같은 설정으로 이어 감(3번째): 오류로 멈춤: L3_gemma_r13 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 297개
+- 2026-12-14 07:55:13 UTC / 16:55:13 KST: 일시적 오류로 멈춤, 240초 뒤 같은 설정으로 이어 감(4번째): 오류로 멈춤: L3_gemma_r13 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 297개
+- 2026-12-14 08:01:21 UTC / 17:01:21 KST: 일시적 오류로 멈춤, 240초 뒤 같은 설정으로 이어 감(5번째): 오류로 멈춤: L1_gemma_r15 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 298개
+- 2026-12-14 08:05:25 UTC / 17:05:25 KST: 일시적 오류로 멈춤, 240초 뒤 같은 설정으로 이어 감(6번째): 오류로 멈춤: L1_gemma_r15 RateLimitError: Error code: 429 - Provider returned error / 저장된 응답 298개
+- 2026-12-14 08:11:49 UTC / 17:11:49 KST: 2단계 끝(저장된 응답 300개)

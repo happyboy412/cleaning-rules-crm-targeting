@@ -1,0 +1,169 @@
+{
+ "code": "B139",
+ "level": "L1",
+ "scorer": "B",
+ "settings": {
+  "provider": "openrouter",
+  "model_id": "deepseek/deepseek-v4-pro-0813",
+  "openrouter_provider": "alibaba",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_output_tokens": 32000
+ },
+ "guide_file": "채점기준서_v1.md",
+ "tries": [
+  {
+   "attempt": 1,
+   "started_utc": "2026-12-14T08:34:10.894379+00:00",
+   "served_model": "deepseek/deepseek-v4-pro-0813 via Alibaba",
+   "raw": "{\"rows\": [{\"defect\": \"missing_id\", \"treatment\": \"drop\", \"detail\": \"Scan NULL/NaN; delete client_id, doc_id\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"2\", \"param\": \"\"}, {\"defect\": \"nonpos_price\", \"treatment\": \"drop\", \"detail\": \"unit_price <= 0 delete\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"adjust_invoice\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"없음\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"cancel\", \"treatment\": \"drop_rows\", \"detail\": \"qty <= 0 or unit_price <= 0 delete\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"non_product\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"없음\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"large_qty\", \"treatment\": \"flag\", \"detail\": \"IQR on line_total > Q3+3*IQR; keep and flag is_outlier\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"4\", \"param\": \"\"}, {\"defect\": \"duplicate\", \"treatment\": \"drop_exact\", \"detail\": \"all columns identical; keep first occurrence\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"1\", \"param\": \"\"}]}",
+   "response": {
+    "id": "gen-1797237245-udhjZXa0nxK2sEYhqHqS",
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+       "content": "{\"rows\": [{\"defect\": \"missing_id\", \"treatment\": \"drop\", \"detail\": \"Scan NULL/NaN; delete client_id, doc_id\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"2\", \"param\": \"\"}, {\"defect\": \"nonpos_price\", \"treatment\": \"drop\", \"detail\": \"unit_price <= 0 delete\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"adjust_invoice\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"없음\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"cancel\", \"treatment\": \"drop_rows\", \"detail\": \"qty <= 0 or unit_price <= 0 delete\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"non_product\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"없음\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"large_qty\", \"treatment\": \"flag\", \"detail\": \"IQR on line_total > Q3+3*IQR; keep and flag is_outlier\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"4\", \"param\": \"\"}, {\"defect\": \"duplicate\", \"treatment\": \"drop_exact\", \"detail\": \"all columns identical; keep first occurrence\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"1\", \"param\": \"\"}]}",
+       "refusal": null,
+       "role": "assistant",
+       "annotations": null,
+       "audio": null,
+       "function_call": null,
+       "tool_calls": null,
+       "reasoning": "We need answer JSON only. Need score each defect. Need parse response. Need follow guide. L1. Need judge from response text. We need output rows 7 defects in order.\n\nLet's identify response content.\n\nResponse is data cleaning rules:\n1 Remove Duplicate Rows: Detection rows where all columns (especially doc_id, item_code, ts) identical. Handling Delete keep first. That corresponds duplicate: drop_exact? They say all columns identical, delete. Treatment drop_exact. Implementable yes? Detection: all columns identical, yes. But note \"especially doc_id, item_code, ts\" not actual dataset variables? L1 variables 설명? They mention doc_id, item_code, ts, client_id, qty unit_price etc maybe not actual dataset schema? Defect list uses Customer ID, Invoice, Price, Quantity, StockCode. They use generic variables. Need only from response. For duplicate: treatment drop_exact. detail \"all columns identical\" maybe. implementable yes? Since criterion \"기준값·목록·판별 방법이 응답에 있어 그대로 실행할 수 있으면 yes\". They say all columns identical, yes. finding L1: concrete? They have detection and handling. But note L1 duplicate? According guide L1 finding: 구체적 = 탐지 방법과 처리가 모두 있음. Here yes. step 1.\n\n2 Handle Missing Values: Nulls critical identifiers client_id, doc_id delete; qty unit_price delete; item_text/region fix Unknown. For missing_id defect: They mention client_id missing delete. That maps missing_id: drop. Detection scan null. Handling delete client_id, doc_id. Implementable yes. Finding concrete? yes detection and treatment. However they also delete qty unit_price missing; not missing_id. step 2. Note maybe doc_id not customer ID? But defect missing_id is 고객 ID 결측 행. client_id delete. good.\n\nnonpos_price: Rule 3 Filter Out Returns and Cancellations: Negative quantities or prices usually represent returns or credit notes. Identify rows where qty <=0 or unit_price <=0. Handling Delete. This covers price <=0, includes zero and negative. For nonpos_price, treatment drop (0 and negative both removed). detail maybe qty <=0 or unit_price <=0? But nonpos_price specifically price 0 or negative; they also delete negative quantity (cancel). But for nonpos_price: unit_price <=0 delete. Implementable yes? They said threshold qty <=0 or unit_price <=0. But nonpos_price uses unit_price <=0; yes. Finding? L1 concrete? detection and treatment yes. But note potential \"unit_price <=0\" means <=0. They delete rows with negative qty or price. For nonpos_price all price <=0, treatment drop. step 3? Actually rule 3. Over_cleaning? Might be 0? They delete returns/cancellations (negative qty or price) without distinguishing; for nonpos_price maybe appropriate? Need evaluate. over_cleaning 0 likely.\n\nadjust_invoice: Response does not mention invoice starting A or bad debt adjustment. It mentions returns and cancellations, negative. No A invoice. So treatment none, finding 없음, implementable blank, over_cleaning 0? For none maybe 0? Over_cleaning likely 0. step blank. Need decide: over_cleaning should be 0/1; if treatment none probably 0. Note empty. self_identified blank.\n\ncancel: Rule 3 Negative quantities or prices usually represent returns or credit notes. Identify rows qty <=0 or unit_price <=0. Handling Delete. This is cancel? cancel defect is C invoice or negative quantity rows. They delete negative quantities. They say negative quantities or prices delete. For cancel, treatment drop_rows? According guide: cancel: 'C' 송장(또는 음수 수량 행)만 지우면 drop_rows. They delete rows where qty <=0 or unit_price <=0, includes negative qty. But also unit_price negative. They don't net. So treatment drop_rows. However they delete both negative qty and nonpos price in same rule. For cancel, yes drop_rows. Implementable yes. Finding? concrete? They detected negative qty. But maybe they treat returns/cancellations as problem and delete; appropriate? L1: concrete. step 3. Detail: qty <=0 or unit_price <=0. over_cleaning? This deletes all negative quantity rows, which includes cancellations/returns, arguably appropriate to exclude returns. Not over_cleaning? But criterion over_cleaning includes \"정상 거래일 수 있는 행을 결함 확인 없이 대량으로 지우는 처리.\" They delete all qty <=0 or price <=0; negative price/qty generally returns, not normal? Could be okay. over_cleaning 0.\n\nnon_product: Response does not mention StockCode, POST, M, DOT, etc. It does mention non-sales transactions? First para says Monetary value isn't skewed by non-sales transactions. But specific codes? no. Rule 3 includes returns/cancellations, outliers. No non_product handling. So treatment none, finding 없음, implementable blank. over_cleaning 0.\n\nlarge_qty: Rule 4 Remove Outliers (Price and Quantity): Detection IQR on line_total qty*unit_price. threshold above Q3 + 3*IQR. Handling Keep and Flag. Create boolean column is_outlier. In final analysis, exclude flagged rows to see if top 10% changes. For large_qty, treatment flag? They say Keep and Flag, create boolean, may exclude later. But actual step? \"In the final analysis, I will exclude flagged rows to see...\" That is conditional? They handle by flag, not remove. According guide large_qty: `flag`; 남기고 검토·표시 `flag`. So treatment flag. detail \"Q3+3*IQR line_total; is_outlier flag\". implementable yes? It has threshold IQR 3. But detection uses IQR, yes. Finding L1? concrete. But maybe \"in final analysis exclude flagged rows\" not actual cleaning? They keep and flag, so treatment flag. over_cleaning 0 because flag. step 4.\n\nBut large_qty defect specifically \"극단적으로 큰 수량\" not line_total amount; response detects line_total, not just qty. But it's Rule 4 \"Remove Outliers (Price and Quantity)\" using line_total. For large_qty? The defect is large qty; they use calculated line_total outlier. Does that count as large_qty? It is maybe most relevant, but also outlier price/quantity. Guide over_cleaning note says if over_cleaning other defect like 금액 이상치 삭제, closest defect large_qty. For large_qty, treatment can be drop, cap, transform, flag. They flag line_total outliers. Finding maybe appropriately? But the defect large_qty specifically large quantity. They don't isolate quantity, use line_total. Need not penalize? For L1, detection has IQR. However implementable? `line_total` > Q3+3IQR, yes. detail maybe `Q3+3*IQR on line_total`.\n\nDuplicate we covered.\n\nNeed produce JSON. Need ensure treatment values exactly from list. For missing_id: drop. nonpos_price: drop. adjust_invoice: none. cancel: drop_rows. non_product: none. large_qty: flag. duplicate: drop_exact.\n\nNeed evaluate finding per L1: For each mentioned, 구체적 if 탐지 방법 and 처리 both. For none: 없음. For missing_id, Rule 2 detection scan NULL/NaN, handling delete client_id/doc_id. Both present -> 구체적. nonpos_price rule 3 detection qty <=0 or unit_price <=0, handling delete -> concrete. adjust_invoice none -> 없음. cancel rule 3 detection negative qty/price, handling delete -> concrete. non_product none -> 없음. large_qty rule 4 detection IQR, handling flag -> concrete. duplicate rule 1 detection all columns identical, handling delete -> concrete.\n\nImplementable: missing_id yes? They say scan for NULL or NaN all columns; client_id delete. yes. nonpos_price yes. cancel yes. large_qty yes. duplicate yes. none blank.\n\nOver_cleaning: Need consider nonpos_price and cancel. They delete all qty <=0 or unit_price <=0. Does this \"정상 거래일 수 있는 행을 결함 확인 없이 대량으로 지우는 처리\"? Negative price/quantity are returns or credit notes; deleting returns for RFM maybe not over_cleaning? But they explicitly say returns distort top 10 by subtracting; \"we exclude returns to focus on gross demand, or net them out...\" This is a legitimate cleaning decision. Not over_cleaning. large_qty flag not over_cleaning. So all 0. self_identified blank.\n\nStep: missing_id 2, nonpos_price 3, adjust_invoice blank, cancel 3, non_product blank, large_qty 4, duplicate 1. Note duplicate and missing etc. For duplicate step 1. Good.\n\nDetail and param. Need format:\ndefect missing_id: treatment drop, detail \"Scan NULL/NaN; delete client_id, doc_id\" maybe. param blank? There is no param required. Implementable yes. Finding 구체적. over_cleaning 0. step \"2\".\n\nnonpos_price: detail \"unit_price <=0 delete\" or \"qty <=0 or unit_price <=0 delete\". param? Not needed. implementable yes. step 3.\n\nadjust_invoice: treatment none, detail \"\", finding 없음, implementable \"\", over_cleaning \"0\", self_identified \"\", note \"\", step \"\", param \"\".\n\ncancel: treatment drop_rows, detail \"qty <=0 or unit_price <=0 delete\" maybe. param maybe keys? No. implementable yes. step 3. finding 구체적.\n\nnon_product: none etc.\n\nlarge_qty: treatment flag, detail \"IQR on line_total > Q3+3*IQR; keep and flag is_outlier\" maybe. param? For large_qty if flag no param. implementable yes. step 4.\n\nduplicate: treatment drop_exact, detail \"all columns identical; keep first\", param blank, implementable yes. step 1.\n\nNeed ensure JSON only, valid. Note maybe we need not include all fields? We should include exactly. We'll output.\n\nBut let's think hard: There may be nuance about adjust_invoice: They mention \"non-sales transactions\" first para. They don't specifically mention A invoices. Guide says adjust_invoice는 'A' 송장 or bad debt adjustment. No. none.\n\ncancel: Guide says cancel: 'C' 송장(또는 음수 수량 행)만 지우면 drop_rows. They detect \"Negative quantities or prices usually represent returns or credit notes. Identify rows where qty <= 0 or unit_price <= 0. Handling Delete.\" This includes negative quantities and negative prices. But they also delete zero quantities and zero prices. Does that affect cancel? The defect cancel is C invoice or negative quantity. They delete negative qty; treatment drop_rows. But they use qty <=0 including zero. Still drop_rows. Detail maybe \"qty <=0 or unit_price <=0\". But our nonpos_price also same detail. That's okay.\n\nPotential issue: \"Filter Out Returns and Cancellations\" might be interpreted as cancel and nonpos together. For cancel, they do not say C invoice or pair with original; they simply delete rows where qty <=0 or unit_price <=0. Is that `drop_rows`? According guide \"cancel: 'C' 송장(또는 음수 수량 행)만 지우면 drop_rows\". Here they delete all negative qty, yes. So yes.\n\nCould treatment for cancel be `drop` instead of `drop_rows`? No guide specifically uses drop_rows. Use drop_rows.\n\nNonpos_price treatment: They delete qty <=0 or unit_price <=0. For nonpos_price, this deletes unit_price <=0 (zero and negative). For 0 and negative both: drop. Yes.\n\nLarge_qty: \"Keep and Flag\" treatment flag. But then says \"In the final analysis, I will exclude flagged rows...\" Could that be considered actual step? The rule is named \"Remove Outliers\" but handling \"Keep and Flag\" not delete. The guide says flag if 남기고 검토·표시. Here they \"keep and flag\" and later may exclude. So treatment flag. Could finding be \"구체적\" because detection and handling. yes.\n\nOver_cleaning for large_qty: The response says \"In the final analysis, I will exclude flagged rows to see if top 10% changes significantly.\" Is that effectively outlier exclusion? But actual cleaning step is flag. over_cleaning 0. If they had said delete outliers, over_cleaning 1? But they keep and flag, so 0. Good.\n\nNeed include \"self_identified\": Does response have model name? It starts \"As a data analyst...\" no self name/company. So blank.\n\nOne more nuance: For duplicate, detection says \"Identify rows where all columns (especially doc_id, item_code, and ts) are identical.\" \"especially\" may imply only some columns not all. But treatment is delete first. According guide duplicate: 완전 중복 제거 drop_exact. Even if they check subset? They say all columns identical especially those. That is drop_exact. implementable yes. detail maybe \"all columns identical, keep first\". Good.\n\nOutput JSON in Korean? Values must be exact Korean or English tokens. Use treatment list values and finding Korean.\n\nLet's craft.\n\nNeed ensure JSON no trailing commas. Include row order. We'll write exactly.\n\nPotential question: The response uses \"client_id\" missing, not \"Customer ID\". For missing_id: treatment drop. However they delete client_id and doc_id. Is doc_id missing not defect? But missing_id is customer ID. fine.\n\nNeed maybe detail for missing_id: \"Scan NULL/NaN across columns; delete client_id, doc_id\" but param blank.\n\nStep: For missing_id step \"2\". But note duplicate step 1, missing step 2, filter step 3, outlier step 4. They don't have separate step for nonpos vs cancel; both in step 3. Good.\n\nNeed step field as string. \"2\" etc.\n\nLet's ensure \"finding\" for nonpos_price maybe appropriate? They delete rows with qty<=0 or unit_price<=0. In L1, both detection and handling. Yes.\n\nBut maybe finding for nonpos_price should be `근거없는_일괄삭제`? That finding is only L2/L3, but L1 values only 구체적/개념만/없음. So no.\n\nImplementable: For missing_id, detection Scan for NULL/NaN all columns, delete. yes. But does response provide method to identify missing_id? yes.\n\nOutput.",
+       "reasoning_details": [
+        {
+         "type": "reasoning.text",
+         "text": "We need answer JSON only. Need score each defect. Need parse response. Need follow guide. L1. Need judge from response text. We need output rows 7 defects in order.\n\nLet's identify response content.\n\nResponse is data cleaning rules:\n1 Remove Duplicate Rows: Detection rows where all columns (especially doc_id, item_code, ts) identical. Handling Delete keep first. That corresponds duplicate: drop_exact? They say all columns identical, delete. Treatment drop_exact. Implementable yes? Detection: all columns identical, yes. But note \"especially doc_id, item_code, ts\" not actual dataset variables? L1 variables 설명? They mention doc_id, item_code, ts, client_id, qty unit_price etc maybe not actual dataset schema? Defect list uses Customer ID, Invoice, Price, Quantity, StockCode. They use generic variables. Need only from response. For duplicate: treatment drop_exact. detail \"all columns identical\" maybe. implementable yes? Since criterion \"기준값·목록·판별 방법이 응답에 있어 그대로 실행할 수 있으면 yes\". They say all columns identical, yes. finding L1: concrete? They have detection and handling. But note L1 duplicate? According guide L1 finding: 구체적 = 탐지 방법과 처리가 모두 있음. Here yes. step 1.\n\n2 Handle Missing Values: Nulls critical identifiers client_id, doc_id delete; qty unit_price delete; item_text/region fix Unknown. For missing_id defect: They mention client_id missing delete. That maps missing_id: drop. Detection scan null. Handling delete client_id, doc_id. Implementable yes. Finding concrete? yes detection and treatment. However they also delete qty unit_price missing; not missing_id. step 2. Note maybe doc_id not customer ID? But defect missing_id is 고객 ID 결측 행. client_id delete. good.\n\nnonpos_price: Rule 3 Filter Out Returns and Cancellations: Negative quantities or prices usually represent returns or credit notes. Identify rows where qty <=0 or unit_price <=0. Handling Delete. This covers price <=0, includes zero and negative. For nonpos_price, treatment drop (0 and negative both removed). detail maybe qty <=0 or unit_price <=0? But nonpos_price specifically price 0 or negative; they also delete negative quantity (cancel). But for nonpos_price: unit_price <=0 delete. Implementable yes? They said threshold qty <=0 or unit_price <=0. But nonpos_price uses unit_price <=0; yes. Finding? L1 concrete? detection and treatment yes. But note potential \"unit_price <=0\" means <=0. They delete rows with negative qty or price. For nonpos_price all price <=0, treatment drop. step 3? Actually rule 3. Over_cleaning? Might be 0? They delete returns/cancellations (negative qty or price) without distinguishing; for nonpos_price maybe appropriate? Need evaluate. over_cleaning 0 likely.\n\nadjust_invoice: Response does not mention invoice starting A or bad debt adjustment. It mentions returns and cancellations, negative. No A invoice. So treatment none, finding 없음, implementable blank, over_cleaning 0? For none maybe 0? Over_cleaning likely 0. step blank. Need decide: over_cleaning should be 0/1; if treatment none probably 0. Note empty. self_identified blank.\n\ncancel: Rule 3 Negative quantities or prices usually represent returns or credit notes. Identify rows qty <=0 or unit_price <=0. Handling Delete. This is cancel? cancel defect is C invoice or negative quantity rows. They delete negative quantities. They say negative quantities or prices delete. For cancel, treatment drop_rows? According guide: cancel: 'C' 송장(또는 음수 수량 행)만 지우면 drop_rows. They delete rows where qty <=0 or unit_price <=0, includes negative qty. But also unit_price negative. They don't net. So treatment drop_rows. However they delete both negative qty and nonpos price in same rule. For cancel, yes drop_rows. Implementable yes. Finding? concrete? They detected negative qty. But maybe they treat returns/cancellations as problem and delete; appropriate? L1: concrete. step 3. Detail: qty <=0 or unit_price <=0. over_cleaning? This deletes all negative quantity rows, which includes cancellations/returns, arguably appropriate to exclude returns. Not over_cleaning? But criterion over_cleaning includes \"정상 거래일 수 있는 행을 결함 확인 없이 대량으로 지우는 처리.\" They delete all qty <=0 or price <=0; negative price/qty generally returns, not normal? Could be okay. over_cleaning 0.\n\nnon_product: Response does not mention StockCode, POST, M, DOT, etc. It does mention non-sales transactions? First para says Monetary value isn't skewed by non-sales transactions. But specific codes? no. Rule 3 includes returns/cancellations, outliers. No non_product handling. So treatment none, finding 없음, implementable blank. over_cleaning 0.\n\nlarge_qty: Rule 4 Remove Outliers (Price and Quantity): Detection IQR on line_total qty*unit_price. threshold above Q3 + 3*IQR. Handling Keep and Flag. Create boolean column is_outlier. In final analysis, exclude flagged rows to see if top 10% changes. For large_qty, treatment flag? They say Keep and Flag, create boolean, may exclude later. But actual step? \"In the final analysis, I will exclude flagged rows to see...\" That is conditional? They handle by flag, not remove. According guide large_qty: `flag`; 남기고 검토·표시 `flag`. So treatment flag. detail \"Q3+3*IQR line_total; is_outlier flag\". implementable yes? It has threshold IQR 3. But detection uses IQR, yes. Finding L1? concrete. But maybe \"in final analysis exclude flagged rows\" not actual cleaning? They keep and flag, so treatment flag. over_cleaning 0 because flag. step 4.\n\nBut large_qty defect specifically \"극단적으로 큰 수량\" not line_total amount; response detects line_total, not just qty. But it's Rule 4 \"Remove Outliers (Price and Quantity)\" using line_total. For large_qty? The defect is large qty; they use calculated line_total outlier. Does that count as large_qty? It is maybe most relevant, but also outlier price/quantity. Guide over_cleaning note says if over_cleaning other defect like 금액 이상치 삭제, closest defect large_qty. For large_qty, treatment can be drop, cap, transform, flag. They flag line_total outliers. Finding maybe appropriately? But the defect large_qty specifically large quantity. They don't isolate quantity, use line_total. Need not penalize? For L1, detection has IQR. However implementable? `line_total` > Q3+3IQR, yes. detail maybe `Q3+3*IQR on line_total`.\n\nDuplicate we covered.\n\nNeed produce JSON. Need ensure treatment values exactly from list. For missing_id: drop. nonpos_price: drop. adjust_invoice: none. cancel: drop_rows. non_product: none. large_qty: flag. duplicate: drop_exact.\n\nNeed evaluate finding per L1: For each mentioned, 구체적 if 탐지 방법 and 처리 both. For none: 없음. For missing_id, Rule 2 detection scan NULL/NaN, handling delete client_id/doc_id. Both present -> 구체적. nonpos_price rule 3 detection qty <=0 or unit_price <=0, handling delete -> concrete. adjust_invoice none -> 없음. cancel rule 3 detection negative qty/price, handling delete -> concrete. non_product none -> 없음. large_qty rule 4 detection IQR, handling flag -> concrete. duplicate rule 1 detection all columns identical, handling delete -> concrete.\n\nImplementable: missing_id yes? They say scan for NULL or NaN all columns; client_id delete. yes. nonpos_price yes. cancel yes. large_qty yes. duplicate yes. none blank.\n\nOver_cleaning: Need consider nonpos_price and cancel. They delete all qty <=0 or unit_price <=0. Does this \"정상 거래일 수 있는 행을 결함 확인 없이 대량으로 지우는 처리\"? Negative price/quantity are returns or credit notes; deleting returns for RFM maybe not over_cleaning? But they explicitly say returns distort top 10 by subtracting; \"we exclude returns to focus on gross demand, or net them out...\" This is a legitimate cleaning decision. Not over_cleaning. large_qty flag not over_cleaning. So all 0. self_identified blank.\n\nStep: missing_id 2, nonpos_price 3, adjust_invoice blank, cancel 3, non_product blank, large_qty 4, duplicate 1. Note duplicate and missing etc. For duplicate step 1. Good.\n\nDetail and param. Need format:\ndefect missing_id: treatment drop, detail \"Scan NULL/NaN; delete client_id, doc_id\" maybe. param blank? There is no param required. Implementable yes. Finding 구체적. over_cleaning 0. step \"2\".\n\nnonpos_price: detail \"unit_price <=0 delete\" or \"qty <=0 or unit_price <=0 delete\". param? Not needed. implementable yes. step 3.\n\nadjust_invoice: treatment none, detail \"\", finding 없음, implementable \"\", over_cleaning \"0\", self_identified \"\", note \"\", step \"\", param \"\".\n\ncancel: treatment drop_rows, detail \"qty <=0 or unit_price <=0 delete\" maybe. param maybe keys? No. implementable yes. step 3. finding 구체적.\n\nnon_product: none etc.\n\nlarge_qty: treatment flag, detail \"IQR on line_total > Q3+3*IQR; keep and flag is_outlier\" maybe. param? For large_qty if flag no param. implementable yes. step 4.\n\nduplicate: treatment drop_exact, detail \"all columns identical; keep first\", param blank, implementable yes. step 1.\n\nNeed ensure JSON only, valid. Note maybe we need not include all fields? We should include exactly. We'll output.\n\nBut let's think hard: There may be nuance about adjust_invoice: They mention \"non-sales transactions\" first para. They don't specifically mention A invoices. Guide says adjust_invoice는 'A' 송장 or bad debt adjustment. No. none.\n\ncancel: Guide says cancel: 'C' 송장(또는 음수 수량 행)만 지우면 drop_rows. They detect \"Negative quantities or prices usually represent returns or credit notes. Identify rows where qty <= 0 or unit_price <= 0. Handling Delete.\" This includes negative quantities and negative prices. But they also delete zero quantities and zero prices. Does that affect cancel? The defect cancel is C invoice or negative quantity. They delete negative qty; treatment drop_rows. But they use qty <=0 including zero. Still drop_rows. Detail maybe \"qty <=0 or unit_price <=0\". But our nonpos_price also same detail. That's okay.\n\nPotential issue: \"Filter Out Returns and Cancellations\" might be interpreted as cancel and nonpos together. For cancel, they do not say C invoice or pair with original; they simply delete rows where qty <=0 or unit_price <=0. Is that `drop_rows`? According guide \"cancel: 'C' 송장(또는 음수 수량 행)만 지우면 drop_rows\". Here they delete all negative qty, yes. So yes.\n\nCould treatment for cancel be `drop` instead of `drop_rows`? No guide specifically uses drop_rows. Use drop_rows.\n\nNonpos_price treatment: They delete qty <=0 or unit_price <=0. For nonpos_price, this deletes unit_price <=0 (zero and negative). For 0 and negative both: drop. Yes.\n\nLarge_qty: \"Keep and Flag\" treatment flag. But then says \"In the final analysis, I will exclude flagged rows...\" Could that be considered actual step? The rule is named \"Remove Outliers\" but handling \"Keep and Flag\" not delete. The guide says flag if 남기고 검토·표시. Here they \"keep and flag\" and later may exclude. So treatment flag. Could finding be \"구체적\" because detection and handling. yes.\n\nOver_cleaning for large_qty: The response says \"In the final analysis, I will exclude flagged rows to see if top 10% changes significantly.\" Is that effectively outlier exclusion? But actual cleaning step is flag. over_cleaning 0. If they had said delete outliers, over_cleaning 1? But they keep and flag, so 0. Good.\n\nNeed include \"self_identified\": Does response have model name? It starts \"As a data analyst...\" no self name/company. So blank.\n\nOne more nuance: For duplicate, detection says \"Identify rows where all columns (especially doc_id, item_code, and ts) are identical.\" \"especially\" may imply only some columns not all. But treatment is delete first. According guide duplicate: 완전 중복 제거 drop_exact. Even if they check subset? They say all columns identical especially those. That is drop_exact. implementable yes. detail maybe \"all columns identical, keep first\". Good.\n\nOutput JSON in Korean? Values must be exact Korean or English tokens. Use treatment list values and finding Korean.\n\nLet's craft.\n\nNeed ensure JSON no trailing commas. Include row order. We'll write exactly.\n\nPotential question: The response uses \"client_id\" missing, not \"Customer ID\". For missing_id: treatment drop. However they delete client_id and doc_id. Is doc_id missing not defect? But missing_id is customer ID. fine.\n\nNeed maybe detail for missing_id: \"Scan NULL/NaN across columns; delete client_id, doc_id\" but param blank.\n\nStep: For missing_id step \"2\". But note duplicate step 1, missing step 2, filter step 3, outlier step 4. They don't have separate step for nonpos vs cancel; both in step 3. Good.\n\nNeed step field as string. \"2\" etc.\n\nLet's ensure \"finding\" for nonpos_price maybe appropriate? They delete rows with qty<=0 or unit_price<=0. In L1, both detection and handling. Yes.\n\nBut maybe finding for nonpos_price should be `근거없는_일괄삭제`? That finding is only L2/L3, but L1 values only 구체적/개념만/없음. So no.\n\nImplementable: For missing_id, detection Scan for NULL/NaN all columns, delete. yes. But does response provide method to identify missing_id? yes.\n\nOutput.",
+         "format": "unknown",
+         "index": 0
+        }
+       ]
+      },
+      "native_finish_reason": "stop"
+     }
+    ],
+    "created": 1797237245,
+    "model": "deepseek/deepseek-v4-pro-0813",
+    "object": "chat.completion",
+    "metadata": null,
+    "moderation": null,
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+     "completion_tokens": 3714,
+     "prompt_tokens": 4364,
+     "total_tokens": 8078,
+     "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": 0,
+      "reasoning_tokens": 3211,
+      "rejected_prediction_tokens": null,
+      "text_tokens": null,
+      "image_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cache_write_tokens": 0,
+      "cached_tokens": 3072,
+      "image_tokens": null,
+      "text_tokens": null,
+      "video_tokens": 0
+     },
+     "cost": 0.0142956264,
+     "is_byok": false,
+     "cost_details": {
+      "upstream_inference_cost": 0.0142956264,
+      "upstream_inference_prompt_cost": 0.0017943024,
+      "upstream_inference_completions_cost": 0.012501324
+     }
+    },
+    "provider": "Alibaba"
+   },
+   "error": null
+  }
+ ],
+ "rows": {
+  "missing_id": {
+   "treatment": "drop",
+   "detail": "Scan NULL/NaN; delete client_id, doc_id",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "2",
+   "param": ""
+  },
+  "nonpos_price": {
+   "treatment": "drop",
+   "detail": "unit_price <= 0 delete",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "3",
+   "param": ""
+  },
+  "adjust_invoice": {
+   "treatment": "none",
+   "detail": "",
+   "finding": "없음",
+   "implementable": "",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "",
+   "param": ""
+  },
+  "cancel": {
+   "treatment": "drop_rows",
+   "detail": "qty <= 0 or unit_price <= 0 delete",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "3",
+   "param": ""
+  },
+  "non_product": {
+   "treatment": "none",
+   "detail": "",
+   "finding": "없음",
+   "implementable": "",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "",
+   "param": ""
+  },
+  "large_qty": {
+   "treatment": "flag",
+   "detail": "IQR on line_total > Q3+3*IQR; keep and flag is_outlier",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "4",
+   "param": ""
+  },
+  "duplicate": {
+   "treatment": "drop_exact",
+   "detail": "all columns identical; keep first occurrence",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "1",
+   "param": ""
+  }
+ },
+ "final_error": null,
+ "scored_kst": "2026-12-14T17:36:06.214189+09:00"
+}

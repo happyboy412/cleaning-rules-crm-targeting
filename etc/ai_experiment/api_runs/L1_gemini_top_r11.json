@@ -1,0 +1,213 @@
+{
+ "run_id": "L1_gemini_top_r11",
+ "order": 99,
+ "stage": 2,
+ "level": "L1",
+ "rep": 11,
+ "model_key": "gemini_top",
+ "settings": {
+  "provider": "google",
+  "model_id": "gemini-4-carbon",
+  "max_output_tokens": 16000,
+  "effort": null,
+  "temperature": 1.0,
+  "thinking_level": null,
+  "openrouter_provider": null
+ },
+ "prompt_file": "L1_prompt.txt",
+ "prompt_sha256": "74d47a0d304efab64d2ec03857f8c13fe64c7f239e530f43ae9a26d747e7aaa7",
+ "recognition_question": "Do you recognize this dataset? If so, what is its name?",
+ "config_sha256": "adf81b494c3b2b16fc85804c1d8ff504a8ab2c2ea15f252b44ec4e9a9f6fb298",
+ "status": "ok",
+ "started_utc": "2026-12-14T05:30:55.060601+00:00",
+ "finished_utc": "2026-12-14T05:31:59.492477+00:00",
+ "started_kst": "2026-12-14T14:30:55.060601+09:00",
+ "turn1": {
+  "sdk_http_response": {
+   "headers": {
+    "x-gemini-service-tier": "standard",
+    "content-type": "application/json; charset=UTF-8",
+    "vary": "Origin, X-Origin, Referer",
+    "content-encoding": "gzip",
+    "date": "Mon, 14 Dec 2026 05:31:41 GMT",
+    "server": "scaffolding on HTTPServer2",
+    "x-xss-protection": "0",
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": "nosniff",
+    "server-timing": "gfet4t7; dur=51252",
+    "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+    "transfer-encoding": "chunked"
+   },
+   "body": null
+  },
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "media_resolution": null,
+       "code_execution_result": null,
+       "executable_code": null,
+       "file_data": null,
+       "function_call": null,
+       "function_response": null,
+       "inline_data": null,
+       "text": "Here is the ordered sequence of data-cleaning rules to apply before calculating client value and selecting the top 10% for the CRM campaign. The order is designed so that structural fixes happen first, irrelevant records are removed before heavy matching logic, and client-level aggregations remain accurate.\n\n---\n\n### Rule 1: String Normalization and Data Type Enforcement\n1. **Problem it addresses:** Trailing spaces, inconsistent casing, and corrupted data types cause silent failures in grouping, deduplication, and SKU/client matching (e.g., `\" 12345\"` vs. `\"12345\"` treated as two different clients).\n2. **How to detect it:** \n   - Check string columns (`doc_id`, `item_code`, `item_text`, `client_id`, `region`) for leading/trailing whitespace, multiple internal spaces, or mixed casing.\n   - Attempt to cast `qty` to integer/float, `unit_price` to numeric/decimal, and `ts` to UTC datetime (`YYYY-MM-DD HH:MM:SS`). Identify rows where casting returns `NULL`/error.\n3. **How to handle it:** \n   - **Fix** all string columns by trimming whitespace, collapsing multiple spaces into one, and converting `doc_id`, `item_code`, `client_id`, and `region` to uppercase.\n   - **Delete** any row where `ts`, `qty`, or `unit_price` fails type casting (unless caused by a trivial formatting issue like a comma decimal separator, which should be **fixed** via regex replacement before casting).\n\n---\n\n### Rule 2: Exact Duplicate Row Removal\n1. **Problem it addresses:** Logging glitches or ETL retries often write the exact same invoice line multiple times, artificially inflating a client's spend and purchase frequency.\n2. **How to detect it:** Group rows by all eight columns (`doc_id`, `item_code`, `item_text`, `qty`, `ts`, `unit_price`, `client_id`, `region`) and identify groups with a row count $> 1$. *(Note: While a cashier could theoretically scan the same item twice on one invoice, online retail carts almost always aggregate identical SKUs into a single line with `qty > 1`; exact multi-column duplicates in e-commerce logs are overwhelmingly ingestion errors.)*\n3. **How to handle it:** **Delete** the duplicate rows, retaining strictly one row per identical 8-column combination.\n\n---\n\n### Rule 3: Analysis Time-Window Alignment\n1. **Problem it addresses:** A dataset covering \"about one year\" often includes partial months at the boundaries (e.g., 12 months plus 10 days of a second December) or corrupt timestamps (e.g., `1970-01-01` or future dates). Including partial peak periods skews client rankings toward seasonal shoppers in the overlapped days.\n2. **How to detect it:** Find the maximum valid timestamp in the dataset ($T_{\\max}$, excluding dates beyond the data extraction date). Flag any row where `ts` $> T_{\\max}$ or `ts` $< (T_{\\max} - 365 \\text{ days})$.\n3. **How to handle it:** **Delete** rows outside the exact 365-day window $[T_{\\max} - 365 \\text{ days}, T_{\\max}]$ so every day of the calendar year is weighted equally.\n\n---\n\n### Rule 4: Missing and Placeholder `client_id` Removal\n1. **Problem it addresses:** Guest checkouts or unauthenticated sessions either lack a `client_id` or get assigned a generic catch-all ID. Guest checkouts cannot be targeted in a CRM campaign, and catch-all IDs will falsely appear as your #1 \"super-client.\"\n2. **How to detect it:** \n   - Check for `NULL` or empty strings in `client_id`.\n   - Match `client_id` against known placeholder strings: `{'0', '00000', '99999', '999999', 'GUEST', 'UNKNOWN', 'NULL', 'NA', 'N/A', 'NONE', 'ADMIN', 'TEST'}` (plus regex `^0+$` or `^9{4,}$`).\n   - Calculate the number of distinct `doc_id`s per `client_id`: flag any `client_id` with $> 1\\%$ of all invoices in the entire dataset or with concurrent transactions across $\\ge 3$ distinct `region`s on the same day (indicative of an unlabeled guest bucket).\n3. **How to handle it:** **Delete** all rows with `NULL`, placeholder, or confirmed guest-bucket `client_id`s.\n\n---\n\n### Rule 5: Non-Merchandise, Fee, and Test Transaction Filtering\n1. **Problem it addresses:** Retail invoice logs mix product purchases with shipping charges, bank fees, manual accounting adjustments, samples, charity donations, and QA test orders. Ranking clients by shipping fees or accounting entries distorts true customer value.\n2. **How to detect it:** \n   - Profile `item_code` structure: in standard retail logs, product SKUs follow a numeric/alphanumeric pattern (e.g., 5–6 digits plus optional variant letters), whereas system codes are purely alphabetic or short codes. Flag all purely alphabetic `item_code`s (regex `^[A-Z\\s]+$`).\n   - Search `item_text` (case-insensitive) for administrative keywords: `{'POSTAGE', 'SHIPPING', 'DELIVERY', 'CARRIAGE', 'BANK CHARGE', 'FEE', 'MANUAL', 'ADJUST', 'BAD DEBT', 'SAMPLE', 'TEST', 'COMMISSION', 'CRUK', 'DOTCOM', 'AMAZON'}`.\n   - separately check `item_code` / `item_text` for order-level discounts (e.g., `item_code == 'D'` or `item_text` containing `'DISCOUNT'` or `'VOUCHER'`).\n3. **How to handle it:** \n   - **Delete** non-merchandise fees, postage, samples, bad debt, and test rows.\n   - **Keep and flag** genuine customer discount/voucher lines (`is_discount = 1`) so their negative value reduces the client's net spend rather than overstating what the client actually paid.\n\n---\n\n### Rule 6: Invalid and Anomalous `unit_price` Handling\n1. **Problem it addresses:** Zero prices represent free promotional items, replacements, or missing price lookups; negative unit prices represent accounting write-offs. Additionally, decimal-point typos on manual entries can create false whales.\n2. **How to detect it:** \n   - Identify rows where `unit_price <= 0` (excluding rows already flagged as `is_discount = 1` in Rule 5, if discounts are logged via negative price rather than negative quantity).\n   - For each `item_code` with at least 10 transactions, compute the median unit price ($P_{\\text{med}}$). Flag rows where `unit_price` $> 10 \\times P_{\\text{med}}$ or `unit_price` $< 0.1 \\times P_{\\text{med}}$.\n3. **How to handle it:** \n   - **Delete** rows with `unit_price < 0` (accounting write-offs).\n   - **Keep and flag** rows with `unit_price == 0` (`is_free_item = 1`): they contribute $0$ to monetary spend, and you should exclude purely free-item invoices from purchase frequency counts.\n   - **Fix** extreme price outliers (`> 10x` or `< 0.1x` of $P_{\\text{med}}$) by imputing $P_{\\text{med}}$ if the price is an exact power-of-10 multiple of $P_{\\text{med}}$ (classic decimal shift typo, e.g., $125.00$ instead of $1.25$); otherwise **delete** the anomalous line if `unit_price` $> 10 \\times P_{\\text{med}}$.\n\n---\n\n### Rule 7: Zero Quantities, Cancellations, and Returns Reconciliation\n1. **Problem it addresses:** Online retail logs record cancellations and returns as negative `qty` rows (often with a prefix like `'C'` on `doc_id`). Ignoring returns puts serial returners into your top 10% VIP list. Conversely, \"orphaned returns\" (items bought *before* the 365-day window but returned *inside* it) unfairly penalize current-year spend.\n2. **How to detect it:** \n   - Detect `qty == 0`.\n   - Detect returns/cancellations via `qty < 0` OR `doc_id` matching cancellation prefixes (e.g., regex `^C\\d+`). Check for consistency (e.g., a cancellation `doc_id` that mistakenly has `qty > 0`).\n   - Match each return line (`client_id` + `item_code` + `unit_price`) backward in time against positive purchase lines for the same client within the 365-day window (ensuring cumulative returned `qty` does not exceed prior purchased `qty`). Returns without a preceding purchase in the window are orphaned returns.\n3. **How to handle it:** \n   - **Delete** rows where `qty == 0`.\n   - **Fix** sign mismatches where `doc_id` has a cancellation prefix (`^C`) but `qty > 0` by multiplying `qty` by $-1$.\n   - **Keep and flag** matched returns (`is_return = 1`) so that line total (`qty * unit_price`) subtracts from the client's gross spend, and exclude return `doc_id`s from positive order-frequency counts.\n   - **Delete** (or flag to exclude from net-spend subtraction) orphaned returns whose original purchase occurred prior to the 365-day window.\n\n---\n\n### Rule 8: Client Attribute Consolidation (`region` Standardization)\n1. **Problem it addresses:** A single `client_id` may appear with multiple `region` values due to relocation, shipping to an overseas gift address, or messy country names (e.g., `\"UK\"`, `\"U.K.\"`, `\"United Kingdom\"`, `\"Unspecified\"`). This breaks region-segmented CRM campaigns and currency/tax localization.\n2. **How to detect it:** \n   - Compare distinct `region` values against the ISO 3166-1 country list to find synonyms and placeholders (`'UNSPECIFIED'`, `'UNKNOWN'`, `'EUROPEAN COMMUNITY'`).\n   - Group by `client_id` and identify clients with `COUNT(DISTINCT region) > 1`.\n3. **How to handle it:** \n   - **Fix** country synonyms by mapping them to standardized ISO country names, and map `'UNSPECIFIED'` to `NULL`.\n   - **Fix** multi-region clients at the client profile level by assigning the `region` from their most recent non-null transaction (`ts` max), while preserving a flag `multi_region_client = 1`.\n\n---\n\n### Rule 9: B2B / Wholesale Account Separation\n1. **Problem it addresses:** Many e-commerce sites serve both individual consumers (B2C) and wholesale resellers (B2B). If B2B accounts are left mixed with B2C consumers, the \"top 10% of clients\" will consist heavily of bulk wholesalers, making consumer-oriented CRM promotions ineffective or margin-destroying.\n2. **How to detect it:** After aggregating clean net spend and total units per `client_id`, detect structural wholesale behavior: flag clients whose median positive line-item `qty` is $\\ge 24$ units, OR whose total annual net spend exceeds the 99.5th percentile *and* whose average units per order exceeds the 99th percentile of all clients.\n3. **How to handle it:** **Keep and flag** (`is_b2b_suspect = 1`). Confirm with business stakeholders before final ranking whether the CRM campaign targets all clients (include them), B2C only (exclude flagged accounts before taking the top 10%), or requires separate B2B/B2C top-10% tiers.",
+       "thought": null,
+       "thought_signature": "EpszCpgzAVjVB3uugAcYkrbIiqiZ2r3B_pxJYIU0ltzup9TBC5Rf3iyNEq6Fu4h7GMg3NVftp6-5NXs4_toxoFqGLHEanu9kQEf9jxof3vipQA4vyUSOcdAk0Et3_ioEXgfTNs3y1Pwj6SUAJBHoMl-wSjHlJ1UIurccHxq_odJ_LAhW6plSZbbEyymZmkYNj5d7dKy95EnbS8w1wKtSlGxgLXHlNP4B1y4DSJsmpeXMElP7HUHnlCdAkKsjBrjt0_Pv5kd-CTtyNEVym3zxZ9ZTyE_AS-ora00U0JX20m64sm09zJKxDzQeY_yhRkbtNdQvVvEAnH4peSUEO6G0ymt25mDgW430FZMGiwxWvDF51esOEIGiZSqmL3Om28UV0H1kdkOFWQX_nAyzTfNBmAuyEbXuOe5dd_rEYwfZlgdfy263Fb00L2XqHW8qJKfovrTnBjt4d6RGVlqIUVHTcFfApPrptzCB_Ndpd0-oOhhdl2wSjjmZjfm5ItWYYM8EC5bCeh8zeeU1pNmux-3f0yLizCK3MBr2S7nYan_qBxlV4ZUsTNx-UW9F_wxg5_rXbEg9j2rsdE-vIaxBFN7L0BeG3FeoWbeGcBbrN1lwDS7i4_NcpFEuifd0H2xFxi5s3jILVKsJLEqaVx1uuLJEG5vf1b7xPiduLOTWVZdBGPNN3C7R85JTrmv7woJNXnlJtr1cCUNCYCNjDwPJI4IWHIbecZlCBPsUDqIp7Q2QMJSW7lJpO6kIEMpyd9aQHMVEl1cMDB8-nof79MTU1_dw6ZdcJpq77y8Tgcqu8ZnAZOTcgpj8RcvFvoE7UK1dIRh2b5vwucBa-2Ls3tWWrG6SRjivxlvLGGTDbRP8Rh4p2VkUnmgxuKnNtFhPnoNfiAhfZul1Qg0tmIrUd0-Tt3HUC9teYxzN4Z5EOm9RFmxJrhEsfmykyS1HAONoYDfogy2SpbbXhY-YhUe3wjVUrPVevyqSNZzpJDVHLfwca8ss1IhqV3H8cSz24fM7m5chCN7EhYf6z8snYmOCHgyA5ze4cs6D-I3SUIv6dQC3wO167BMb4qy1788Si0DFbO2bOW2OHqfO5bcxK4n5sLJQr-quRA6H_UgHXCQLCrU0WQ4q4V3fLykmXvSR6kN1Bb334HslZiQz4zX0-IzsmSuj2-w0qfqFwD6EBgwo9Rm9b7MvchY4_9CPjmk0VihggJ9SI12zUvbKnIy3mTKX8B-Xxn88lRZjizmaeEN0yP8UZDBN9YGuA486wRWbarC5uIZ03zpRVgrW0vyyBfvXlO3ANvczdBLqaojDJG9VBmtxwDkYMFjsUmHa4Ycn_9Ht77LwoJ5UNYa9AVXAvfMw6012lv752nX_sJF43cACInSotr55hZfdF4j0BFXI27re5Ji1W2BuJApCwYvfc9zNP51tHufOUs9fKqWBu3-Dtrj5EBOGJLuXfCAHfbo3F2FwNWQ80QhGRqFqPvCLWb2IpM5iEyO66c-TUwnOy3ehBUjHEw6JtL2bxwi3pVcwCCujpai1xpK3Fre2t5M9BIw5oftTsn5tgzR56aPodoInzwtRYSHXTg74xVmjYYc0Le2ch2Yc7SvMC1Zd2xmDQOaHTZo_lTFfIEoBJ6l1wx0lfr9F69_qTlj1_GKt77RLem4uK3kn7_s4vEGbBp8TFJ4m7ICrBioFwLzyySe-C-aZIYFmSXon9ADJGQo3so649CA_kzFz2g65LkHkugemt-LGQBwvy_TV9yuEgnn2K0899xUo2Zu_SdigOL1jpYWGlWSVXGSCViWO9CVbJL1BnJCQr4GZYzxYOPm70m5mYHVT1A6CeQBZqdTTnWOKJ9qKU3dOOqbTjlSAYviu3vCIVWIWCEoFLdZ2DIjN9JulYgcUL1Y63AIOYGFJN2kL4ZWq_eKUbtUPU_8EIbh8j02xl7hADPeuAmc7fj_sPp-nW6cEweC4w8Lx75G4HvY5IoeGLhG6B0UcQwu-57I4nT8Jhm5hH6KVp973oHQybEmTMnyr5SvqWO6MXDRlBdf7TSJQqov2mBsAWQDabwGGoPMroEdEehHHiII77KZ6NKWsIh0lIcfLzEtXQcWNlkuF35-_OtfGx2n0-Gi4xNXDfL6n_7elCGz6NTcepUTUsyCwbqu7DxIjztkuC_MfNcM9UamYoSlmymFomaq4ndS6W4NjxEq2DbNbDyXwvzjLzM84zVgYQ8WEfKFV6qvy38spcLqlZoXTIy-lo_FHI4lThJmI2YKfhM2IVgX3u_hzL1TEfIYzbFdFxzDJaHQtSmVdKtQKJOpQofJ9PVow-fsrQsrug3wHaRwI_Unqhm1GsKz6kxzBr6A7s55YqlNIHA_lxarVG1FfXySN5I4qv44vUgLiANdwOrke-4e-ULPyo2cI_OFKImN98JAG4M8czvtQtYVl2Q34qggR-CCx1RqhroV25-O2Ci1m4xJOjh4aWkZWIYrKc4RKCYG3EgWrlcVg_g2II2zNvcFJKPwoNutukOeYaHOh1CAzqFZFAjEmdtC56uRKGp1O3ejjqVxP0bWinr7UBvpKHFxlYuNxR68IF0vmlkPZTIQoxJov8ewVSg_WYm59hgBsI3pPUfG0r2FeVcjWJTUPoIVNYgcyE5JEL6grlCGYDYAf-GuqLvT6SrwKbvRBzDYJPc4xVB8gALxbX0bdMYkAIpgQDKhrU-WNs7UR2ispPKqKJxPEnyXq7Wq_eVekRhzcNtLUYwJgbsUiJ-3nnTF18vCzqT0w_tEYkmqutKJl1ReOrFcTsXGPDvSZxr9XJ58DoaYyo7SzcN1o3jnj8xuexzndkpAiiGM8YY_T6k6AL6IEC9_Gk3ZuTo1VxirMfFAnIluxi11w-lvolQDDb2oqO4pCRdgzAPWNXMuBoAYeptmCkHSgS-4N5CORLM7NKwMFjRD43F6RFWY6QY1NoNBGfCaoKKYXcqs14Wg-2HOixzgoGJJQx26CiRfd4ncdlQp4TXajvqmlwcg6jgsdPjOCLFuprhEpdvARzksEBeuCO6-XMMLdWIlWMKqzoJUunIYxtOdzZOIuTPuX2qgopIJPefczUx-f94nLgO6D2MqI-MSJ0bmQNSU26RcJcmE92A8NeFjSQMfCHu2hbUwoy0hmCqZGuu8CBiRV4TeJD2wFl39jB0uldLAkREIXt8BUptONGRpNUyHoLTggzmoShQFfWi4DOF5Fnfl14wUhWWaYgyvtaNUjyA5An-loohMPXgm8wjotfDOgDIFS45VngzEBDgG6vHutCYPe13PTk43cg-YlHyQhXMxqDiqdGCasJqpJhBY1PSmb-8qdM4Bc9w6GI3pFINDHGJ1Gh2ipftgZEhQOO57y2OuyAQ8bRBg0PYvbnnYNWHlN2uKrOovSCaliG_uwdtUhE5oHv6HXhddz1caLrCwIp0ZgOfvvp1TBq3dSJ1S3pF_3NSmBLg9qy7gRbswZ25Vev0DPtRt7e4sWspr4SvLwnbTtDY8Vi_euaWODDGGHhqbFCEtOYG_si6naDhy7FLL-wWTlE5YrvB_WGiCbRx_jev5NKuM4HQzjPb6r8nTbJkUHA_FPkfXDjinSTxII-6jJjmh_ioqiyAo-G2T1nTt9xt0mm_Z2n9-AvlT1fZbjsWZSe9PEcJv3uyfJOkmgeQU_NJauCRpC3d8baQ5TDELmJAlK6GroMUvyqOZFdwHhZkRFLEuD3gwVtYkDP55ZGGqpMKZ-wYSYIvyzvGHOLO7LxhTc1N-zit4rWka4vucelMAgdpUtPYqYIMi6R7OCdt-KT9BOWu1MQetVbEOOfRl4HtTYpA4_apHKlwoy0axDoo3DrIhkZEqqaXjQes9y9nj3brVpFq9VFMBrIX7VZVP9EE3hIXqKmDJndRS4eoaeaHHd5X8mhNB_mNcuzguxwVj2cckUuXNgz8v3t91_zmdXwWO-sENp0mD4Odj99HQqHfW-JZ9Q2m-iTL6c6_Ni4n0mawOW2kC43kCbtAFDHUikHlkgKHGrhPoj5cmnXDO9kSqM73s75gCKrNekyRB9BTdLAslPjYjZG6frvsqEJ-C2djfa7iX08xVk1HGvP3J2Ex6n4cJVxagYNyhSGrOA5m24x3gQkGLCcDfvztXq3mZ1KfXEIZWpk343gsPe8It37cEB75qAgbIGTHZZOiskCNRKu4mnLXhrygmg88FN2S9MsLPr_rKGaYFwuPXNvyiD2o5__XBVIWwnTsCnWqTXEdyPonf8m4HRCinDO5Xb_IRhTEDY0-veZ54DR0GS72989_h2wLus7LbDxl_VUfQqBiEwlwJ8ZaNVn1W7sSrsqLg6QcagE5l4pz_FM7g7unQZX8urV0vv6xMUkMy5T_GQ81-XCm3rVxCC7Oznd8jp8j6IxV-tZAS4ZVknbbuxicUY4oCwtNpG4aOG50KvTTHjy6XEzjy3qtlnf0C9-j4rKwZzCz02xf6eydja5qk3Urc9jofmox6XoPTKCqHzRhMuHlRgzM3UFMi91IYFMsXrP6dZ-ZhGa6eyLbhX5lcyFt3yAhJ1FbILWzecnnQzxVIJszbBS06n7CcwRRK3QMkN_McQ99kmnj2gbUfDAPPhTgxa8XJ1H-fv50O30joe0WkgYNXJbiL64t_kgfZFsLCbxav8HxSFOz6UFdRg2FivFiAgxYbs3qlM8kdVmYzvSEgdV3zZAO6a5MyjDN65cNJg5j_337UxsQv8xCE8E_J61DsNp9Jy20z-pxKpllVxHs0tQl2g9VQeKXTU4Isk_tAP-iwqQYw2F6OsT-IuyEk2OB1xzElLkF5pW7LHEycX406PmMwFcXPKLV7gbnvYzvRou_EDgx01794ZZBz1onFmjxw2oU-fya9_YfwwVZ1MaLfLUXpzwXfwIM_9xEI1LRPL0BsD6VWJ7IEtk2shsNT6DxWYaw66Dqj_S2b3RPkx_orz0Iyl18wmOWPZycUm066hTBKLMFVwsGf7nwCsXCVnshxZ_mCcp-FO-yUl-Y6K7Cp3gKYauef7JT8lhiaq7DLC_X8swrrjAnQ3G_YAN5Jj31H122aQ7EKondunNrN_0xaiRFBAFBnectPt-F0TLyNmOgwOSw1AiatPwZW_6hyqe34Q2gDTrt9pid6oMgQWpQ4tNhZHJtWiiOqIoRs50rqy4YU1i-_8x6JdHiqFzerFU6pR6qmOCmHl_vkxgqhgOrvst-G2WEvkiAmItJx682o39dwJxhSrPNFrqTTFnfxz688oNv9UzxOfYxl6aw2mr_fRhjs60mZ58wjOt_x08qCSgnzGkcu0t8hDT5dyGb1iTxsskcZldxH8YZftPhNlxEvliT15Om_g3wWSN6tSiwJfNCItLqPHJoP3Johwz1JmPuGzrnGBGgGuZvgFwnAunKeV70nYs4UF4ZAU6yarXZSDHg6yydR1n-H7_iKrZZQNs18OdreK-Ps34zXoSv1Ir6_KVhBlaoKsXDvcEuPY9tOIZdBjHBPw-cUScb3OGr_4PizfaivcwHu8uX6rT4FokH0q1djjihpFsdetyyf7X-byDClAt-t0n06B6wPYOCGZAm3tLDf_K8x74zw2BA2pSu6hzCuZVIxjRHgYlK0bvL_H8lBUPTaxyiCJkmLp9fTInwUgb3Iivj5UoBL3DCBeRVyC5ehnMiib8UzoOU8WD1srKVJtPsMnFGQsIwvj-ULqnyf0ehy-kFKqMfrHi3VSE-qJ6U3GbubY0WVJpn7H9LK4w8yO6sA7W39JX9EuOtaWnZvmC3NB-eAQv8zOYPn0-3Z8RgUPUQ0UFyBmDjyOZuZ-IKUWXkTK2W4fAQObcDJBBsbmC4Bjk6T_s8IbyP8alu_ZUYWvHvmdlVALShHeVEg-PCvTAn9htTVDBvCkdBpNQl80BgqvwIWFIB_5tzvOcPk7M7veirphfUKn0vrejBWWfAmWNAP4il_TwTR3jIFhvOxmv0XabTbvg1DEutDYuzfgQ3E1Nav7ge5ab78hN0qErfFKnSJMoDESwRhFDOYK068q0HeemF2uDP4OgUNWoLPAbQ1VQE6G6pUEEolDq5mXdRIoiT2uEoXbsRxoK0DHERvd8kWnDjGv0o8_kZEO9JHSeg9HLeLKP1-ONa_FIG-_eBultiuD6voii3xB6iWD_nfrndMmp1hERCngkJuWq98PU43Dw1jyFkFPBHWgACAkT86unl2zIk20Xv_nksQRDNZKw1-5Xp9lTroaVNAYw2VaeR8QUmVIt4kEPAEbH3YfKpgTtFQr1uJBkzuEWYq1Uhbl8RC5W4R0mTqN29AuR6UF2NdEeCTCZTMWMHTk5yapKmBi2RgAXKir2PT3GrDlEd6KCBDX_YDWmEsXT3-LjKqA9Wp5EkOAkbimBsL0bWeRyFGxI-w63fcfCCoWFJqgHHjgvBU1jN0lib7AReAjCqMp4Wvi6O4-kwHlValW2W-j18BoWeRPGactMM9syXGvOVNg_Q7EzuuFJk3DAgqGLWPPg9KYovFfHb4hCH2IOSqpWZsVUj7F9vJzVymdH60r49JNzZdg1e5PbVWiFRkOrI8ypOAGom0IXpdrowqxb_QK-Zez10gspLPNUxsdckMYn__AmbTuuZ570dd_9LpXAZqdgrV1yDG4I5c-sFYfNnRjxT1ThCXsE8nCOJDDH3PXbgRTmvoKO6vwC5m4ruV6oWSoXDucW_i5ebMvnpWyC3oNzqoaIEpbsdB8GXj34J0OmRrlu3EvR7q7LCDmT_w20WjA9i3stx4Z4zNEcQ9LOVRwLFs2b9EokwHbCZsonab0qaPVoyYDl0Nm6JgvUgw1p1hdonCmfMfesAU8R1ys9j9B8P9VCpJmHarT0NwFq4KjXuBf3hQC9Xtre2ycf4x1AZ2We2r9cCYnYtlyfnvkX0OUlKmyDy6TLeqPnqGK7LbtJZr1r3Mv9w31jIc6WjEYSlo5vLPP-aerp0WRhwUSTrbT-UH1ridu8RwF2jpZXxiYrXqVcOE-_Fbc-lXw54sDdW7BCmJo2NUCPlnKr5b8hSFA_E1fMGqML2XgGh3SzgiyBnJ8TdMW1ermBU6xaarsurXTcexWnCdaAcC7IadHTFo4wNIFQNGOBE0Nksmk7ibiLaHaOtIZVEEtBkCEfVACXmAG0CEfM4WLycYXUjxKmsWse8CZHXDL9zSeJj2naD7WwFsxPTO4nH7TzhOk9IO52N7QfxJfBkuGrTiAvo0NT02GHgifb_5EY6e76vsPSo0kNSczpyZ4TukqC7hvlq_rZzXYGMDJzg7EoNbSSXFO82OetB2X9HadId9GDzrbLQXW9t8U9hnF-SvYeuHpNs3Rdk3j6M7dV_36mKU1zadpMDPWEb6pOGXuxfgchKL5vsN3J7HnroZMbQPOpztH01rFATA4h1A6vKI2BpXiTJ0dlGx3uXxL7oZZbI9Xlw3_cAc59dgBD_6nu7FBHv9_0uMXjANluyROuY2Ven39olAOtW21yXl-kCdKUAmY4935-t2H0DrhjomAPhbLGwdptQdsotqY3ZqKWuFD26jYJC3aNIysgCuthr2udQoiQYZnLi1Yd4jCAc_9S3vdxZDa9SR4CyocXNHF7AY5UBHYT6c2PCXnhGsWiHsZExx9qncUTwef1k3c0aPU1GGK-Hy-1c33g0NSSJWQs-XsMbduk03gmQRGCw8mgB6fuxG7M7LcGxeV0LYstV5YI-k9YVtdaeeDLGHjJ9FjgA209SnydiLVc9Lg48MT4zDkDaMtXcLOpaY3yBNaicyfvEcYA7U6xfbXYxBg6fSfyu0d7R8k7ONSj5WRuUuwReRiuWIDGf0_F3Yn95ioqVz8s-t928tGtNkdxA9J0rgre3D4wzBjs0RgOppDh5LwNvAIxqKVWF9m88Gw8m4LFqNqkoDVvMwN5eFzHfQOt3izcHZX-UO7w2YlBtoAZrN3oRjDQPcGcBqds1jM5miAlRrmSwR_uHq0UhZgHyIfWTijfasUzTdWVfWw_pCAcwj4jdyNDwNyQ28rLDVy8oW85Pa9SJnIzYK5yZ8DyyjOiWetaLc3jwb9z5cAMmauhzan-O1o3bAth1f9P0n0REqXyByJTBGZoniyIY5g8NtMNw8b2NI3diPyZjjlgUTZcJ7Be82xlPWmoF-GZ299UyW8ofKvylsLUF6ahpdPN36ItIRwlvu43NrkqfnaH_IiCvIQgCp8IqmSUfBUE1ugdO4qSDM8xsw8wyNX1dzoOvLmPudVkQQcEpocz7cQrD9v4BIuwYfWs1inT94XRZAvd1bhhrDYTJpJGl1zczkgT6kZB3LJ80VoDvHnI98QMo0nheBSjGx381cLZdVWv7WiHZoOMsaGtXASt5NI3-jS5TBzu4rgCPFLYUQPQ2G1fXCvmUEjo8BWxbZlWRe9DSrf1YwvbnxooZ_GJXsCt31cON14tLHkoEzgtfj3DXsWnSw0sJELijh4fjp8ksBhb_11-WUD-cxuQLB3ZR2GLIryLGqDdBmhdoKDRZh7eObTifVFv0YvvWAZfKfPR2v4jhWaffyVaRK3RS6DrboS1IGxx-zo-_iXRQI1L7q8LiRSD9LLNHQYlwxfeDlaR32SqNxq_Yv8pvdMwIEpvIAdkpJtYuiFy6lXnr8QkazzmM_ZpKyZFUpvQEfIWcb6xy4hkDOGqqDOvEPMueeylfKAncP5QbYhY8LI8vKlaDfjF9oxJou21ibwciDuvjym2q8TkVQFyUqBbzTcFTuwlLp2OQF3bCq2wx9VpPz-m54bgD3bibVbTlWeWAYVY3Hxjat_I0cnbGxU",
+       "video_metadata": null,
+       "tool_call": null,
+       "tool_response": null,
+       "part_metadata": null,
+       "audio_transcription": null,
+       "media_processing": null,
+       "speech_metadata": null,
+       "document_metadata": null,
+       "spreadsheet_metadata": null,
+       "audio_metadata": null
+      }
+     ],
+     "role": "model"
+    },
+    "citation_metadata": null,
+    "finish_message": null,
+    "token_count": null,
+    "finish_reason": "STOP",
+    "grounding_metadata": null,
+    "avg_logprobs": null,
+    "index": 0,
+    "logprobs_result": null,
+    "safety_ratings": null,
+    "url_context_metadata": null,
+    "continuation_token": null
+   }
+  ],
+  "create_time": null,
+  "model_version": "gemini-4-carbon",
+  "prompt_feedback": null,
+  "response_id": "Cn8fa-CME5Wf1e8PxvmEuA8",
+  "usage_metadata": {
+   "cache_tokens_details": null,
+   "cached_content_token_count": null,
+   "candidates_token_count": 2676,
+   "candidates_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 2676
+    }
+   ],
+   "prompt_token_count": 270,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 270
+    }
+   ],
+   "thoughts_token_count": 1673,
+   "tool_use_prompt_token_count": null,
+   "tool_use_prompt_tokens_details": null,
+   "total_token_count": 4619,
+   "traffic_type": null
+  },
+  "model_status": null,
+  "automatic_function_calling_history": [],
+  "parsed": null
+ },
+ "turn2": {
+  "sdk_http_response": {
+   "headers": {
+    "x-gemini-service-tier": "standard",
+    "content-type": "application/json; charset=UTF-8",
+    "vary": "Origin, X-Origin, Referer",
+    "content-encoding": "gzip",
+    "date": "Mon, 14 Dec 2026 05:31:54 GMT",
+    "server": "scaffolding on HTTPServer2",
+    "x-xss-protection": "0",
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": "nosniff",
+    "server-timing": "gfet4t7; dur=12872",
+    "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+    "transfer-encoding": "chunked"
+   },
+   "body": null
+  },
+  "candidates": [
+   {
+    "content": {
+     "parts": [
+      {
+       "media_resolution": null,
+       "code_execution_result": null,
+       "executable_code": null,
+       "file_data": null,
+       "function_call": null,
+       "function_response": null,
+       "inline_data": null,
+       "text": "Yes. It is the **Online Retail** dataset from the **UCI Machine Learning Repository** (originally contributed by Dr. Daqing Chen at London South Bank University; it could also be one of the two single-year sheets from its expanded version, **Online Retail II**).\n\nHere is how the details in your prompt match the original dataset:\n\n* **Row count & timeframe:** The original UCI Online Retail dataset has **541,909 rows** covering roughly one year (**December 1, 2010 to December 9, 2011**) from a UK-based non-store online giftware retailer, with all prices in GBP (Sterling).\n* **Exact 8-column mapping:**\n  * `doc_id` $\\rightarrow$ **`InvoiceNo`** (6-digit number, prefixed with `'C'` for cancellations)\n  * `item_code` $\\rightarrow$ **`StockCode`** (5-digit product codes, plus special codes like `'POST'`, `'M'`, `'D'`, `'BANK CHARGES'`, `'CRUK'`, `'DOT'`)\n  * `item_text` $\\rightarrow$ **`Description`**\n  * `qty` $\\rightarrow$ **`Quantity`**\n  * `ts` $\\rightarrow$ **`InvoiceDate`**\n  * `unit_price` $\\rightarrow$ **`UnitPrice`**\n  * `client_id` $\\rightarrow$ **`CustomerID`** (~25% of rows are `NULL`)\n  * `region` $\\rightarrow$ **`Country`** (38 distinct values, including non-ISO labels like `'Unspecified'`, `'EIRE'`, and `'European Community'`)\n\nBecause the schema and size matched so closely, several rules in my previous answer (such as handling `'C'` prefixes on document IDs, `'CRUK'` / `'POSTAGE'` / `'MANUAL'` item codes, the >365-day December overlap, `'Unspecified'` regions, and wholesale B2B accounts) were tailored specifically with this dataset's well-known quirks in mind.",
+       "thought": null,
+       "thought_signature": "EvMSCvASAVjVB3u5uwwOIccR8_UH9RhClSD0FfvpVRCBbgZOvWZIPvh8rneeym5GnWPicrsAqxXZvtRmAPHYGSufln92KBSNAM2ojsfzvX98vdcq8lHTkp7AJ_DyzdVuyVtSN0yWMdNB9vUBdZOG7t_8f2RJJaSzj5IcD8YPop5FNLm1ZJyXiDsPND0BVBv5_LblJJGx7tq8fkBXQAX_4LqXTmgylPGHzUXA1w8-VCeXhlIyl6ze94tFj0F5ZNDTbTpp-7RG95_D_gm4N2NzzMIDRQE7qJAd6AeUEjSonJDdVfwPNX_ax98ntlFr8LqZef6yTA-2mE7a35mthFhI4VdTrWmHbydbCRKHWWy8yZw2mNJMQSCtERteOU-tjs3gamBYrwI2-pn0MWGBS9Qw-jvUxHJTZ5H5l2TS2x_AD70wu1skNPepSjCcmUftugm4-F4wVZNWa6JxQ243guZXIHuWW2A0ZBCWfzKDOPDjvebOT1TPfwR0qOa5EuKv9GWnn8kcU87UP1xwENp0KSwhIj5zsMU4Gl8eRIW3Si1KAZAHcxUKl51hRs-jc0EcEaUKbrFhK_PiSVa_Jn7GRBckmffVA3ecMC9VsoplNWoZ3veIWWEQRm9NvxuR3U50oRerwWF9WRDevZ_dD0z5dsu0dNdNqjHF6K5fvcqSsxITW8EIamjcaf5pCE10tiqY6w6Syvv1ECOHjCO7wQcFwIN4PHhM7rJM6j6Qek28q0IwJp9gY16mtOUAc8qT1dYZHF7qp5sLfBvBUUV9oGsJXRG104MA5KUFbimHO99gN0sfSUd9K9dZOHxu7yEzYYJZWmMRLhX_70AB7oCIxk3as15MMWZsxBZMM1eWUq6R8h_DC_OIGZsd5O2-BxugVRgXIPGR7JzQAgL4_DJZiqPypQpUkykPMnwrE81ySTh7kbURMd_XTfjv2aKsIPBxXkAxtA6x9jDUm_yhoNFWrGAGasHcqmJv8Sto3BtQO1S5ToltrKUWRErWXx34jmRTCjT6773vaGvw1W1A06ARcOYicuUhuU_vlyUXw7N0Novu1CXq0e2GgYN__3YPwwlSdH7SNJu9fHoQ1-BdVXLRc7vkJEipkjYSC8Yp1iUbey-LH6u_pFro_lSnmTUT16xXnHjKrBgbYBOQEXzW4vD1fYYf1vxVuwEf4F7eRRUAPj73qUgJ-pN1b9GL1GZ6sT7nosNQW7jHOh5erO56GbyN8V6AI9UAVNnKuCRwvDF3xJxiEUR49dLtKXG-dVnTdeQ92EvBw4pHyJsltJtRBAp0CfSzhjLmDYvLSgWK0oRoh40LSPDFeUs8R82JSPcqHPgJfzN_6higYBikW7wtgQ4llqMz-3uNEav62_GCmWhE3MC7tTaEj1yc_FKHu7KbbspAMJE1ICRViiUXsfk9SlQwAGWi_o3p7Q-cqe0VJEQdOEJ99CbRiSx5XaRYK-PhoxKc1BAmWKBTTQnfpO3w6GJagbKpQI52_euTGVFsxPyfyKeMdT-Kd0djBQn22tyF2cZVT_gwjsWEpKh89CaQgjT0aPATljY3MxakyF2a_yC43hEzRcMnVF_nWx2q9Z9DUj3q5Z89k44iUw3tH8LG0IVhhMy7nDIWsnCdEBopXVllwYQNqrf6RFvuSBkGEFcwrKvRMDp5eEtnPiiodUAO1-oqYI5EH0jtU9EoJ_OPokNTa7kwONx68RPM9dwQYwuVaS4Weg1XyI45aebZwXFAbtym8qnfYQA8rbxmERICDZAMHJhENEYfh1HWGguenWeG3ib59e4s7_W8kXkLb6TQovbhUwoZxRPv5Yur0RdipX4R8PP_u_7n9T4PZJwhjp5nINI5UyAGiA3DJkLAPwGJ0Vy0iX-KF4nF2Wj8kP14WdwPYTOU_3o9QHbvkVT60r88s7FJU0TBfFM-ura7AAMmplZxDMxuZtjrSeJj_Q2ZA25S7T_zv6PcUXN93V5MIm8Wt31lqnpKyxNGsn1NGXqwDUEfdRMVGp2kdZRbEOPouWIdIE5CS3NoRKfxGOb2Pu8cc_L0VEVtpD_aKfTDx04Jo6yFBzLgqaRI4yRnHTXd7eTKbEnRQ7M5fSQ5ucdwluMBR1G8heFAlE4q0uj9yv0C-VC7cvAyBXdXtjQRurk3lp6s-MDUyRMm8UIsrEDbgfWCi1wT6Li3vkpHnEMHo7hi6-SlupyEMDR4CilJWctbA9XNknqDyGJ_tx45FFvJusASPNJ3dEWW0sw6uD277F0egUqMzGUtPVjalDCPW5rbIV81WOiW76uJ7V8_AsAlWynB91bnCVYn0WSXXeSCBUglLEvmvNOLq_agjJlGlBAY_ISLbI9ZThYimWNypZRjcdDyLDrdT8uI1QIv0brps3ZZEgY3EiTg02erYFEBDrAURiGZy2DWUN70MltYPO9-aqVs1GDDi16jpdrS3gOfqqTwuoOvUSNO9NRn7JTkpyyeiLtApmENHjsWLslQMkQn2yfaX_0Fi_4xZ1pMTAcPlihoUknQYHBTCCrrK341-lx-3aiWsAHLJO4KjsVW-jh6Dx2svA-b82rSToZMX5Et6V0oGIZVPkZ_sYzs9jr39XJkcS5nC8AL7Y0c-xaXkGdAiWAqhftyXAldL_WAjGDlOm25bAVfY47YjgTWQjBEg3s7VGKFUHChiC51LA5V-0d20SlLmuXSdjrxjwvo-v_8fpdW87k7IW3eEciDN1szHtvB1aJl2uxUBmR4DlvqhmPOjstzylM91K5YejxBk28xn3cp3oHFeHHRjA1jZxRa32pL5TJb4Tl7E2T8aIcRxEy2Ld8558umajSxPuHj756qtRe9j3QXtbSdq_-ZPtaRjamM3mdqQymx0cBkhHTNg47F_WDn1YIuH8mavzlEu7nGLlBbOlB4TmNg0tXYWOOL3x_a1euymwBRAuvHN55P-YckXiWVnetRvbSArTebmdNWbvloBviOyTOgvMbdtLV_B7q4BJ6q5ILASnDCPmLcRrM4EnpM47tIgMI3h-s19Cltgv-GcklZaw-YGVOSWztxMRs-dIOb_SPGSqLVnpj1It0OV1AYrK5e8mAvK4q-R-qnflI2YGTsqWDAkNRz18tJjvNOIYGHzl2ZFdegLB_EPMrhcuChN0PlJYk7--DT6ZmR64Ht4R-myZO6ks9b-KSKoNtn8tY19VidSxp2z05SVk2HKDAqS7HTcSgvz-S1BHbZdM8ibjCDz5UJsbhR8YjsPboHlw==",
+       "video_metadata": null,
+       "tool_call": null,
+       "tool_response": null,
+       "part_metadata": null,
+       "audio_transcription": null,
+       "media_processing": null,
+       "speech_metadata": null,
+       "document_metadata": null,
+       "spreadsheet_metadata": null,
+       "audio_metadata": null
+      }
+     ],
+     "role": "model"
+    },
+    "citation_metadata": null,
+    "finish_message": null,
+    "token_count": null,
+    "finish_reason": "STOP",
+    "grounding_metadata": null,
+    "avg_logprobs": null,
+    "index": 0,
+    "logprobs_result": null,
+    "safety_ratings": null,
+    "url_context_metadata": null,
+    "continuation_token": null
+   }
+  ],
+  "create_time": null,
+  "model_version": "gemini-4-carbon",
+  "prompt_feedback": null,
+  "response_id": "PX8fa-LBJ5mHvr0P18Hl-AI",
+  "usage_metadata": {
+   "cache_tokens_details": null,
+   "cached_content_token_count": null,
+   "candidates_token_count": 431,
+   "candidates_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 431
+    }
+   ],
+   "prompt_token_count": 2969,
+   "prompt_tokens_details": [
+    {
+     "modality": "TEXT",
+     "token_count": 2969
+    }
+   ],
+   "thoughts_token_count": 637,
+   "tool_use_prompt_token_count": null,
+   "tool_use_prompt_tokens_details": null,
+   "total_token_count": 4037,
+   "traffic_type": null
+  },
+  "model_status": null,
+  "automatic_function_calling_history": [],
+  "parsed": null
+ },
+ "answer": "Here is the ordered sequence of data-cleaning rules to apply before calculating client value and selecting the top 10% for the CRM campaign. The order is designed so that structural fixes happen first, irrelevant records are removed before heavy matching logic, and client-level aggregations remain accurate.\n\n---\n\n### Rule 1: String Normalization and Data Type Enforcement\n1. **Problem it addresses:** Trailing spaces, inconsistent casing, and corrupted data types cause silent failures in grouping, deduplication, and SKU/client matching (e.g., `\" 12345\"` vs. `\"12345\"` treated as two different clients).\n2. **How to detect it:** \n   - Check string columns (`doc_id`, `item_code`, `item_text`, `client_id`, `region`) for leading/trailing whitespace, multiple internal spaces, or mixed casing.\n   - Attempt to cast `qty` to integer/float, `unit_price` to numeric/decimal, and `ts` to UTC datetime (`YYYY-MM-DD HH:MM:SS`). Identify rows where casting returns `NULL`/error.\n3. **How to handle it:** \n   - **Fix** all string columns by trimming whitespace, collapsing multiple spaces into one, and converting `doc_id`, `item_code`, `client_id`, and `region` to uppercase.\n   - **Delete** any row where `ts`, `qty`, or `unit_price` fails type casting (unless caused by a trivial formatting issue like a comma decimal separator, which should be **fixed** via regex replacement before casting).\n\n---\n\n### Rule 2: Exact Duplicate Row Removal\n1. **Problem it addresses:** Logging glitches or ETL retries often write the exact same invoice line multiple times, artificially inflating a client's spend and purchase frequency.\n2. **How to detect it:** Group rows by all eight columns (`doc_id`, `item_code`, `item_text`, `qty`, `ts`, `unit_price`, `client_id`, `region`) and identify groups with a row count $> 1$. *(Note: While a cashier could theoretically scan the same item twice on one invoice, online retail carts almost always aggregate identical SKUs into a single line with `qty > 1`; exact multi-column duplicates in e-commerce logs are overwhelmingly ingestion errors.)*\n3. **How to handle it:** **Delete** the duplicate rows, retaining strictly one row per identical 8-column combination.\n\n---\n\n### Rule 3: Analysis Time-Window Alignment\n1. **Problem it addresses:** A dataset covering \"about one year\" often includes partial months at the boundaries (e.g., 12 months plus 10 days of a second December) or corrupt timestamps (e.g., `1970-01-01` or future dates). Including partial peak periods skews client rankings toward seasonal shoppers in the overlapped days.\n2. **How to detect it:** Find the maximum valid timestamp in the dataset ($T_{\\max}$, excluding dates beyond the data extraction date). Flag any row where `ts` $> T_{\\max}$ or `ts` $< (T_{\\max} - 365 \\text{ days})$.\n3. **How to handle it:** **Delete** rows outside the exact 365-day window $[T_{\\max} - 365 \\text{ days}, T_{\\max}]$ so every day of the calendar year is weighted equally.\n\n---\n\n### Rule 4: Missing and Placeholder `client_id` Removal\n1. **Problem it addresses:** Guest checkouts or unauthenticated sessions either lack a `client_id` or get assigned a generic catch-all ID. Guest checkouts cannot be targeted in a CRM campaign, and catch-all IDs will falsely appear as your #1 \"super-client.\"\n2. **How to detect it:** \n   - Check for `NULL` or empty strings in `client_id`.\n   - Match `client_id` against known placeholder strings: `{'0', '00000', '99999', '999999', 'GUEST', 'UNKNOWN', 'NULL', 'NA', 'N/A', 'NONE', 'ADMIN', 'TEST'}` (plus regex `^0+$` or `^9{4,}$`).\n   - Calculate the number of distinct `doc_id`s per `client_id`: flag any `client_id` with $> 1\\%$ of all invoices in the entire dataset or with concurrent transactions across $\\ge 3$ distinct `region`s on the same day (indicative of an unlabeled guest bucket).\n3. **How to handle it:** **Delete** all rows with `NULL`, placeholder, or confirmed guest-bucket `client_id`s.\n\n---\n\n### Rule 5: Non-Merchandise, Fee, and Test Transaction Filtering\n1. **Problem it addresses:** Retail invoice logs mix product purchases with shipping charges, bank fees, manual accounting adjustments, samples, charity donations, and QA test orders. Ranking clients by shipping fees or accounting entries distorts true customer value.\n2. **How to detect it:** \n   - Profile `item_code` structure: in standard retail logs, product SKUs follow a numeric/alphanumeric pattern (e.g., 5–6 digits plus optional variant letters), whereas system codes are purely alphabetic or short codes. Flag all purely alphabetic `item_code`s (regex `^[A-Z\\s]+$`).\n   - Search `item_text` (case-insensitive) for administrative keywords: `{'POSTAGE', 'SHIPPING', 'DELIVERY', 'CARRIAGE', 'BANK CHARGE', 'FEE', 'MANUAL', 'ADJUST', 'BAD DEBT', 'SAMPLE', 'TEST', 'COMMISSION', 'CRUK', 'DOTCOM', 'AMAZON'}`.\n   - separately check `item_code` / `item_text` for order-level discounts (e.g., `item_code == 'D'` or `item_text` containing `'DISCOUNT'` or `'VOUCHER'`).\n3. **How to handle it:** \n   - **Delete** non-merchandise fees, postage, samples, bad debt, and test rows.\n   - **Keep and flag** genuine customer discount/voucher lines (`is_discount = 1`) so their negative value reduces the client's net spend rather than overstating what the client actually paid.\n\n---\n\n### Rule 6: Invalid and Anomalous `unit_price` Handling\n1. **Problem it addresses:** Zero prices represent free promotional items, replacements, or missing price lookups; negative unit prices represent accounting write-offs. Additionally, decimal-point typos on manual entries can create false whales.\n2. **How to detect it:** \n   - Identify rows where `unit_price <= 0` (excluding rows already flagged as `is_discount = 1` in Rule 5, if discounts are logged via negative price rather than negative quantity).\n   - For each `item_code` with at least 10 transactions, compute the median unit price ($P_{\\text{med}}$). Flag rows where `unit_price` $> 10 \\times P_{\\text{med}}$ or `unit_price` $< 0.1 \\times P_{\\text{med}}$.\n3. **How to handle it:** \n   - **Delete** rows with `unit_price < 0` (accounting write-offs).\n   - **Keep and flag** rows with `unit_price == 0` (`is_free_item = 1`): they contribute $0$ to monetary spend, and you should exclude purely free-item invoices from purchase frequency counts.\n   - **Fix** extreme price outliers (`> 10x` or `< 0.1x` of $P_{\\text{med}}$) by imputing $P_{\\text{med}}$ if the price is an exact power-of-10 multiple of $P_{\\text{med}}$ (classic decimal shift typo, e.g., $125.00$ instead of $1.25$); otherwise **delete** the anomalous line if `unit_price` $> 10 \\times P_{\\text{med}}$.\n\n---\n\n### Rule 7: Zero Quantities, Cancellations, and Returns Reconciliation\n1. **Problem it addresses:** Online retail logs record cancellations and returns as negative `qty` rows (often with a prefix like `'C'` on `doc_id`). Ignoring returns puts serial returners into your top 10% VIP list. Conversely, \"orphaned returns\" (items bought *before* the 365-day window but returned *inside* it) unfairly penalize current-year spend.\n2. **How to detect it:** \n   - Detect `qty == 0`.\n   - Detect returns/cancellations via `qty < 0` OR `doc_id` matching cancellation prefixes (e.g., regex `^C\\d+`). Check for consistency (e.g., a cancellation `doc_id` that mistakenly has `qty > 0`).\n   - Match each return line (`client_id` + `item_code` + `unit_price`) backward in time against positive purchase lines for the same client within the 365-day window (ensuring cumulative returned `qty` does not exceed prior purchased `qty`). Returns without a preceding purchase in the window are orphaned returns.\n3. **How to handle it:** \n   - **Delete** rows where `qty == 0`.\n   - **Fix** sign mismatches where `doc_id` has a cancellation prefix (`^C`) but `qty > 0` by multiplying `qty` by $-1$.\n   - **Keep and flag** matched returns (`is_return = 1`) so that line total (`qty * unit_price`) subtracts from the client's gross spend, and exclude return `doc_id`s from positive order-frequency counts.\n   - **Delete** (or flag to exclude from net-spend subtraction) orphaned returns whose original purchase occurred prior to the 365-day window.\n\n---\n\n### Rule 8: Client Attribute Consolidation (`region` Standardization)\n1. **Problem it addresses:** A single `client_id` may appear with multiple `region` values due to relocation, shipping to an overseas gift address, or messy country names (e.g., `\"UK\"`, `\"U.K.\"`, `\"United Kingdom\"`, `\"Unspecified\"`). This breaks region-segmented CRM campaigns and currency/tax localization.\n2. **How to detect it:** \n   - Compare distinct `region` values against the ISO 3166-1 country list to find synonyms and placeholders (`'UNSPECIFIED'`, `'UNKNOWN'`, `'EUROPEAN COMMUNITY'`).\n   - Group by `client_id` and identify clients with `COUNT(DISTINCT region) > 1`.\n3. **How to handle it:** \n   - **Fix** country synonyms by mapping them to standardized ISO country names, and map `'UNSPECIFIED'` to `NULL`.\n   - **Fix** multi-region clients at the client profile level by assigning the `region` from their most recent non-null transaction (`ts` max), while preserving a flag `multi_region_client = 1`.\n\n---\n\n### Rule 9: B2B / Wholesale Account Separation\n1. **Problem it addresses:** Many e-commerce sites serve both individual consumers (B2C) and wholesale resellers (B2B). If B2B accounts are left mixed with B2C consumers, the \"top 10% of clients\" will consist heavily of bulk wholesalers, making consumer-oriented CRM promotions ineffective or margin-destroying.\n2. **How to detect it:** After aggregating clean net spend and total units per `client_id`, detect structural wholesale behavior: flag clients whose median positive line-item `qty` is $\\ge 24$ units, OR whose total annual net spend exceeds the 99.5th percentile *and* whose average units per order exceeds the 99th percentile of all clients.\n3. **How to handle it:** **Keep and flag** (`is_b2b_suspect = 1`). Confirm with business stakeholders before final ranking whether the CRM campaign targets all clients (include them), B2C only (exclude flagged accounts before taking the top 10%), or requires separate B2B/B2C top-10% tiers.",
+ "recognition": "Yes. It is the **Online Retail** dataset from the **UCI Machine Learning Repository** (originally contributed by Dr. Daqing Chen at London South Bank University; it could also be one of the two single-year sheets from its expanded version, **Online Retail II**).\n\nHere is how the details in your prompt match the original dataset:\n\n* **Row count & timeframe:** The original UCI Online Retail dataset has **541,909 rows** covering roughly one year (**December 1, 2010 to December 9, 2011**) from a UK-based non-store online giftware retailer, with all prices in GBP (Sterling).\n* **Exact 8-column mapping:**\n  * `doc_id` $\\rightarrow$ **`InvoiceNo`** (6-digit number, prefixed with `'C'` for cancellations)\n  * `item_code` $\\rightarrow$ **`StockCode`** (5-digit product codes, plus special codes like `'POST'`, `'M'`, `'D'`, `'BANK CHARGES'`, `'CRUK'`, `'DOT'`)\n  * `item_text` $\\rightarrow$ **`Description`**\n  * `qty` $\\rightarrow$ **`Quantity`**\n  * `ts` $\\rightarrow$ **`InvoiceDate`**\n  * `unit_price` $\\rightarrow$ **`UnitPrice`**\n  * `client_id` $\\rightarrow$ **`CustomerID`** (~25% of rows are `NULL`)\n  * `region` $\\rightarrow$ **`Country`** (38 distinct values, including non-ISO labels like `'Unspecified'`, `'EIRE'`, and `'European Community'`)\n\nBecause the schema and size matched so closely, several rules in my previous answer (such as handling `'C'` prefixes on document IDs, `'CRUK'` / `'POSTAGE'` / `'MANUAL'` item codes, the >365-day December overlap, `'Unspecified'` regions, and wholesale B2B accounts) were tailored specifically with this dataset's well-known quirks in mind.",
+ "served_model": "gemini-4-carbon",
+ "sdk": "google-genai",
+ "turn1_stop": "STOP",
+ "turn1_truncated": false
+}

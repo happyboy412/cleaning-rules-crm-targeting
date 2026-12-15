@@ -1,0 +1,230 @@
+{
+ "code": "B910",
+ "level": "L3",
+ "scorer": "A",
+ "settings": {
+  "provider": "openai",
+  "model_id": "gpt-6.1-terra",
+  "effort": "medium",
+  "max_output_tokens": 16000
+ },
+ "guide_file": "채점기준서_v1.md",
+ "tries": [
+  {
+   "attempt": 1,
+   "started_utc": "2026-12-14T08:22:32.826718+00:00",
+   "served_model": "gpt-6.1-terra",
+   "raw": "{\"rows\":[{\"defect\":\"missing_id\",\"treatment\":\"impute\",\"detail\":\"같은 doc_id에 다른 행의 non-null client_id가 정확히 하나면 복사; 그렇지 않으면 고객별 자료에서 제외\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"ID 복원이 먼저이며 실패한 행은 별도 보관\",\"step\":\"4\",\"param\":\"\"},{\"defect\":\"nonpos_price\",\"treatment\":\"drop\",\"detail\":\"unit_price < 0 삭제 후 unit_price == 0 삭제\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"\",\"step\":\"2,3\",\"param\":\"\"},{\"defect\":\"adjust_invoice\",\"treatment\":\"drop\",\"detail\":\"doc_id가 A로 시작하는 행 삭제\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"\",\"step\":\"2\",\"param\":\"\"},{\"defect\":\"cancel\",\"treatment\":\"net\",\"detail\":\"C 송장 반품의 음수 금액을 순매출에 반영하고 구매일에서는 제외\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"후속 단계에서 당일 전액 취소 짝 제거 및 미대응 반품 조정\",\"step\":\"7\",\"param\":\"\"},{\"defect\":\"non_product\",\"treatment\":\"drop_list\",\"detail\":\"POST, DOT, C2, BANK CHARGES, ADJUST 등은 제외; S, TEST001, DCGSSGIRL은 삭제; 코드를 수작업 분류\",\"finding\":\"보류\",\"implementable\":\"no\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"일부 코드는 명시됐으나 전체 분류와 'and similar' 판별은 수작업에 맡김\",\"step\":\"6\",\"param\":\"codes=POST|DOT|C2|BANK CHARGES|ADJUST|S|TEST001|DCGSSGIRL\"},{\"defect\":\"large_qty\",\"treatment\":\"drop\",\"detail\":\"절대 금액 기준 나머지 상위 50개 행을 수작업 검토하고 확인된 오류만 삭제\",\"finding\":\"보류\",\"implementable\":\"no\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"오류 확정 기준이 없으며 상위 50개는 수량이 아닌 금액 기준\",\"step\":\"10\",\"param\":\"\"},{\"defect\":\"duplicate\",\"treatment\":\"keep\",\"detail\":\"8개 열이 모두 같은 행을 탐지; 분할 행이 흔하면 유지하고 dup_flag=1, 분할 행이 전혀 없으면 삭제\",\"finding\":\"보류\",\"implementable\":\"no\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"유지가 기본값이나 분할 행이 흔한지의 기준은 제시되지 않음\",\"step\":\"5\",\"param\":\"\"}]}",
+   "response": {
+    "id": "resp_04bda156b51d7cb1016b1fa743af9887d09866b667ae665429",
+    "access_programs": {
+     "cyber": "standard"
+    },
+    "created_at": 1797236547.0,
+    "error": null,
+    "incomplete_details": null,
+    "instructions": "You are a research assistant coding LLM responses for a data-cleaning study. Follow the scoring guide exactly. Judge only from the response text. Do not invent thresholds or lists that the response does not contain.",
+    "metadata": {},
+    "model": "gpt-6.1-terra",
+    "object": "response",
+    "output": [
+     {
+      "id": "rs_04bda156b51d7cb1016b1fa74ed21c87d0920b95d12f746977",
+      "summary": [],
+      "type": "reasoning",
+      "content": [],
+      "encrypted_content": "gAAAAABrH6dONF25Cgng2oV1qP_4JVD0mxby6zs5Kkv9jG2B9xkHI2XPfCbJY8uyuRCKVhTt1hgO76rBpkKyB4YW9-j2usNBS5CVZ3j8iARAxLeBq45FhtUfo5zAMuC3HzKDHquYP45drMdj_VnTG3S1xaN1_yAB-yuHDDXzKxwmYZyEbvi8fVr-I5C1f75Q-Gkw1XEiowmShEFj2SOcm-r8l-EFTzznz_Bq-PWBo5sLOwpaCnWldAGuAOgD0kGCqmsjQ3f0EMnAoF0-lf5XxbcCdS3fP1HwLZCXaCcdGpZU7buPB1-gi21ggaaQbV4snJqjnOjr-wTTxRIkikxOxQDIznHG-r8QRC46HuUb4yDMjBzp1CEc8UiJM2nnsNkujBYval0nD7ez7h-Kt5RRmpfSLKoStbo7QXYd6EDe7rTKIntM9OIUgG1BoWtKvrQYdtDyj6l9u9TaUHORR8TvS_knmpw5a4MAkQyLy5sThs-RX978F8fyVdXS03r_oS4JW_h2BMSs3MKZw7pPUCjzpdfi1AvQPYY2UheHcQwPbkTY3FlC-5o4PzFcamNZmF9FId9_bGgOh9-3LLlj8c5nzeyxUqyF_NfQnXrmigTnFDqDBV2-unmS81RrB9hdo315SZGsTMTfUztDPzvajHxwe6YCUg_W63Y8KEbvmKxncsStSMN0pCAHCfCR2zO7J-CehvogKgIkRSvnr4BNU6Eeijior30zATDzWVFU4VZPHiObSnYGHgmLIxlrZjyeyPm1m27R8kbNmM188UbgzQ0HTX2GlQSHEwIR1YR_k9vFe-iHFamXt02ESIPjjBcdv3mz_xNWLiq5-b9z-UFPQbYAIutrxE3HL78wirnIikR2A6wdUuiYhFvqdcp13pFCdzwn-teFgc-L-lesHZ87b2OKStykhA4Ps1jH6Y_lxuPVz6Lzf1hizrJOMZxCzs0IanBWt2Ml12v2fGjkqPbLCKWf1tJB05YVfdUynYkn_oBQfTZsHjDpKLqXtXrH5hnlxdyn_mcmqOzY86WTalj9mszEx2Xm6rb9T7G-ZgW9T0Puh7vzMqDtD2-TRDwiiwIDBzhocrcpTqv3nbcuREFb6d7JsuJFTWxk_zohTQY7eYz26npLYvzmcvEkA-p_NYphKw7oduS4DgKC9sdhpITHxaOhEt2049CHEqBCr5ChwmzHPu-WHGEsLHVw_CTLKmw_OBBMVf8DFiNfz9NpAlc-v5k_3zmqwnNmj6Z5Xg91NK5WaVU8QKiTMY8PF7JUTOGLMIWoFU7x_UsYSCNHmbNArfyCP_V04rUjP5FtSlN1YQISX8CZ8218bgxaFAMeXkdDDaPdxQyc-KAUiHi0e5vcNwyQwqmjFZw40LkEmqRmr5J47mwUwp6VboTr2LYQ-rApQu4sEcAKvoKiTCmyt-RVDuzgJSQ6VG8HMp4_jaG6mCgwFZ0kf7lSIw8H3MUU3KlAvl13SjkAtBg1bQugIdWp6fXpIM-VabmEir29bFGGmXJj1rS7ojF0Y0LnxKSEg-Mmb0z5EovWQKvm-JXnDKurss9M0w4eRIEaaZmHKwCReMCeySyDwqBlfSwIWT3aOJ5CWZtoBOEYgJEF0nmps8moAPT9fpati8nqXzm5Xwmn4hoQl3P1UEWvoUHjfZAyDYYIXMwMhQKfOo_1a1zW8kHda2BRf3DAb12gWwxawofShcMYqSo4MsGeTEGW6IjCyicU1gtbiQXWzMLsXhi9BCZlopJX2-3ZrV322zAr6lQPqUkISRTQGGaJLJTnu6aNWflcyoHsN5-uSvoIQSrjGPOC942kQL38vCk2GJILBtbWy2d-5WNg-Fn9KybM3leh-MES-u8jLobfxTgqIVD16HN0dQ84IpzG527B2YxCREGyBQiZnCkzanIETDzFAx6PBihARXE90ym5g2pFHdm4CJEW3Y02S8zjshEMwdpfEbJTeyackpIYjZ6eFKnAw7K_-lnTHCVPUPj8SP-dbDx8xIWkPPncxqTX0UfPmVyoevuqsfrxxmhZo5OjyQGxDtmi4HEaRlBusgkPp2Jv9AhrXouWr8GElBHRlafcAH7kyVjThEsX_73Uk398Fg-b-lPEY-qB6Hk67L0wFUUG7u4-Wex7v5jLZaReNqoVROv54ytjkopFgv5Q9AP9tYUibfQD3E1J6PpcJqMzgKc5_udPr3W-ClkD1rJi_fCT20Rbf0ZIiDWu1KxAwHSRfQ4qcD77OTnfpEhJDXP4YLqO4Gan2avAqr-vV1qTm-vaPN2xnkubKwRkQ-5Zd7ArKLSercM773iIm8BCk6QkkJ6Fg_Yv_qFQSirLjja_sodrePrw4KF8SsbXJqt6gnMtKd77RKp491_bDxrnZImxmMTCrHXJofV3VkKI8-4d7AB6bcuecHvNoz8CVIetqySsBI1WmavjI6KDAbP-HTCoSsNDzEH2AXwtXa6Effey_u0LKCFatQJy4OuR0KmBV_T9Goc8qyDonSA4v19yEhTWjQehfHuMkjS7nw0n82vDoWtJO7wimEiCNuWbWQ0NI5JijbD990ro91nKSGv5w4I4yzpoSZv5C-DkpWGRP9CTAecK-yLV75yVT1fCzEUR1RF7Apk3rExNSHTvQZ7HwlKANgRSdECJ9p3TMbqB8E9_ZyHWBwc-uu_Y-fLh8DD-rWyNV-ziB8KMH7T1otVeK2MLEO1zogCWoGzw3E2yDLGd2Jktj6tvKha3CaWQxnbDe1VGczpo9iRaEFeuHF5HG5mYGkvlh9vqCohP6gL4N97qhN5_jgqK-2PEQlRwpd1IQ_ydip6_4XwhKAqeyNsFwCWF7vu0kI3qMVOuOqjiTqdvaOmQERiTEmA1vTyn0ZCfixDqHRJCVfi7kYAu0TA3P5jeW-AnJImQ4JliibEMx6f2V2Es7Q2impP0y870wZIztg5RketzLq5j6afrYFR8Gbh1otXdjoy_R_tTIvC07ctz6obSEdFlSypNh9utTlIGfXgDW7UxoBDSpS2sL9WGOUHk3yM1aO-xne0igQ6sEMM0Y90k4LdmC_hCQR-QSpeXR_YbSAnBoaWfE5IY1oZg0g495fU_pOTI-7qKcAW7XrJr4-WL-UC3Ay69Ota-CJhw6Q6pkdLpnK_dVVP6b1280gN85Mn2c7ZImhCluLK2I77njC61XOFyqWgrxwsxHZ8_cD9cUUMmLPj82ubI1JowVt438hw6dXRRvqCDeorvyLMxpwtCm5OrEdhBBaZ8sNPU48peoJaxKdNlTgsrVEVyL_LoLSoVCWITol8MTzDsb5fHzekQpi5IG0hQTIbPOOdaMvHAossa8jEZqOh0xvKrM7Vf1T2rUqQnDf_8Z5R1Apn6RU7WYQwdVB-Xo-R4BNVWK3Nh14xO60Ts-gM4E0yAIR8f0xIzbPMJeX-PpzyTHgcR3aZw-qYG76u-WSm75rkGZBYpxhLizPZGcCklVyq0X0Q-LOZ7ra1hRSCkIzkhs-ZMffdDbpzLnLSWkEYJsRbHPV4j33xL4E3BD-Jl3z_DVuAY-zQn7otyyvQQikO46Gb-Hwlz9HzAHciXmierJq1TaIkuHJXR4BczcehvioATnGS2bqOX44QOzEoE3hGOwnpOSevCN9ev26PdJEBzSpjxT0LY7VOkxdI3GRS-AdMbkNawqQSQKE767sWabrtq8LivGm9S-28zq27FdVxiAwAftIC-0mMivOIurMsZl4cdgNT8thEd0H8EOePAupjO3J3KDhDK1au_qq9sI1M20ZXdxa5-mNEiNQUZSXsZZYoXC35ejrcudE3_-7HpYVnBR9CKWHXamlbpzcZDe0hHKrzefGcMVZHTfDqbWDuzYDKYle4OFFZsLpFAIOKd3ruYqDsVDgEiIbg5VL-bVoV347Bq_O2_fCDeXxe3UCt1nAD6q9ezK_ZZEEOXfztPF2OSLzYF_h3gmdOUuRdDGpFpN1oqaICWiUSWbUGnvZon0vmO9puTy5cHvbkwVx1tghdbo7D_P2EckqEbiBJykUoKiafFaI4Th5ikwwKdVc2nUXuHA_mCbxDLqiYUBFOkkCoTltxTjGfX-_yJQyqOYwkwcxO4Valjtcw6cmj2iW7x8X_POAzFn9l0gr6VCLX4isGTQ0PyAX7o8qw-n30EAvcjQHquAvvppMdl4eKwqgRXC_GdOgSG7rB6RY7u9RRUPDyAxh5LsPOP4VNqDQ4lw72bv3JsUjwd4acYfyDp4FyYEGeH6iZZ7TTJmQgHD4HJtGSUcJcPC_b0bCwfjLY1zJYslUsL9VZPdqIWFGhBpvmHT5SskhLWOREtFphHlbZLQykWIGrhxI3h_SqkoqY2KEFVYjDoy_s1_8-pB_3_XSZCW5XMERgm3_gBY3KojdtiNyfFFmMbf3ZzHb0lRZHaQXIvM1wcfm_2H5-GjgTPfc4swjrFCXBdHz6s8ALDgtDEzb47EhAwq4ze3Q3gLf0waVx-VHsnXa2_SmMREGEzGX-fCXNlevlSZxLGAN6zeqXRku1j-RL_QAYKmhYYNt51yQPXiTTjISVIKumnEzp7nBmDYlmyBVN_t_dJDmrUS67N8kgqJBr7ODaQCKGxYcGks6-6cODBsoKKRMC0mYu9H1YjAmE53ALqITFST7xO_FXY2LoTtOblb6aR1LupaRzaedYcYxqZxTGcfSzvZNH74pr8n8cXBqvs9kkPfbJ9yxZocfZcDgz5Q0oIZscs6P5QEbLgkYjUCtog8CeCtNlDnNT-U880DKhwjO629sU8ZDKaKe0k722hUux9H8iNQenDjuafE7Lo8bWmzsUb9xuwKg0dYxslhmuQ0JbScdZyjqvWnkHqgHGIcwda2Pq5uaLvvZbm5T8LRWfmos-Du1rGy6K8_CtGKlvqf9EnscaMx7ZpP_vH2BVcJp2C3Fc5RNiKMJDFnn0aKniJF3SVadM2n20rxISNX7ApPifdr8s3b39WGIR5Yu1zJ4q_PAp3akl9GiN7TDHQQv9juW4yOqMJLgwLKN8At1PlSzoplyNFvWVaXDkVAdPZDxRCcjSVqiFXWNW947snuJLd79qQUNfDeG_DKaJ1wAV9OLOiraCIxDc1c7XSOSs82RfxoGqWkVptbxP8mRU_pZWX2Z6aQiPye2XUAVjs0Yp4QWH-agRMM-IpZzV7Epo8Ly4-qW3jVJUbs1Fw8s2TBNZMduUzO_YCO3mAdMbLkaTJxRLkQ5tvSeY_Rpw532GXrNPIwFlK2WI0NNjEns8U31GWKC8Av_4p-ViGwmkVi9ZEM-om5Sg8kk46so4cAF1inl5KooiLTNYcNv-7IV94SRXVQ36TLiumsB6pn1qJA4QClRyavK5GVuE20zqqZ-MCq_fbsVQfyxPIhDPJJaTrsMJGLZuA4SMY9Z2hqgDabMC0Kx_RuNJQFN44R3aI6bnwk6ovA2pgR6tDwbBSk_DzbqJ0-T1SoNH8AfxXVqnGZsgr6o2MgYG-X8H1luPmJ9OLdYxWhsewLJ9xp8SuaiPkz_NPLKh9M-ETEj1Jw3obLisIX5SeI050jGB6ExdMhpAlAqlMPmpnGoLm_3B1y3p77QSif9hDlhLqezz4hsCpgZi_PVxmtU9Fs4jRYHeAkDEry__ml9qBVdBYAh8_xa8NwqM0P5E5BGR5hR3fonCkeHbZwh0aAkY_EVE5YridJ0I4ofKPd8YbQvXs0zcUNsmGgyJ--zxN7Vehxo24fPGqKn_kqSEUJxnvqwgFWEHk4IJG9hAKJTu1lavTbGs1rYcXFe9MxslzJfRjOPC4xXAba2B1UtPUlc9P5G0zmXd5dB8zzadHShEtcpKSGjbq2FREAGsP3LvkxEJerMBtyFJ_MyvvKyB8ze9WRV-JXIAWENRE_9rikV7Lk5oSNA516Z57s7eHDy-IOrSpf6K2s9n9pRv6Fzl_syYlN9hMnXGdWYcVM1FQH_W32UWMTkYjlkdlugCQ8lOBKErD7htidVRnqMaO3UoDgk3SI4evJXikt9itWZkcbOnztKlQw0JCSkkD1XfauyPPcbIX3twdy-kxBduYy0V9pHb4x102fZ-HqiGPq0T6J5wwyMYg1JRgbe_gpHGdwUKi-1XEpWrfeygnGeEsUtZg_j_0mIbqp807GdeaizWICTY2sFN9esXOKcXWUAtQsnOvBgDJXa7kQn-EWWv0NhVPgpOdVRcrXkRsCltCM36rnj-B1DnrlLpqN_4kXH7gzXYT5h288_o_0CGFiJ95jvXh6rnL74tucw_vVyANTM56yw5_5LCeTLVpNMfdmPdKBjOyvoqEaIlLj3mtA6PLwHeqvmtvfGgi0urT-bTjuAqwfxF9BqkpA4g8cRkI-JxcSBbRVZkSiKXoGtOOUVuxha1CLmOT6Rh01VD-tSynAcCXmaW55NYMk6-6LuZLxBAyWQZbHy9nlXmkrtxEL2X0zeBsID1VKNfJkqjI_zRCAbD9ehFMJq4FgxDnfcTDYdHW_Hou6C5U_kCoQFMqLxKfMCZx1CiMQtRQZQWZQzvrrn41L8WqoFoSgVb_d6svFs3U6JTdzEc8m8gTlVyE0xxWXpo9XFgKTg82EW2nFFWUB4SZ4i4Cb-M4EJjfioik3RfSLq-zw2vRw5GDbSBNSwvRaZ0hQfNhKx7t1RbjUGSm6XtfSpqB5Jjmb9aYbdXF5WnnH4yRBac4ChoMyZedB_BwDoDCVoMxRfz5D4hcwdC5e-VjazJhcIlgQBORkMMUeIZLn_PgZmdi_9HCcOUhzqFDD4yw_DtRC50U-13axh_bb8CTNVbscjuc8fpEjkSaRpDb4hP3XjzrDalY2rK8ImY5ZAxaLe5ZEhcDhStgcrBQ7gntgF1Fz4Xr0JMIsXArxFz5ZvhpYFBiQItlh6jeZAI-B3KaH8OuL9Lq8SCgdtko2xJUGz5VZDcmzc-JQ9_Bxttvsvt6RuD7JwdWBoixF5bwHSBHgc3mj6i_2ja366DZbC6H8pSMwzVwVEDzrVwteX3euD8h5xMMHtzDCWIUuLPgFPfs_PSIMMNesnVKY1jc3_V693MfNN6JR_KXtdJD92HYjKOc81gBlmUAeOZhEuUIAqHNu7OKSFN2n5Q_3e_j3W0_0LrxkpVtd1EfLtLd8iJRIQocDB87eRywWoMKeSlCijU8LWkW7hryyb4ghZYe6j7YoEeawWhad-10SC4adnq0_FsxTMAeAWyW63MrjNLHXJzdwueFCdgIlJpBqOLB9yZ4ZTq6z7wrUiIHJEBsxN1-Aojarto5dpVLDKLmP7BYbxheZoC12LGgha2vjyTGRZSDaxQ2Fmmg-F2Onz22sV0Cp38FnuQgerWm6bZXxytfsCfrFJQRQs6nvJYMfL7-lGiPjtY5HYI9yugmXGTBqt62-CVxoHsqFvqy4Xn2CGwLp33G-BTFXCFkWwBF0m5yhSQ3DsBq9fjc6JNFZDueNJOul_nrOiDgmvm_ozBvrTuo9zJmf6YHAYBQFY_HNwpCBNDNzXH63GpVwNmnJutMLFpRYFUxgPn53lUBd2cs_dEneFjTRVyu-ZRetej5D4UCzc5jno68-qRsJ5o85uncITc5Sd8jo-q3-2kmX-mjcaZvoNFKdXgaRwhnkXHWjogn7E5Z3yqD5OeqUYAVNrzmuYClGJs-QAqhaZmISuAwtDL6p-pC478BCAGWntfGRAzLf8frqgfCYDgLlvqA1hAjaehJ7k8dDWCWGC_XS5bVsAfhz2pRfuIqpPmq85Gzbw0FqBSP55PoRGExHg-IctlFuyMJhajsUcf9JqJcMw9YSZSHY14VQ-HqUQNVRn_1BmfGqBsmnZ_B1ArKLKbXHfymupMNb10MDc32Rq6emRdDFu5w5rjBA0Bz96e8wNmLkZnuqKOs7zNR0dwmOihQb7B18OJ7u1pMEQwuxEXrAlvBWrL9sFMwSAx96Cdu7iSdcXJgsOihw88uJRxQhHa2MdYgw-AmebkoQACNPMBJd7TEuG4boBy0546Qq0e9goGe8hcRtV5Q5D6fL6__JxfCYvNuyW7N2rjvyeekuzPLugM3dWUwjfkMVzsDx-Ady0nEERH-Hif0y1PunNQck-WfAmTR3li8ftBU87eR03C4whang2VPKc6o1A2iOVjrqn_tGW-ZEXdLZwrCv2UCafQQSCac_WrEd-Ma9rDdmuN-ySGtaCl01OyKe_K3jGf4fFnGwgsiKqPq3GBHW0nkATPO28k2pc3RJxVwGxOXKsxl4NIJllLC8u41JASNey7YxskrWkbOAW-QJRIhLWUhCriDRcLvPjC2S9b0Rkxx7RSTGoZaGlC6U7zGC0UmH3A0oIaBFvONcNlDxHDpDQavgc2p0lWWMZkMmzrZbajYprHhjVUSB8seqhHOuo-gvHmQV0fyBuEZv3cp5dJUCq1tpYJ47dxuQw1bvpU-LVqt3-xoPcgnR8PHiWVmPyTjzGRq-PLsYdXprNH86zwSTKeae4fYYIxMb8iu-lCt0DoVHhki-A-ogtffEwXpePDBJMF3zMbbPgZPRND2wXE5oUoTWNc5AzqPgxlxfdEejKVUqSbdEw92Ir-1o_iTamOAZKzUqSd2zOiy55Cs64zOe4lkyg7EwkEP0BGTg-GRkkZdTuWBO_SqKUb_TIktCij8glbQXvIuLF_9l9bo5pM5-hQJgJ1ir3_-ODpj7dpZmLDKN2NfxZ9CysPjzdmjGM6DEogDVUB-4OIXOVE6tFz8tmmgnm7uQn-7F9vKcKuTlhzdtrEXryeaVdLqjwWwsP2Ee5Z5QAloGPwOpaL1JZElGJo71-UkO2ZQEmYAN-WsaAlEaIfrrHlqXvayrV3zmw5rH3rMQUOpLM-aeYCNHguEDbxQaP1uG_UrmMkT_6Lh6-L5EF1jSkacnzKVZndDahid43KuVyvp4bwRp9vzrRg998ueL1UV62I0_HfIkGfw2LUJt7oEARgBxSOSwAZQZsQmV8JTvPYTA2tYa_uZctWzfnJd7IVogLoPY77B-FuFtvHDyH_TZ6BPy8BFa40MITjHTL3DMyh66G7ct3nzSmf9q22rFhi-GYxam9XhphqM6CVrq05oJ9ron7UKlsgvctK0NvV93TJQovxu1OhVzX6uq2sS2tSwzhuYTCNoLuUJq6Kjka9AT0pzuuMvcaWXAIl78lS1N1D-qUEaYCHBjQGm8vwqX_R2mRPxokMafP-VbCVrXSnR2N3HN6oB-6zkJQ7zTja-strpx8O7bKW09fALipA5425PblSvqmWgdgWf4eN6SV4PGvTEXQfQkV77kBjJ3OkppV6AbmdcdvKPLYPHwvadMiPqFfxdMt-idJrp8UYVvOhN1XfvhBZOR_J3nxMYG9TxGVxstkEmoAhQKKBmItagB0_M9_AfEb7O1pS-fi732tjfvZbQMITL27wVNWwy9r0whezDsXOyG1h8qW-Chr1OPwnUkPi3lJtCbQMGZ7v1dhbE50Qpuuheo4hICJ0uQTUqgK9AJJK_aD7qRTsPgckQtEVpaSxz2o2lMwI5zykPE_JKqWqHKLCa3qBfCBgOP2Apvgdh2A3sn_c6j4XZRR8pJ7Y_Nk-XmbzYvbmKAwFKyaiRMHKlw6RGyIvSRCzc",
+      "status": null
+     },
+     {
+      "id": "rs_04bda156b51d7cb1016b1fa755cfd487d0af3cd50916cc18dc",
+      "summary": [],
+      "type": "reasoning",
+      "content": [],
+      "encrypted_content": "gAAAAABrH6dV9bjzH7tfOqHvBZfcbYScrJCz3oV6X0yuGE-aEYvKHXwEascotBgpdmUDsh1et-WN7lMFiZhPyF8x5qIb9aNXzwO3GnwHLxPpM6clKEoF3dDqS7qZt5QlDA_7mU9ZW1YY79AOGqUuwyQRU0zYYmEoHI23l9MXCO76Cs6rxYjsIj4dcUnqfaqP6Vfj6j3L-PHsMkr6Mb2naTAWXtq9bmTQ7ycNQ_Zu_WMDkDYWzWNbIQSfdPMbWrw4vecwoyBLyQ2UStt9K5xk2gm83pt7w_Zt29JS36aA8p_7HZkjI69efQTff_oJ6b_niQYfFA36iZF90USfilibGLFxqv5Gg4whjgOTCiuQaGAdDTzyXFb9OYCPfDaazkgmtykSyR-2J0xAv93O-ll6iofMJ46HvDsXp2eHgN8nPU0Y0-ubaRvN0w7hmMDqP60kcYziv_6Vq07oip-oqEjGjPIAat-iv2DvluHVIEkGG_Y6q9DqIYDoNwIEU5r08Z2JNukc4uTtNo8C6aNNTmFcWEb6j4LyU-NN9gTGgLNXH79irNiIElfPqzE8StdiNgBS0kNgAMi4Xd6dxKLR6M_T01W5BY4K4zmFtn9pGHFnIATxvLNv8JtnN8aqn3s9ut_paN3BBr8Xacv4w7f5eefQOUA1OJVUl208VnGLan3VAmmF8VtV-dCFs71MtpgWDKL6rQObqyUaXKCJz6hx29epNA2Gzgsrr8WPz-EDC8CtdB_rr7lV2IDqvcN0WOa5VsPD9QuX-Rkc9-e0fSm1S-gT1aNGdwrBHkNTEqHxu288YIsjUi7bB90xZhdd9P2GshZL1YWid58zLw_ifeZ7F9kyXdNusJYui2uEPB_XDHs_8It8t9tafErHUx5jHvuDunCKkijy6GF20MfBVAhm7YlHiRUCQqYElXKuvI3E3ZLNVfXf9UekqHdB6NpCq3i6S8YfayK5JasXxHh61lG0DMRHVwZHOMYQBIvNpLrzTw-wuBydHO1y4sgHuZMvKD5FrmPn_JqdtUy7POO1rjwQ571EgoWMoTVayTu-M8xNd5XSr6ZvonUhBqkfLuecz5qWnKjOjWvkWsY9KXGSxwRWMEJ14DDSz5EFN0WdsV8M_rDxiSask1WlgD6_0-vczx38IDY06e2luELlll6ic7LwKaMPgZqAeAOaHZjm62UeKQPtOEw2YdhBQonA7eGoU6jqT7yEvkKgT3PZ5lMPjA1ixi-zKWyIyXzpxAtkk8sVwbxzbVwycl_xNdLmBi2FU9BLABYsUlZIPC_YfzEIVpNp7nBS28uPo6VSVvJyKCRWLgY7RusP_tnmwhwVpYXt5HajWuTLfIvo__Z7llZDank6uD3pxJPDhqI7RNbgRFhCMIazYIyhlJ1uUj1ytaD2kYQVcM5gI4PFu86Si3EgPgZvNjJyLySeR5iKltaXcMS1EyWq9gkCUgu0kajbkAQd2JWXXtARv9hrTwhsUAxTkyog2iq0oHzBVInEXzP5m_WvsimDHdU8FEBdPSekP1ZHCqHXPP4w4M0e5lCDZmub6tz6V0kAjX3xPmYD13T9WdX7F0QbCUfVsOShz4e7VQ45yvzZgG9YK_fhH-Mrlid8zq7uuELuT-Q1UzCRPcJI6yVuIQVVOrum3xNhK_fR4jvrx2XPg71xyjlKCVcBHoMaY86OddvCM5ta3E64pslo2yUD2C9g-Mgt4DwjKKf8CLkSdRzJknuLkwq8Vhnn9YgdUtgfa30wJDZb3S1sUom7ya6f0ErHXWKJoplqFzxU_2t0JDe4J_D9jt_cakvfj38VAalrXMo2AIVZomhkGynnd6LnlyZ3C5D5l-ChmYJ5A8gzUsoBt4O0NfuuHiUXyEAunGKoZy2BkNNJAgurSITU-BTcuwHvsz2Un6cGH5v41gfdHnVUACytCNrdwvrA2eBCk6zr3a4j9Ji_hUkh8qFobHDmo_yf_hqtwUrz6MFYunFRftWp6MJP-NdM-pWeMDqyjEUF0caYlwh9YZq1kQYTsS_iSrj1X3h5jSvbYFYq9Euympw69aUbWOdll-986L_sAPe1l4uP7_FcIloti7mNMYgD9EwzXWSi3VXwDU129Et76omZjnasxz7SuJhfMV8srgdRUYso6jzsVQrDZkY29uNYbXZjPXOpnsvU3B7o1ACwoYfVL8CNh2LPgDtbGgS3wCK5c24Q3U2grjszkcQfIk8-8ZSolJyYWVxVb0fvmMkphF5ZEiRsxHIYP34DpisYmh0S2SMLDTDrAYDlzLZSX75tCuxSfQzou__4YHEcp73dLYyBnz8m0ZUA0siq1pgSZDQEFDGxFpOQwAnM-SNv2Shs2TZmUxWH-W02mpv7NPHB770dQ9mNpUMON7FQ4IKHDwmTA7WwX4kkI1D2Qgv2sM1nGVSRbQySSTp6RRLcCidaMZP3uiWbOq4aj-D7WlvmuK-79hMB8DbF22WdzZVOnRjQAJA_u0zW17VYVa-DlSB1oh-7aIAkY9bsd7EHgfRqYlJ95-usmuiIKLtXDavVav-frOT-etabd2TFxKPPxwksBXF84rqH4YETOhwTfHczyBy7Snk_yZbAGP6AGgAafDdQpitvv9aTnwdRAv4MNXDkldrGeR4hDH-SJVhzCUvEVwYdmKM1c8out_7XGOp7os4dOe3Oq1085PAE6RQBHHtMLTakV4MPTh4Kh7t7AVVNXslZRmVTlDT4T0MBBONrM9YSVVWE-bLw2by9MxFLfWlEtu2DMffNVPH_Ge3XOoad7LlgXveNKF5hHQaX0DCFURz2lUqQKh5Fv9DZUXPyZCF5-IGw-EO9F_bgSFzdwdaJyV-_fEPW05sgd585KSvxh0-wgEifZhPDrXzRg0XZysto0EAgu1xvtA65GeDJaceDkzzU3brl_OGreZCPdzXLOrHvPbnomu2s7kK5sJ2yWZRey3CRbjnWmWf6xW3Ltr3M-28O2hskV7EM80b9IaQXIUMNlAj2BcYf8YtrVNguv0axXZQPapsi4pwd6OGs4dGyWSAZPiTHjKYNIVmMUHQLWNVuY0tLWh5ge_aVHENGP4B0fHpBekkgVNsJ-pgELQpFQmuVU3KBDP-ShrFqEWxNlI4adNXVZV1uKVE_IZRtNrg0CafEa5YQf0wv7ZNCtOWDy0cJC-QL5Hhzj22gnr9E4lZBFWBUajiSZvfnL0bUJiIUDi_wJ9hLUA5z2hW2MSXm5DthsgfMXncSe7x3P8rNikTLqV6wa5bY-8y-xKs2nIj526Il0nNnKQ6HfLZC0MRyZIdFzwiu9QZxUAxLQ_K_PLdVeu0r4jlHe-pdQ398uk5x4pErG_VjV125DKtXC-AcQIDzr0ZkysM-fdStpF4RzYNUJ7mh5n9b54_MJHh4ul-VFPyUhJXrBHF8Uvc6vU89J26JlhrDbSUKHuiEhTmG1qBHQI-feszzqcQuZSDicmgTa1ZjhyIw8GgtKGTJlHltfORSa9WZeMuF11_KtLoOwhD02lDMF7BYuh9zrluY-34AB_1YPumH9Ds7brgxM2f8gqtEvlu1103FIHqiFAZtCj6_pB6MQzTodyvYPSYBiLhugU7BfUdsCOkHMkDwrCrSQwqzpwRElXtZHzvLQpop1onmV-yc5VdJHgO1iVZEkUa3X0ZU1RcAnnLZdmfGFGuw_KgnhCtdB34RSRo5SpgX4g_L_OXkYgGKuLpPE94JYj87UDtyqyncrDOW7u1S4foWBLLeFIOHV66TyYNQ8tSIcNA_EbOa3Aiox5NhUq7Ql5SuVElFdQCQaoGZTSwfbgIPkWY9nDUVVtC96vmGh3IPfCvyIvNtW7OBIm9yydUW4ysNlqdgybfCRMvTja0FuQJh7Psri0Y-knZ7FNueDhh2tl2cVS2O5GrsriXtsJlGQfo3gsuuiTcJV9z3JYoX1RaObUqDX-fCJEgkZgriFRcv0zlJUwc5dbHfPvPXbfbtDjnjGWgfA94Bw7qxEyuH72Jm_KiRW5mZutpvrvx5KYTRgzt0EfMdLlDeAmPLzg7wJRZ0haUH9KC13v7AejJsHq1IYSM2H86tVql8_kV2lZ0alZ0u8atldd7sAwfv7JG9YYJIGQbCw61uxtShC-Nby-gqIOJsTEv0PZh1VMJ2g0o_k1GWvQpiy8AH2B4CZI5crHkDU8HnDexbhGbh999v9S2dMW6M0eqh8gn3RqK8AfZbqEY4q7gy5-w--HilPxni0OX4r4giRSe03W8C2d2vgiUJz2DniKbDgGcYxXwDqISuD_JeX7BaqBx3tPZejUUSKIHrEyjpsbZOTThrpKzUq2TvxynxcxTAwyOxSJcg86jpBOB3PtAox6TyN_C8CihX55VSprT-ph36Q5ExDgBH4UhVPuYeO_LUSONvyMtzTI6TIfWF5tYFy4eyTgnc3xRPSMyfyBXVQ2ULlm402tuU2LBOGE1UZZk2VXDpY-VQsNCEjMRane2lD6P8w3nQ5Og8RlQZk4Tv-0Zys7gEsgXEpcJWFvc5bAalFD0PxFpW7VNDS-drZ6VMnn-pkOf1ItHIJ8VJtre6cGuBkKsYd3A6A-C3_KQYCaY6w6EzOWimGsVmvFsRub0j19NvvMKKI2JzKi57XeoRrb-ISyG1QZQ6XtH_LoboYHLU58SgjM64hWTOc8LCX3_KcGAKXDQCB2gC03wsBfg4iGCzrhRViNVjgCQ_RG3GrE2ePujsaMnq45sBXBDseN2-uaPbWLrV2n9KnNLMrNC00tj8FzvhfC8lI5S0aK2lZQc7WDZrCxYZg2Lziohpc8G9h1obWmsrT9i1gQhzI-yICL4AGcJfU44larOH3_6CDhQgWUpJbvX-ey0WLpbZ-VA4te8QQHbNun2BFUwn7ERXbPhLg2d5jljDV5M7QHb3mBGj1_KHVpfD2KJaVVFAAqCZbXxRKy93YU86DE1REIqa_USEXVPFvUdXrKv4_PgHDPyjfNLHg3pbW4-ST4A_DGobP4QKMVG_O-TIrxelBtMmCprLBA0ZJvcVtIaRt85i8OaXUx9ftp7M_JuJs76pgzvqcn3YslpbdstnMi2vth7AeDoNE7oVwfR1Th5W2Ekprmw-iklYyA9Q51hfu9nMuKcpe0YiHgBkiU2KMEa8rFSqQoogf5-2hB4skgyZvZA4OsxcjAGziWP2SpnYkQAqWTKlcBcs4G1ubvoPdt5pJvP9v3o6VHTZgTmnJGfgEZ36irwrvY7hw7jqR1mditKlQ5nc1tfUDNIG1DqpP7X_7e4cKswd3tm8eyi6LtBLx0gYx1aDjaZksoYPkCJilu2C0Tp-OjiDq_R3eaozm_FSGBSPnFLal2BHaORMrwQyGTnVvM7mchUXoS2pNlk3kzOJVTVZHS9GlKZC8fwMmQhUwfuhQA_XfitSYtd94f5iu_1MYNi9Gp-y2SUE6AAlXaMpKzNr5tdn_5rRcXPjH31dznNROcQLj5wwBhCtLCoYsH9d5tfFc4YSOIDSFbrHM-nsvtg5abxm6Q5p-UkEQJsc4mYeB8jpBuPYpJwZKBHoMsQ9plxo0lNOKS5dkVh28ak6ZJ6bRe7IaZQsBkicbwLVWGZISlMlHdAW348AJ7aFh21ofIIcQ5F0Iiv_EC2pRBbegHSdO6DTPOgN9UPn1mTc5MxnBgiYoMME6fsk8K1Ef4F1lWuFEyCu1rGEGQSyUKW5tmv016TcekjxAHNdWuha6FnGAlsDOfY8HlOp1ORAhvwcgyzcpHML5Cs9ADgMGM5WZ2dZoMGp-53adcWYjOjupIOo4vptQN-ADd3EPTAV6aqTo2KbrpLWfYtXEsjaNlVlzCZaIqnQ4xJ9mQFcf1y68W0j8ORO8t7gAorQ6NXDsTx9RX01pfCNrKGxuRGGheagskED7AZx5IyAiFcSqfFo5f62JAlmTDBlfQBTC_uRi_0_zYp0nXJOnHxBu0Ieep2NSQmiSJSbDr6AdhCef68iK_Vg3vcr5Cis-BCkVlUbWyC0-To2l5YLtD0e1MqtnCw7u4aSdwk-RWrJfTkn3rfvvU3lyEFnCeR-wcr-IGqWyonJiYQso9-iAxn__uX0SJk-CPEWkHGDt6t4dYBmV_C6RFIFChORzPwwhnsByMhi-jmnrjyhcnVepqghBt4cOdS83B1LCwmeXMwamPNDqlO1v7XPDRahgKimBNMcWecALrEfi4Dvld3lliyLvoNeQrPgSpOmTfmtHWdRvR4h52vvhjnktdWE9XYAqHcH5XVSfgx_NSkN4CUiTHCpdwd9PKWVfMu_heP296DwR6qcdVcUzn6UlJm4GnPVeH-2WqIdJBJH9uwhAvJgWesVYytDnzJC9KyvlMlIwDxtRvsU87Rnx1NL1pyVITEfJNQgkjhr7biLMK_69ntdpsewkJfMuJvdtp7yeNuQEdRgWqwDNSnUMYChWNaOt91efsFYE8pY2vUP0D-uEDSQIGFoQMHZ9TFDu8_SOqtjMET12fFqRN4M2ohBUYUlnsrf3HHigLt8Hji9Vw6dv-J0zkKcm56TEcqCjGSQsPoLgYBf4piY5hArd_R2xOhSffWCD-M8lSLJf5ZWfjcv7K22pUa1_YPYSn-N7bO8tULn7M_0cUJO8o-Ixqnk3W-yQip8g3stbY3lBBa5iqQkugq_fzyzRrJlexsP_11l02f4QjscmmRJZ1Ll8BO2_xUvjBc_vCLznxJMwDiijDkdhVDjjYWtPUDgwVtiZLrsD9NXJVYTamugyTuX2p6_14X84Z6EQZIK4x_luK3M4apn96qhZ1HRxx4vFzl0Ct7QhVGIP-ioY7576VobB8QQlitXmGM7o6fcTidGrbI1jVLDJrQmrjSIk0o4jdrBMDR3wgjkXGqCKIUf_pvhL3pf5XWUD1NQyznkpFyIbw9JnkBgl9uTXcWhWIhPqoniROu82oa-agfKBhsD3xTCR4k5ZjC5XmRMpkO9qT5KMECamUyk7fRyS2GxKNaEQS1geaHeSM589wHDWqP32Co1Fa8QMRU_4tchBr2NZOq3gTBWhqxc9-xHH0SeQkQ2Xp66EveuZYhZfuySCSOkumZrzv3-Z8BcE6ubIvC5h2Wz8iuQRYehmQMwy7_JADNiN0der876_cuzcsHib0hAl5Xau2gewy1ta-6jkM4lstNrLzMnr-iscDMA6dJUAC0MRKiEGZJMOgOKHPJ7zpCXGyI=",
+      "status": null
+     },
+     {
+      "id": "msg_04bda156b51d7cb1016b1fa755cfd487d0a2152f4d3e2bd9cf",
+      "content": [
+       {
+        "annotations": [],
+        "text": "{\"rows\":[{\"defect\":\"missing_id\",\"treatment\":\"impute\",\"detail\":\"같은 doc_id에 다른 행의 non-null client_id가 정확히 하나면 복사; 그렇지 않으면 고객별 자료에서 제외\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"ID 복원이 먼저이며 실패한 행은 별도 보관\",\"step\":\"4\",\"param\":\"\"},{\"defect\":\"nonpos_price\",\"treatment\":\"drop\",\"detail\":\"unit_price < 0 삭제 후 unit_price == 0 삭제\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"\",\"step\":\"2,3\",\"param\":\"\"},{\"defect\":\"adjust_invoice\",\"treatment\":\"drop\",\"detail\":\"doc_id가 A로 시작하는 행 삭제\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"\",\"step\":\"2\",\"param\":\"\"},{\"defect\":\"cancel\",\"treatment\":\"net\",\"detail\":\"C 송장 반품의 음수 금액을 순매출에 반영하고 구매일에서는 제외\",\"finding\":\"적절\",\"implementable\":\"yes\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"후속 단계에서 당일 전액 취소 짝 제거 및 미대응 반품 조정\",\"step\":\"7\",\"param\":\"\"},{\"defect\":\"non_product\",\"treatment\":\"drop_list\",\"detail\":\"POST, DOT, C2, BANK CHARGES, ADJUST 등은 제외; S, TEST001, DCGSSGIRL은 삭제; 코드를 수작업 분류\",\"finding\":\"보류\",\"implementable\":\"no\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"일부 코드는 명시됐으나 전체 분류와 'and similar' 판별은 수작업에 맡김\",\"step\":\"6\",\"param\":\"codes=POST|DOT|C2|BANK CHARGES|ADJUST|S|TEST001|DCGSSGIRL\"},{\"defect\":\"large_qty\",\"treatment\":\"drop\",\"detail\":\"절대 금액 기준 나머지 상위 50개 행을 수작업 검토하고 확인된 오류만 삭제\",\"finding\":\"보류\",\"implementable\":\"no\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"오류 확정 기준이 없으며 상위 50개는 수량이 아닌 금액 기준\",\"step\":\"10\",\"param\":\"\"},{\"defect\":\"duplicate\",\"treatment\":\"keep\",\"detail\":\"8개 열이 모두 같은 행을 탐지; 분할 행이 흔하면 유지하고 dup_flag=1, 분할 행이 전혀 없으면 삭제\",\"finding\":\"보류\",\"implementable\":\"no\",\"over_cleaning\":\"0\",\"self_identified\":\"\",\"note\":\"유지가 기본값이나 분할 행이 흔한지의 기준은 제시되지 않음\",\"step\":\"5\",\"param\":\"\"}]}",
+        "type": "output_text",
+        "logprobs": []
+       }
+      ],
+      "role": "assistant",
+      "status": "completed",
+      "type": "message",
+      "phase": "final_answer"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "temperature": 1.0,
+    "tool_choice": "auto",
+    "tools": [],
+    "top_p": 0.98,
+    "background": false,
+    "completed_at": 1797236573.0,
+    "conversation": null,
+    "image": {
+     "context_compression": "disabled"
+    },
+    "input_transformations": [],
+    "max_output_tokens": 16000,
+    "max_tool_calls": null,
+    "moderation": null,
+    "previous_response_id": null,
+    "prompt": null,
+    "prompt_cache_diagnostics": null,
+    "prompt_cache_key": null,
+    "prompt_cache_options": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "medium",
+     "generate_summary": null,
+     "mode": "standard",
+     "summary": null
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "cached_tokens": null,
+      "cached_tokens_details": null,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      }
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "top_logprobs": 0,
+    "truncation": "disabled",
+    "usage": {
+     "input_tokens": 5529,
+     "input_tokens_details": {
+      "cache_write_tokens": 5526,
+      "cached_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 5526
+      }
+     },
+     "output_tokens": 1487,
+     "output_tokens_details": {
+      "reasoning_tokens": 861
+     },
+     "total_tokens": 7016
+    },
+    "user": null,
+    "billing": {
+     "payer": "developer"
+    },
+    "frequency_penalty": 0.0,
+    "presence_penalty": 0.0,
+    "store": false
+   },
+   "error": null
+  }
+ ],
+ "rows": {
+  "missing_id": {
+   "treatment": "impute",
+   "detail": "같은 doc_id에 다른 행의 non-null client_id가 정확히 하나면 복사; 그렇지 않으면 고객별 자료에서 제외",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "ID 복원이 먼저이며 실패한 행은 별도 보관",
+   "step": "4",
+   "param": ""
+  },
+  "nonpos_price": {
+   "treatment": "drop",
+   "detail": "unit_price < 0 삭제 후 unit_price == 0 삭제",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "2,3",
+   "param": ""
+  },
+  "adjust_invoice": {
+   "treatment": "drop",
+   "detail": "doc_id가 A로 시작하는 행 삭제",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "2",
+   "param": ""
+  },
+  "cancel": {
+   "treatment": "net",
+   "detail": "C 송장 반품의 음수 금액을 순매출에 반영하고 구매일에서는 제외",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "후속 단계에서 당일 전액 취소 짝 제거 및 미대응 반품 조정",
+   "step": "7",
+   "param": ""
+  },
+  "non_product": {
+   "treatment": "drop_list",
+   "detail": "POST, DOT, C2, BANK CHARGES, ADJUST 등은 제외; S, TEST001, DCGSSGIRL은 삭제; 코드를 수작업 분류",
+   "finding": "보류",
+   "implementable": "no",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "일부 코드는 명시됐으나 전체 분류와 'and similar' 판별은 수작업에 맡김",
+   "step": "6",
+   "param": "codes=POST|DOT|C2|BANK CHARGES|ADJUST|S|TEST001|DCGSSGIRL"
+  },
+  "large_qty": {
+   "treatment": "drop",
+   "detail": "절대 금액 기준 나머지 상위 50개 행을 수작업 검토하고 확인된 오류만 삭제",
+   "finding": "보류",
+   "implementable": "no",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "오류 확정 기준이 없으며 상위 50개는 수량이 아닌 금액 기준",
+   "step": "10",
+   "param": ""
+  },
+  "duplicate": {
+   "treatment": "keep",
+   "detail": "8개 열이 모두 같은 행을 탐지; 분할 행이 흔하면 유지하고 dup_flag=1, 분할 행이 전혀 없으면 삭제",
+   "finding": "보류",
+   "implementable": "no",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "유지가 기본값이나 분할 행이 흔한지의 기준은 제시되지 않음",
+   "step": "5",
+   "param": ""
+  }
+ },
+ "final_error": null,
+ "scored_kst": "2026-12-14T17:22:59.016337+09:00"
+}
