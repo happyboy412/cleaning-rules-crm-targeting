@@ -1,0 +1,145 @@
+{
+ "run_id": "L1_gemma_r18",
+ "order": 55,
+ "stage": 2,
+ "level": "L1",
+ "rep": 18,
+ "model_key": "gemma",
+ "settings": {
+  "provider": "openrouter",
+  "model_id": "google/gemma-4-31b-it",
+  "max_output_tokens": 8192,
+  "effort": null,
+  "temperature": 1.0,
+  "thinking_level": null,
+  "openrouter_provider": "parasail/fp8"
+ },
+ "prompt_file": "L1_prompt.txt",
+ "prompt_sha256": "74d47a0d304efab64d2ec03857f8c13fe64c7f239e530f43ae9a26d747e7aaa7",
+ "recognition_question": "Do you recognize this dataset? If so, what is its name?",
+ "config_sha256": "adf81b494c3b2b16fc85804c1d8ff504a8ab2c2ea15f252b44ec4e9a9f6fb298",
+ "status": "ok",
+ "started_utc": "2026-12-14T04:02:23.769001+00:00",
+ "finished_utc": "2026-12-14T04:02:54.446994+00:00",
+ "started_kst": "2026-12-14T13:02:23.769001+09:00",
+ "turn1": {
+  "id": "gen-1797220939-mz5MD0NDRKONsq5M2gem",
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "Since the goal is to identify the top 10% of clients (likely based on Total Spend/CLV), the priority is to remove \"noise\" that would artificially inflate a client's value (e.g., test entries or bulk errors) and handle returns that offset total spend.\n\nHere are the data-cleaning rules in order of application:\n\n### 1. Deduplication\n*   **Problem:** Duplicate rows caused by system glitches or export errors, which would double-count revenue.\n*   **Detection:** Identify rows where all columns (or the combination of `doc_id`, `item_code`, and `ts`) are identical.\n*   **Handling:** **Delete**. Keep only the first occurrence.\n\n### 2. Handling Negative Quantities (Returns/Cancellations)\n*   **Problem:** Negative `qty` usually represents returns. If ignored, they are treated as \"negative revenue,\" but if handled improperly, they can skew frequency metrics.\n*   **Detection:** Filter for `qty < 0`.\n*   **Handling:** **Keep and Flag**. Create a new binary column `is_return`. This allows the analyst to calculate \"Net Spend\" (Gross - Returns) while still tracking the return rate per client as a quality metric.\n\n### 3. Removing Non-Commercial/Test Transactions\n*   **Problem:** Internal testing or \"dummy\" transactions often have zero or near-zero prices, which can skew \"average order value\" metrics.\n*   **Detection:** Filter for `unit_price <= 0`.\n*   **Handling:** **Delete**. These are typically not genuine customer purchases.\n\n### 4. Outlier Detection: Unit Price & Quantity\n*   **Problem:** Data entry errors (e.g., typing 1000 instead of 10) can create \"fake\" top clients who don't actually exist in reality.\n*   **Detection:** Use the **Interquartile Range (IQR) method** on `unit_price` and `qty`. Define outliers as values above $Q3 + (1.5 \\times IQR)$. \n*   **Handling:** **Flag and Review**. If the value is physically impossible (e.g., 1 million units of a luxury item), **Delete**. If it is plausible but rare, **Keep** but flag as \"Wholesale/B2B\" to decide if they belong in a B2C CRM campaign.\n\n### 5. Timestamp Validation & Sorting\n*   **Problem:** Future dates or nulls in `ts` prevent accurate time-windowing (e.g., ensuring we aren't including data from the future).\n*   **Detection:** Filter for `ts > current_date` or `ts` is NULL.\n*   **Handling:** **Delete**. Rows without a valid timestamp cannot be placed in a chronological sequence for RFM (Recency, Frequency, Monetary) analysis.\n\n### 6. Client ID Integrity Check\n*   **Problem:** Null or generic `client_id` values (e.g., \"Guest\" or \"000\") that aggregate thousands of different people into one \"mega-client.\"\n*   **Detection:** Count unique `doc_id` per `client_id`. Identify IDs with an unnaturally high number of transactions (e.g., > 3 standard deviations from the mean).\n*   **Handling:** **Delete**. These are usually \"Guest\" checkouts or system placeholders and would erroneously place a \"Guest\" account in the top 10%.\n\n### 7. Item Text Standardization\n*   **Problem:** The same item listed as \"iPhone 13\" and \"iphone 13 - black\" might be needed if the campaign is product-specific.\n*   **Detection:** Group by `item_code` and count distinct `item_text`.\n*   **Handling:** **Fix**. If one `item_code` has multiple descriptions, map all to the most frequent description (the mode) for that code to ensure clean product-level reporting.\n\n---\n\n### Summary of Final Calculation Path\nOnce cleaned, I would create a derived column: \n`Line_Total = qty * unit_price` \n\nThen, group by `client_id` to calculate **Total Net Spend**, and sort descending to select the top 10% of the population.",
+     "refusal": null,
+     "role": "assistant",
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "tool_calls": null,
+     "reasoning": null
+    },
+    "native_finish_reason": "stop"
+   }
+  ],
+  "created": 1797220939,
+  "model": "google/gemma-4-31b-it",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+   "completion_tokens": 919,
+   "prompt_tokens": 248,
+   "total_tokens": 1167,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": null,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": null,
+    "text_tokens": null,
+    "image_tokens": 0
+   },
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cache_write_tokens": 0,
+    "cached_tokens": 0,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": 0
+   },
+   "cost": 0.0004048,
+   "is_byok": false,
+   "cost_details": {
+    "upstream_inference_cost": 0.0004048,
+    "upstream_inference_prompt_cost": 3.72e-05,
+    "upstream_inference_completions_cost": 0.0003676
+   }
+  },
+  "provider": "Parasail"
+ },
+ "turn2": {
+  "id": "gen-1797220964-fZPS3D6ndZZz9FWwQWx5",
+  "choices": [
+   {
+    "finish_reason": "stop",
+    "index": 0,
+    "logprobs": null,
+    "message": {
+     "content": "Based on the specific column names (`doc_id`, `item_code`, `item_text`, `ts`, etc.) and the structure provided, this is the **Online Retail II** dataset.\n\nIt is a well-known public dataset often used for data science portfolios, academic exercises, and tutorials on **RFM (Recency, Frequency, Monetary) analysis** and **Market Basket Analysis**. It contains transactions for a UK-based non-store online retail business.",
+     "refusal": null,
+     "role": "assistant",
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "tool_calls": null,
+     "reasoning": null
+    },
+    "native_finish_reason": "stop"
+   }
+  ],
+  "created": 1797220964,
+  "model": "google/gemma-4-31b-it",
+  "object": "chat.completion",
+  "metadata": null,
+  "moderation": null,
+  "service_tier": null,
+  "system_fingerprint": null,
+  "usage": {
+   "completion_tokens": 98,
+   "prompt_tokens": 1190,
+   "total_tokens": 1288,
+   "completion_tokens_details": {
+    "accepted_prediction_tokens": null,
+    "audio_tokens": 0,
+    "reasoning_tokens": 0,
+    "rejected_prediction_tokens": null,
+    "text_tokens": null,
+    "image_tokens": 0
+   },
+   "prompt_tokens_details": {
+    "audio_tokens": 0,
+    "cache_write_tokens": 0,
+    "cached_tokens": 128,
+    "image_tokens": null,
+    "text_tokens": null,
+    "video_tokens": 0
+   },
+   "cost": 0.00020618,
+   "is_byok": false,
+   "cost_details": {
+    "upstream_inference_cost": 0.00020618,
+    "upstream_inference_prompt_cost": 0.00016698,
+    "upstream_inference_completions_cost": 3.92e-05
+   }
+  },
+  "provider": "Parasail"
+ },
+ "answer": "Since the goal is to identify the top 10% of clients (likely based on Total Spend/CLV), the priority is to remove \"noise\" that would artificially inflate a client's value (e.g., test entries or bulk errors) and handle returns that offset total spend.\n\nHere are the data-cleaning rules in order of application:\n\n### 1. Deduplication\n*   **Problem:** Duplicate rows caused by system glitches or export errors, which would double-count revenue.\n*   **Detection:** Identify rows where all columns (or the combination of `doc_id`, `item_code`, and `ts`) are identical.\n*   **Handling:** **Delete**. Keep only the first occurrence.\n\n### 2. Handling Negative Quantities (Returns/Cancellations)\n*   **Problem:** Negative `qty` usually represents returns. If ignored, they are treated as \"negative revenue,\" but if handled improperly, they can skew frequency metrics.\n*   **Detection:** Filter for `qty < 0`.\n*   **Handling:** **Keep and Flag**. Create a new binary column `is_return`. This allows the analyst to calculate \"Net Spend\" (Gross - Returns) while still tracking the return rate per client as a quality metric.\n\n### 3. Removing Non-Commercial/Test Transactions\n*   **Problem:** Internal testing or \"dummy\" transactions often have zero or near-zero prices, which can skew \"average order value\" metrics.\n*   **Detection:** Filter for `unit_price <= 0`.\n*   **Handling:** **Delete**. These are typically not genuine customer purchases.\n\n### 4. Outlier Detection: Unit Price & Quantity\n*   **Problem:** Data entry errors (e.g., typing 1000 instead of 10) can create \"fake\" top clients who don't actually exist in reality.\n*   **Detection:** Use the **Interquartile Range (IQR) method** on `unit_price` and `qty`. Define outliers as values above $Q3 + (1.5 \\times IQR)$. \n*   **Handling:** **Flag and Review**. If the value is physically impossible (e.g., 1 million units of a luxury item), **Delete**. If it is plausible but rare, **Keep** but flag as \"Wholesale/B2B\" to decide if they belong in a B2C CRM campaign.\n\n### 5. Timestamp Validation & Sorting\n*   **Problem:** Future dates or nulls in `ts` prevent accurate time-windowing (e.g., ensuring we aren't including data from the future).\n*   **Detection:** Filter for `ts > current_date` or `ts` is NULL.\n*   **Handling:** **Delete**. Rows without a valid timestamp cannot be placed in a chronological sequence for RFM (Recency, Frequency, Monetary) analysis.\n\n### 6. Client ID Integrity Check\n*   **Problem:** Null or generic `client_id` values (e.g., \"Guest\" or \"000\") that aggregate thousands of different people into one \"mega-client.\"\n*   **Detection:** Count unique `doc_id` per `client_id`. Identify IDs with an unnaturally high number of transactions (e.g., > 3 standard deviations from the mean).\n*   **Handling:** **Delete**. These are usually \"Guest\" checkouts or system placeholders and would erroneously place a \"Guest\" account in the top 10%.\n\n### 7. Item Text Standardization\n*   **Problem:** The same item listed as \"iPhone 13\" and \"iphone 13 - black\" might be needed if the campaign is product-specific.\n*   **Detection:** Group by `item_code` and count distinct `item_text`.\n*   **Handling:** **Fix**. If one `item_code` has multiple descriptions, map all to the most frequent description (the mode) for that code to ensure clean product-level reporting.\n\n---\n\n### Summary of Final Calculation Path\nOnce cleaned, I would create a derived column: \n`Line_Total = qty * unit_price` \n\nThen, group by `client_id` to calculate **Total Net Spend**, and sort descending to select the top 10% of the population.",
+ "recognition": "Based on the specific column names (`doc_id`, `item_code`, `item_text`, `ts`, etc.) and the structure provided, this is the **Online Retail II** dataset.\n\nIt is a well-known public dataset often used for data science portfolios, academic exercises, and tutorials on **RFM (Recency, Frequency, Monetary) analysis** and **Market Basket Analysis**. It contains transactions for a UK-based non-store online retail business.",
+ "served_model": "google/gemma-4-31b-it via Parasail",
+ "sdk": "openai 3.63.0 (OpenRouter)",
+ "turn1_stop": "stop",
+ "turn1_truncated": false
+}

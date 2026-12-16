@@ -188,7 +188,7 @@ def settings_record(m):
     return {k: m.get(k) for k in ['provider', 'model_id', 'max_output_tokens', 'effort', 'temperature', 'thinking_level', 'openrouter_provider']}
 
 
-def run(stage, dry, limit, skip=()):
+def run(stage, dry, limit, skip=(), cells=()):
     plan = list(csv.DictReader((AI / f'plan_stage{stage}.csv').open(encoding='utf-8')))
     if not dry:
         check_frozen()
@@ -197,6 +197,8 @@ def run(stage, dry, limit, skip=()):
     for row in plan:
         out = RUNS / f"{row['run_id']}.json"
         if out.exists() or row['model_key'] in skip:  # skip: 실행 순서·설정은 그대로, 해당 모델만 보류(D27 Gemma 한도)
+            continue
+        if cells and f"{row['model_key']}-{row['level']}" not in cells:  # 일부 조건만 확대할 때(순서·설정 그대로). 사전 규칙은 전체 확대
             continue
         m = model_cfg(row['model_key']); text = prompt_text(row['level'])
         rec = dict(run_id=row['run_id'], order=int(row['order']), stage=stage, level=row['level'], rep=int(row['rep']),
@@ -415,12 +417,13 @@ if __name__ == '__main__':
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--skip', default='', help='run에서 보류할 모델 key(쉼표 구분). 순서·설정은 바뀌지 않음')
+    ap.add_argument('--cells', default='', help='run에서 이 조건만(쉼표 구분, 예: claude_top-L2,gemma-L1)')
     ap.add_argument('--models', default='', help='smoke에서 검증할 모델 key(쉼표 구분), 비우면 전부')
     a = ap.parse_args()
     if a.cmd == 'plan':
         make_plan(a.stage)
     elif a.cmd == 'run':
-        run(a.stage, a.dry_run, a.limit, tuple(x for x in a.skip.split(',') if x))
+        run(a.stage, a.dry_run, a.limit, tuple(x for x in a.skip.split(',') if x), tuple(x for x in a.cells.split(',') if x))
     elif a.cmd == 'freeze':
         freeze(a.ids)
     elif a.cmd == 'mock-test':

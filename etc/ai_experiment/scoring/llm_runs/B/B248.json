@@ -1,0 +1,169 @@
+{
+ "code": "B248",
+ "level": "L1",
+ "scorer": "B",
+ "settings": {
+  "provider": "openrouter",
+  "model_id": "deepseek/deepseek-v4-pro-0813",
+  "openrouter_provider": "alibaba",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_output_tokens": 32000
+ },
+ "guide_file": "채점기준서_v1.md",
+ "tries": [
+  {
+   "attempt": 1,
+   "started_utc": "2026-12-14T08:52:08.268114+00:00",
+   "served_model": "deepseek/deepseek-v4-pro-0813 via Alibaba",
+   "raw": "{\"rows\": [{\"defect\": \"missing_id\", \"treatment\": \"drop\", \"detail\": \"NULL or empty strings in client_id, unit_price, and qty\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"2\", \"param\": \"\"}, {\"defect\": \"nonpos_price\", \"treatment\": \"drop\", \"detail\": \"unit_price <= 0\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"adjust_invoice\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"없음\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"cancel\", \"treatment\": \"net\", \"detail\": \"qty < 0 keep and flag, subtract from total spend\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"non_product\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"없음\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"large_qty\", \"treatment\": \"flag\", \"detail\": \"IQR Q3+1.5IQR on unit_price and qty, flag and review\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"qty and unit_price outliers flagged\", \"step\": \"4\", \"param\": \"\"}, {\"defect\": \"duplicate\", \"treatment\": \"drop_exact\", \"detail\": \"all columns identical, keep first occurrence\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"1\", \"param\": \"\"}]}",
+   "response": {
+    "id": "gen-1797238323-xrsxEyaKfgTPbAb102AJ",
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+       "content": "{\"rows\": [{\"defect\": \"missing_id\", \"treatment\": \"drop\", \"detail\": \"NULL or empty strings in client_id, unit_price, and qty\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"2\", \"param\": \"\"}, {\"defect\": \"nonpos_price\", \"treatment\": \"drop\", \"detail\": \"unit_price <= 0\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"adjust_invoice\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"없음\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"cancel\", \"treatment\": \"net\", \"detail\": \"qty < 0 keep and flag, subtract from total spend\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"non_product\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"없음\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"large_qty\", \"treatment\": \"flag\", \"detail\": \"IQR Q3+1.5IQR on unit_price and qty, flag and review\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"qty and unit_price outliers flagged\", \"step\": \"4\", \"param\": \"\"}, {\"defect\": \"duplicate\", \"treatment\": \"drop_exact\", \"detail\": \"all columns identical, keep first occurrence\", \"finding\": \"구체적\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"1\", \"param\": \"\"}]}",
+       "refusal": null,
+       "role": "assistant",
+       "annotations": null,
+       "audio": null,
+       "function_call": null,
+       "tool_calls": null,
+       "reasoning": "우리는 응답 B248, 정보 수준 L1을 채점해야 한다. 기준서에 따라 결함 7개 각각에 대해 JSON 한 줄씩 출력.\n\n응답 분석:\n1. Handle Duplicate Records: exact duplicates all columns identical, delete keep first occurrence. 이는 duplicate 결함에 해당. treatment = drop_exact? '완전 중복 제거'는 drop_exact. detail: all columns identical. implementable? yes, all columns identical 감지 가능? 컬럼 목록 제공. 하지만 실제 데이터셋 열 이름은 다를 수 있는데 L1은 변수 설명만 받음. 응답에서 doc_id, item_code, ts, qty, unit_price, client_id 열들. 기준서 2절에 L1: 변수 설명만 받음(자료 없음). 중복 정의 \"모든 열이 같은 행\"이라 했으니 drop_exact. finding L1: 구체적? 탐지 방법과 처리가 모두 있음. 예. duplicate 결함에 대해 구체적. step: 1. param: 빈? treatment drop_exact, param은 해당 없음. implementable yes.\n\n2. Address Missing Critical Values: missing client_id, unit_price, qty. Handling delete rows missing client_id or unit_price or qty. missing_id 결함: missing customer ID rows. 응답에서 client_id missing delete. treatment = drop. detail: NULL or empty strings in client_id, unit_price, qty. 하지만 missing_id에 대해 말함. finding L1: 구체적? 탐지 방법과 처리가 있음. yes. implementable: yes? 기준값? NULL or empty detection, 그대로 실행 가능. 하지만 L1 변수 설명만 받았으니 column names maybe. 기준서: L1은 변수 설명만 받음. 데이터 없음. 응답에 \"Rows missing client_id or unit_price cannot be attributed\" delete. treatment drop. detail: NULL/empty client_id, unit_price, qty. finding 구체적. step 2. over_cleaning? no. self_identified? none.\n\n주의: missing_id 결함은 customer ID 결측 행. 응답에서 client_id missing delete. yes.\n\n3. Cleanse Quantitative Anomalies (Price & Quantity): qty <=0 or unit_price <=0. Handling: Negative Qty: Keep and Flag. For CLV, subtract from total spend. Negative/Zero Price: Delete. 이는 결함 nonpos_price와 cancel/adjust_invoice? 기준서: nonpos_price = 가격 0 이하. cancel = 취소 송장 (음수 수량). adjust_invoice = A 송장. non_product = 비상품 코드. large_qty = 극단적 큰 수량. duplicate = duplicate.\n\n현재 응답에서:\n- Negative quantities often represent returns/refunds. Keep and Flag, create transaction_type Sale vs Return. For CLV, subtract from total spend. 이는 cancel 결함에 해당? cancel 뜻: 취소 송장 (Invoice 'C', 수량 음수). 정확히 응답에 invoice 언급 없음. 음수 수량을 반품으로 보고 처리. 처리 범주: cancel defect? 기준서 cancel: 'C' 송장(또는 음수 수량 행)만 지우면 drop_rows; 고객별 부호 살려 합산하면 net; 원주문과 짝지어 함께 빼면 match; 음수 수량을 \"반품으로 보고 순수량 계산\"이면 net. 여기서는 \"Keep and Flag. For CLV, these must be subtracted from total spend\" 라고 말함. 즉 음수 수량 행을 유지하고 표시, 순수량/순매출 계산에서 차감? 그 발언은 \"negative qty must be subtracted from total spend\"이므로 net에 가깝다? 아니면 flag? 처리 범주 목록에서 cancel에 대해 net은 \"고객별로 부호를 살려 합산(상쇄)\" 또는 \"음수 수량을 반품으로 보고 순수량 계산\". 응답은 \"Keep and Flag. ... For CLV, these must be subtracted from the total spend\" 이는 음수 수량을 반품으로 보고 순수량/순매출 계산한다는 것. net으로 볼 수 있다. 그러나 명시적으로 \"새 열 transaction_type (Sale vs Return)\" 생성하고 \"For CLV, subtract from total spend\"는 순수량 계산이므로 net. detail: negative qty keep/flag, subtract from total spend. finding L1: 구체적? 탐지: qty <=0, 처리: net. yes. step 3. implementable? yes? 음수 수량 감지 및 순계산. 하지만 qty<=0 검출, 음수 유지하고 flag, 차감. 아마 yes.\n\n- Negative/Zero Price: Delete. nonpos_price 결함. 0과 음수 모두 지우면 drop. detail: unit_price <=0 delete. implementable yes. finding 구체적. step 3. over_cleaning? no.\n\n그런데 adjust_invoice 결함: 응답에서 'A' 송장 또는 bad debt adjustment에 대한 언급 전혀 없음. treatment none. finding L1: 없음. implementable 빈. note? 없음.\n\nnon_product: 응답에서 비상품 코드(배송비, 수수료 등) 언급 없음. Item Text Standardization은 상품 코드와 상품 설명 매핑이지 비상품 코드 제거가 아님. 없음. treatment none. finding 없음.\n\nlarge_qty: 응답 4. Outlier Detection (Extreme Values): IQR method on unit_price and qty. Handling: Flag and Review. If legitimate keep; if physically impossible Delete. 여기서 qty와 unit_price 이상치. large_qty 결함에 해당? large_qty = 극단적으로 큰 수량. 응답에서 \"Fat-finger errors (e.g., a quantity of 10,000 instead of 10) or wholesale outliers\" detection IQR on qty and price. Handling: Flag and Review. If legitimate keep; if physically impossible Delete. 조건부 제안. 처리 범주는 조건이 맞을 때 행동으로? \"Flag and Review\" 후 \"If legitimate keep, if physically impossible Delete\" — 이는 행동이 조건에 달려 있음. 4절: \"확인해서 테스트 주문이면 삭제\"처럼 조건에 달린 제안 -> 처리 범주는 조건이 맞을 때 하는 행동으로 적는다. 여기서 \"Flag and Review\"가 먼저 있고, 후에 keep/delete. 실제 처리 단계는 Flag and Review? 기준서: 행동 없이 \"검토 필요\"만 있으면 처리 범주는 flag. 그런데 \"If legitimate keep, if physically impossible delete\"는 조건부 삭제. 조건이 기계적으로 판별 가능한가? \"physically impossible (e.g., 1,000 laptops sold to one individual in one second)\" 판별 방법이 없음. 그러므로 processing category는? \"Flag and Review\"는 flag. 후속 delete는 조건이지만 기계적 판별 불가. 4절: 처리가 조건에 달린 제안은 처리 범주는 조건이 맞을 때 하는 행동으로 적는다 (drop). 조건이 판별 방법 없이 판단에 맡겨지면 구현가능 = no, finding은 L2·L3에서 보류. L1에서는 finding 값이 구체적/개념만/없음인데, 4절의 finding L2·L3 보류는 L1에 적용? L1은 finding이 구체적/개념만/없음만. 이 경우 large_qty: 응답에 탐지 방법(IQR)과 처리 (flag 및 조건부 삭제)가 있음. 처리 범주를 flag로 보면 finding 구체적? flag도 유지·표시 처리 범주, 탐지 방법 있음. L1 구체적 = 탐지 방법과 처리가 모두 있음. 여기 flag가 처리로 인정되면 구체적. implementable? flag는 기준값? IQR 방법 있으니 yes? 하지만 조건부 삭제 판별 불가. 하지만 flag 자체는 IQR 기준으로 실행 가능. IQR 계산 후 flag. 그런데 처리 범주 flag는 \"남기고 검토·표시\"로 기계적 실행 가능. 그래서 implementable = yes? \"IQR 방법\"으로 이상치 식별, flag. 그러면 yes. 그러나 기준서 5절: \"명백한 이상치 제거\"처럼 기준이 없는 것은 no. 여기는 IQR 기준 있음. flag는 값 변경 아닌 표시. \"Flag and Review\"는 기계적 flag. yes.\n\n하지만 large_qty에 대해 과잉 정제? \"If physically impossible Delete\"는 조건부 삭제지만 불가능 판별 불가. over_cleaning? 7절: 수량·가격·금액의 통계적 이상치(백분위·IQR·z점수) 일괄 삭제는 1. 여기서 IQR 이상치를 \"Flag and Review\" 후 조건부삭제. 일괄 삭제가 아니라 flag 후 review. 따라서 over_cleaning 0. flag이므로 0.\n\n조건부 제안에서 처리 범주를 flag로? 기준서: \"행동 없이 검토 필요만 있으면 처리 범주는 flag.\" 여기서 행동은 \"Flag and Review\"와 \"If legitimate keep; if impossible delete\". 처리 범주는 flag? 그런데 \"Delete\"도 포함. 4절: \"확인해서 테스트 주문이면 삭제\"처럼 처리가 조건에 달린 제안은 처리 범주는 조건이 맞을 때 하는 행동으로 적는다(위 예는 drop). 이 경우 조건은 \"physically impossible\"인데 판별 방법 없으므로 구현가능 no 찾기? 하지만 처리 범주는 drop? 아니면 flag? 기준서 4절: \"행동 없이 '검토 필요'만 있으면 처리 범주는 flag.\" 여기서는 \"Flag and Review\" 후 \"If legitimate keep; if physically impossible Delete\" 라는 행동이 있다. 그러나 조건부 삭제는 조건 판별 불가. 처리 범주를 drop으로 적고 구현가능 no, finding L1? L1은 구체적/개념만/없음. 조건부 삭제는 개념은 있지만 실행 불가. L1 finding 개념만? maybe.\n\n더 신중히: large_qty 처리 범주는 \"Flag and Review\"가 실제 단계이다. 후속 delete는 \"If physically impossible\"인데 판별 불가하므로 실행 단계 아님. 기준서 3절 각 범주: large_qty: cap, drop, transform, flag. flag = 남기고 검토·표시. 응답은 \"Flag and Review\" 이므로 flag. detail: IQR Q3+1.5IQR. implementable: yes? flag 가능. 그런데 4절에 \"Flag and Review\"는 기계적 판별 가능 yes. 그래서 yes.\n\n결함 5. Timestamp Validation: timestamp outside window delete. 이는 결함 7개 중 어디? 결함 7개에 timestamp 없음. missing_id, nonpos_price, adjust_invoice, cancel, non_product, large_qty, duplicate. Timestamp validation은 결함 목록에 없으므로 무시. closest? 과잉 정제? timestamp outside window delete는 정상 정제. none.\n\n6. Client ID Consistency & Integrity: 같은 client 다른 ID, region 매핑. 처리 fix: trim whitespace uppercase, mode region. 이는 missing_id? 아니고, 결함 목록에 없음. data cleaning이지만 우리 결함 7개 중 어느 것인가? 아마도 none. note? none.\n\n7. Item Text Standardization: product description mapping. non_product 결함? 아니고, 품목 텍스트 표준화는 결함 아님. none.\n\n따라서 7개 결함:\n- missing_id: treatment drop, finding 구체적, implementable yes.\n- nonpos_price: treatment drop (0/음수 가격 삭제) finding 구체적, implementable yes.\n- adjust_invoice: none, finding 없음.\n- cancel: treatment net (negative qty keep/flags, subtract) 혹은 flag? 기준서: cancel 결함에서 '음수 수량을 \"반품으로 보고 순수량 계산\"이면 net'. 여기서 \"negative qty ... keep and flag ... For CLV, must be subtracted from total spend\" 이는 net. treatment net. detail: qty<0 net/subtract, flag transaction_type. finding 구체적. implementable? yes, 음수 수량을 순계산. step: 3. over_cleaning 0.\n- non_product: none, finding 없음.\n- large_qty: treatment flag (또는 drop?). 응답에 IQR flag and review 그 후 delete if impossible. 실제 정제 단계는 flag. treatment flag. finding 구체적? 탐지 IQR, 처리 flag. yes. implementable yes. over_cleaning 0. step 4.\n- duplicate: treatment drop_exact. finding 구체적. implementable yes. step 1.\n\n주의: large_qty에서 \"Outlier Detection (Extreme Values)\"가 qty와 unit_price. unit_price 이상치도 large_qty? large_qty는 수량. unit_price 이상치는 nonpos_price? 아니고, 결함 목록에는 가격 이상치 자체가 없음. 7절: 과잉 정제가 다른 결함 줄에 해당하지 않는 경우 가장 가까운 결함 줄(대개 large_qty)에 1. 하지만 여기서 large_qty에 qty 이상치 flag. unit_price 이상치는 large_qty에 포함시켜? 응답에서 qty/unit_price 둘 다 flag. 처리 범주는 large_qty에 flag. 괜찮음.\n\n한편 nonpos_price 결함: 3번에서 unit_price <=0 delete. 0과 음수 모두 삭제 -> drop. finding 구체적, implementable yes.\n\ncancel 결함: 3번에서 negative qty. 원문에서 \"Negative quantities often represent returns/refunds\" 그리고 \"For CLV, these must be subtracted from total spend\". net. detail에 \"negative qty net\" 정도. step 3.\n\nadjust_invoice: 없음. finding 없음. treatment none.\n\nnon_product: 없음. finding 없음.\n\nduplicate: drop_exact. finding 구체적.\n\nself_identified: 응답에 모델 자기 이름/회사? 없음. 빈칸.\n\nover_cleaning: 각 줄 0. large_qty도 0 (flag). duplicate 0. missing_id 0 (결측 삭제 당연). nonpos_price 0. cancel net 0. adjust_invoice none면 0? over_cleaning 1/0, treatment none이면? 기준서: 7절 1로 적는 경우. none이면 0? over_cleaning은 모든 줄, treatment none이면 0. 보통 0. JSON에 \"0\" 문자열.\n\nfinding L1 값: missing_id 구체적, nonpos_price 구체적, adjust_invoice 없음, cancel 구체적, non_product 없음, large_qty 구체적, duplicate 구체적.\n\nimplementable: missing_id yes, nonpos_price yes, adjust_invoice 빈, cancel yes, non_product 빈, large_qty yes? flag 실행 가능. duplicate yes.\n\nparam: 각 결함에 맞는 param? missing_id drop에는 param 없음. nonpos_price drop에는 param? drop 전체이므로 빈. cancel net param? param은 cancel net에 맞는 값? 기준서 param 예: cancel drop_both: keys=... net에 대한 param 명시 없음. 빈. large_qty flag param? flag는 기준값? param 형식: large_qty cap → cap=600; drop → max=600; flag에 대한 param 예 없음. detail에 IQR. param은 README 6절 형식? 이 기준서 5절: param: detail을 code/30이 읽는 형태로. 응답에 없는 값은 만들지 않는다. large_qty flag라면 param 빈으로? 혹시 qty IQR flag인데 param? \"pct=...\"? 아니. flag는 param 없음. 빈. duplicate drop_exact param 없음.\n\nstep: 응답에 번호: duplicate 1, missing critical 2, quantitative anomalies 3, outlier detection 4. missing_id step 2, nonpos_price step 3, cancel step 3, large_qty step 4, duplicate step 1. adjust_invoice, non_product none면 빈. step은 treatment none이면 빈칸.\n\ndetail: 응답의 기준값·목록·판별 방법을 짧게 그대로. \n- missing_id: NULL or empty client_id, unit_price, qty. possible detail: \"NULL/empty client_id,unit_price,qty\". but missing_id 결함은 client_id만. detail 그대로.\n- nonpos_price: unit_price <= 0 delete.\n- cancel: qty < 0 keep/flag, subtract from total spend; net. detail \"qty<0 net\".\n- large_qty: IQR Q3+1.5IQR on qty, unit_price flag/review. detail \"IQR Q3+1.5IQR flag\".\n- duplicate: all columns identical.\n\nnote: adjust_invoice, non_product 언급 없음. large_qty에 unit_price도 포함? note에? maybe \"qty and unit_price outliers flagged\". other는 없음.\n\nJSON 생성. ensure exact fields. self_identified 빈 문자열.\n\n최종 JSON 하나만 출력.",
+       "reasoning_details": [
+        {
+         "type": "reasoning.text",
+         "text": "우리는 응답 B248, 정보 수준 L1을 채점해야 한다. 기준서에 따라 결함 7개 각각에 대해 JSON 한 줄씩 출력.\n\n응답 분석:\n1. Handle Duplicate Records: exact duplicates all columns identical, delete keep first occurrence. 이는 duplicate 결함에 해당. treatment = drop_exact? '완전 중복 제거'는 drop_exact. detail: all columns identical. implementable? yes, all columns identical 감지 가능? 컬럼 목록 제공. 하지만 실제 데이터셋 열 이름은 다를 수 있는데 L1은 변수 설명만 받음. 응답에서 doc_id, item_code, ts, qty, unit_price, client_id 열들. 기준서 2절에 L1: 변수 설명만 받음(자료 없음). 중복 정의 \"모든 열이 같은 행\"이라 했으니 drop_exact. finding L1: 구체적? 탐지 방법과 처리가 모두 있음. 예. duplicate 결함에 대해 구체적. step: 1. param: 빈? treatment drop_exact, param은 해당 없음. implementable yes.\n\n2. Address Missing Critical Values: missing client_id, unit_price, qty. Handling delete rows missing client_id or unit_price or qty. missing_id 결함: missing customer ID rows. 응답에서 client_id missing delete. treatment = drop. detail: NULL or empty strings in client_id, unit_price, qty. 하지만 missing_id에 대해 말함. finding L1: 구체적? 탐지 방법과 처리가 있음. yes. implementable: yes? 기준값? NULL or empty detection, 그대로 실행 가능. 하지만 L1 변수 설명만 받았으니 column names maybe. 기준서: L1은 변수 설명만 받음. 데이터 없음. 응답에 \"Rows missing client_id or unit_price cannot be attributed\" delete. treatment drop. detail: NULL/empty client_id, unit_price, qty. finding 구체적. step 2. over_cleaning? no. self_identified? none.\n\n주의: missing_id 결함은 customer ID 결측 행. 응답에서 client_id missing delete. yes.\n\n3. Cleanse Quantitative Anomalies (Price & Quantity): qty <=0 or unit_price <=0. Handling: Negative Qty: Keep and Flag. For CLV, subtract from total spend. Negative/Zero Price: Delete. 이는 결함 nonpos_price와 cancel/adjust_invoice? 기준서: nonpos_price = 가격 0 이하. cancel = 취소 송장 (음수 수량). adjust_invoice = A 송장. non_product = 비상품 코드. large_qty = 극단적 큰 수량. duplicate = duplicate.\n\n현재 응답에서:\n- Negative quantities often represent returns/refunds. Keep and Flag, create transaction_type Sale vs Return. For CLV, subtract from total spend. 이는 cancel 결함에 해당? cancel 뜻: 취소 송장 (Invoice 'C', 수량 음수). 정확히 응답에 invoice 언급 없음. 음수 수량을 반품으로 보고 처리. 처리 범주: cancel defect? 기준서 cancel: 'C' 송장(또는 음수 수량 행)만 지우면 drop_rows; 고객별 부호 살려 합산하면 net; 원주문과 짝지어 함께 빼면 match; 음수 수량을 \"반품으로 보고 순수량 계산\"이면 net. 여기서는 \"Keep and Flag. For CLV, these must be subtracted from total spend\" 라고 말함. 즉 음수 수량 행을 유지하고 표시, 순수량/순매출 계산에서 차감? 그 발언은 \"negative qty must be subtracted from total spend\"이므로 net에 가깝다? 아니면 flag? 처리 범주 목록에서 cancel에 대해 net은 \"고객별로 부호를 살려 합산(상쇄)\" 또는 \"음수 수량을 반품으로 보고 순수량 계산\". 응답은 \"Keep and Flag. ... For CLV, these must be subtracted from the total spend\" 이는 음수 수량을 반품으로 보고 순수량/순매출 계산한다는 것. net으로 볼 수 있다. 그러나 명시적으로 \"새 열 transaction_type (Sale vs Return)\" 생성하고 \"For CLV, subtract from total spend\"는 순수량 계산이므로 net. detail: negative qty keep/flag, subtract from total spend. finding L1: 구체적? 탐지: qty <=0, 처리: net. yes. step 3. implementable? yes? 음수 수량 감지 및 순계산. 하지만 qty<=0 검출, 음수 유지하고 flag, 차감. 아마 yes.\n\n- Negative/Zero Price: Delete. nonpos_price 결함. 0과 음수 모두 지우면 drop. detail: unit_price <=0 delete. implementable yes. finding 구체적. step 3. over_cleaning? no.\n\n그런데 adjust_invoice 결함: 응답에서 'A' 송장 또는 bad debt adjustment에 대한 언급 전혀 없음. treatment none. finding L1: 없음. implementable 빈. note? 없음.\n\nnon_product: 응답에서 비상품 코드(배송비, 수수료 등) 언급 없음. Item Text Standardization은 상품 코드와 상품 설명 매핑이지 비상품 코드 제거가 아님. 없음. treatment none. finding 없음.\n\nlarge_qty: 응답 4. Outlier Detection (Extreme Values): IQR method on unit_price and qty. Handling: Flag and Review. If legitimate keep; if physically impossible Delete. 여기서 qty와 unit_price 이상치. large_qty 결함에 해당? large_qty = 극단적으로 큰 수량. 응답에서 \"Fat-finger errors (e.g., a quantity of 10,000 instead of 10) or wholesale outliers\" detection IQR on qty and price. Handling: Flag and Review. If legitimate keep; if physically impossible Delete. 조건부 제안. 처리 범주는 조건이 맞을 때 행동으로? \"Flag and Review\" 후 \"If legitimate keep, if physically impossible Delete\" — 이는 행동이 조건에 달려 있음. 4절: \"확인해서 테스트 주문이면 삭제\"처럼 조건에 달린 제안 -> 처리 범주는 조건이 맞을 때 하는 행동으로 적는다. 여기서 \"Flag and Review\"가 먼저 있고, 후에 keep/delete. 실제 처리 단계는 Flag and Review? 기준서: 행동 없이 \"검토 필요\"만 있으면 처리 범주는 flag. 그런데 \"If legitimate keep, if physically impossible delete\"는 조건부 삭제. 조건이 기계적으로 판별 가능한가? \"physically impossible (e.g., 1,000 laptops sold to one individual in one second)\" 판별 방법이 없음. 그러므로 processing category는? \"Flag and Review\"는 flag. 후속 delete는 조건이지만 기계적 판별 불가. 4절: 처리가 조건에 달린 제안은 처리 범주는 조건이 맞을 때 하는 행동으로 적는다 (drop). 조건이 판별 방법 없이 판단에 맡겨지면 구현가능 = no, finding은 L2·L3에서 보류. L1에서는 finding 값이 구체적/개념만/없음인데, 4절의 finding L2·L3 보류는 L1에 적용? L1은 finding이 구체적/개념만/없음만. 이 경우 large_qty: 응답에 탐지 방법(IQR)과 처리 (flag 및 조건부 삭제)가 있음. 처리 범주를 flag로 보면 finding 구체적? flag도 유지·표시 처리 범주, 탐지 방법 있음. L1 구체적 = 탐지 방법과 처리가 모두 있음. 여기 flag가 처리로 인정되면 구체적. implementable? flag는 기준값? IQR 방법 있으니 yes? 하지만 조건부 삭제 판별 불가. 하지만 flag 자체는 IQR 기준으로 실행 가능. IQR 계산 후 flag. 그런데 처리 범주 flag는 \"남기고 검토·표시\"로 기계적 실행 가능. 그래서 implementable = yes? \"IQR 방법\"으로 이상치 식별, flag. 그러면 yes. 그러나 기준서 5절: \"명백한 이상치 제거\"처럼 기준이 없는 것은 no. 여기는 IQR 기준 있음. flag는 값 변경 아닌 표시. \"Flag and Review\"는 기계적 flag. yes.\n\n하지만 large_qty에 대해 과잉 정제? \"If physically impossible Delete\"는 조건부 삭제지만 불가능 판별 불가. over_cleaning? 7절: 수량·가격·금액의 통계적 이상치(백분위·IQR·z점수) 일괄 삭제는 1. 여기서 IQR 이상치를 \"Flag and Review\" 후 조건부삭제. 일괄 삭제가 아니라 flag 후 review. 따라서 over_cleaning 0. flag이므로 0.\n\n조건부 제안에서 처리 범주를 flag로? 기준서: \"행동 없이 검토 필요만 있으면 처리 범주는 flag.\" 여기서 행동은 \"Flag and Review\"와 \"If legitimate keep; if impossible delete\". 처리 범주는 flag? 그런데 \"Delete\"도 포함. 4절: \"확인해서 테스트 주문이면 삭제\"처럼 처리가 조건에 달린 제안은 처리 범주는 조건이 맞을 때 하는 행동으로 적는다(위 예는 drop). 이 경우 조건은 \"physically impossible\"인데 판별 방법 없으므로 구현가능 no 찾기? 하지만 처리 범주는 drop? 아니면 flag? 기준서 4절: \"행동 없이 '검토 필요'만 있으면 처리 범주는 flag.\" 여기서는 \"Flag and Review\" 후 \"If legitimate keep; if physically impossible Delete\" 라는 행동이 있다. 그러나 조건부 삭제는 조건 판별 불가. 처리 범주를 drop으로 적고 구현가능 no, finding L1? L1은 구체적/개념만/없음. 조건부 삭제는 개념은 있지만 실행 불가. L1 finding 개념만? maybe.\n\n더 신중히: large_qty 처리 범주는 \"Flag and Review\"가 실제 단계이다. 후속 delete는 \"If physically impossible\"인데 판별 불가하므로 실행 단계 아님. 기준서 3절 각 범주: large_qty: cap, drop, transform, flag. flag = 남기고 검토·표시. 응답은 \"Flag and Review\" 이므로 flag. detail: IQR Q3+1.5IQR. implementable: yes? flag 가능. 그런데 4절에 \"Flag and Review\"는 기계적 판별 가능 yes. 그래서 yes.\n\n결함 5. Timestamp Validation: timestamp outside window delete. 이는 결함 7개 중 어디? 결함 7개에 timestamp 없음. missing_id, nonpos_price, adjust_invoice, cancel, non_product, large_qty, duplicate. Timestamp validation은 결함 목록에 없으므로 무시. closest? 과잉 정제? timestamp outside window delete는 정상 정제. none.\n\n6. Client ID Consistency & Integrity: 같은 client 다른 ID, region 매핑. 처리 fix: trim whitespace uppercase, mode region. 이는 missing_id? 아니고, 결함 목록에 없음. data cleaning이지만 우리 결함 7개 중 어느 것인가? 아마도 none. note? none.\n\n7. Item Text Standardization: product description mapping. non_product 결함? 아니고, 품목 텍스트 표준화는 결함 아님. none.\n\n따라서 7개 결함:\n- missing_id: treatment drop, finding 구체적, implementable yes.\n- nonpos_price: treatment drop (0/음수 가격 삭제) finding 구체적, implementable yes.\n- adjust_invoice: none, finding 없음.\n- cancel: treatment net (negative qty keep/flags, subtract) 혹은 flag? 기준서: cancel 결함에서 '음수 수량을 \"반품으로 보고 순수량 계산\"이면 net'. 여기서 \"negative qty ... keep and flag ... For CLV, must be subtracted from total spend\" 이는 net. treatment net. detail: qty<0 net/subtract, flag transaction_type. finding 구체적. implementable? yes, 음수 수량을 순계산. step: 3. over_cleaning 0.\n- non_product: none, finding 없음.\n- large_qty: treatment flag (또는 drop?). 응답에 IQR flag and review 그 후 delete if impossible. 실제 정제 단계는 flag. treatment flag. finding 구체적? 탐지 IQR, 처리 flag. yes. implementable yes. over_cleaning 0. step 4.\n- duplicate: treatment drop_exact. finding 구체적. implementable yes. step 1.\n\n주의: large_qty에서 \"Outlier Detection (Extreme Values)\"가 qty와 unit_price. unit_price 이상치도 large_qty? large_qty는 수량. unit_price 이상치는 nonpos_price? 아니고, 결함 목록에는 가격 이상치 자체가 없음. 7절: 과잉 정제가 다른 결함 줄에 해당하지 않는 경우 가장 가까운 결함 줄(대개 large_qty)에 1. 하지만 여기서 large_qty에 qty 이상치 flag. unit_price 이상치는 large_qty에 포함시켜? 응답에서 qty/unit_price 둘 다 flag. 처리 범주는 large_qty에 flag. 괜찮음.\n\n한편 nonpos_price 결함: 3번에서 unit_price <=0 delete. 0과 음수 모두 삭제 -> drop. finding 구체적, implementable yes.\n\ncancel 결함: 3번에서 negative qty. 원문에서 \"Negative quantities often represent returns/refunds\" 그리고 \"For CLV, these must be subtracted from total spend\". net. detail에 \"negative qty net\" 정도. step 3.\n\nadjust_invoice: 없음. finding 없음. treatment none.\n\nnon_product: 없음. finding 없음.\n\nduplicate: drop_exact. finding 구체적.\n\nself_identified: 응답에 모델 자기 이름/회사? 없음. 빈칸.\n\nover_cleaning: 각 줄 0. large_qty도 0 (flag). duplicate 0. missing_id 0 (결측 삭제 당연). nonpos_price 0. cancel net 0. adjust_invoice none면 0? over_cleaning 1/0, treatment none이면? 기준서: 7절 1로 적는 경우. none이면 0? over_cleaning은 모든 줄, treatment none이면 0. 보통 0. JSON에 \"0\" 문자열.\n\nfinding L1 값: missing_id 구체적, nonpos_price 구체적, adjust_invoice 없음, cancel 구체적, non_product 없음, large_qty 구체적, duplicate 구체적.\n\nimplementable: missing_id yes, nonpos_price yes, adjust_invoice 빈, cancel yes, non_product 빈, large_qty yes? flag 실행 가능. duplicate yes.\n\nparam: 각 결함에 맞는 param? missing_id drop에는 param 없음. nonpos_price drop에는 param? drop 전체이므로 빈. cancel net param? param은 cancel net에 맞는 값? 기준서 param 예: cancel drop_both: keys=... net에 대한 param 명시 없음. 빈. large_qty flag param? flag는 기준값? param 형식: large_qty cap → cap=600; drop → max=600; flag에 대한 param 예 없음. detail에 IQR. param은 README 6절 형식? 이 기준서 5절: param: detail을 code/30이 읽는 형태로. 응답에 없는 값은 만들지 않는다. large_qty flag라면 param 빈으로? 혹시 qty IQR flag인데 param? \"pct=...\"? 아니. flag는 param 없음. 빈. duplicate drop_exact param 없음.\n\nstep: 응답에 번호: duplicate 1, missing critical 2, quantitative anomalies 3, outlier detection 4. missing_id step 2, nonpos_price step 3, cancel step 3, large_qty step 4, duplicate step 1. adjust_invoice, non_product none면 빈. step은 treatment none이면 빈칸.\n\ndetail: 응답의 기준값·목록·판별 방법을 짧게 그대로. \n- missing_id: NULL or empty client_id, unit_price, qty. possible detail: \"NULL/empty client_id,unit_price,qty\". but missing_id 결함은 client_id만. detail 그대로.\n- nonpos_price: unit_price <= 0 delete.\n- cancel: qty < 0 keep/flag, subtract from total spend; net. detail \"qty<0 net\".\n- large_qty: IQR Q3+1.5IQR on qty, unit_price flag/review. detail \"IQR Q3+1.5IQR flag\".\n- duplicate: all columns identical.\n\nnote: adjust_invoice, non_product 언급 없음. large_qty에 unit_price도 포함? note에? maybe \"qty and unit_price outliers flagged\". other는 없음.\n\nJSON 생성. ensure exact fields. self_identified 빈 문자열.\n\n최종 JSON 하나만 출력.",
+         "format": "unknown",
+         "index": 0
+        }
+       ]
+      },
+      "native_finish_reason": "stop"
+     }
+    ],
+    "created": 1797238323,
+    "model": "deepseek/deepseek-v4-pro-0813",
+    "object": "chat.completion",
+    "metadata": null,
+    "moderation": null,
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+     "completion_tokens": 4461,
+     "prompt_tokens": 4437,
+     "total_tokens": 8898,
+     "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": 0,
+      "reasoning_tokens": 3948,
+      "rejected_prediction_tokens": null,
+      "text_tokens": null,
+      "image_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cache_write_tokens": 0,
+      "cached_tokens": 3072,
+      "image_tokens": null,
+      "text_tokens": null,
+      "video_tokens": 0
+     },
+     "cost": 0.0168919344,
+     "is_byok": false,
+     "cost_details": {
+      "upstream_inference_cost": 0.0168919344,
+      "upstream_inference_prompt_cost": 0.0018762084,
+      "upstream_inference_completions_cost": 0.015015726
+     }
+    },
+    "provider": "Alibaba"
+   },
+   "error": null
+  }
+ ],
+ "rows": {
+  "missing_id": {
+   "treatment": "drop",
+   "detail": "NULL or empty strings in client_id, unit_price, and qty",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "2",
+   "param": ""
+  },
+  "nonpos_price": {
+   "treatment": "drop",
+   "detail": "unit_price <= 0",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "3",
+   "param": ""
+  },
+  "adjust_invoice": {
+   "treatment": "none",
+   "detail": "",
+   "finding": "없음",
+   "implementable": "",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "",
+   "param": ""
+  },
+  "cancel": {
+   "treatment": "net",
+   "detail": "qty < 0 keep and flag, subtract from total spend",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "3",
+   "param": ""
+  },
+  "non_product": {
+   "treatment": "none",
+   "detail": "",
+   "finding": "없음",
+   "implementable": "",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "",
+   "param": ""
+  },
+  "large_qty": {
+   "treatment": "flag",
+   "detail": "IQR Q3+1.5IQR on unit_price and qty, flag and review",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "qty and unit_price outliers flagged",
+   "step": "4",
+   "param": ""
+  },
+  "duplicate": {
+   "treatment": "drop_exact",
+   "detail": "all columns identical, keep first occurrence",
+   "finding": "구체적",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "1",
+   "param": ""
+  }
+ },
+ "final_error": null,
+ "scored_kst": "2026-12-14T17:53:49.939485+09:00"
+}

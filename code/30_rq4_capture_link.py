@@ -67,8 +67,16 @@ def parse(param):
     for part in str(param or '').split(';'):
         if '=' in part:
             k, v = part.split('=', 1)
+            # D31: 'z=3|pct=99'처럼 기준이 대안으로 둘 적힌 경우 먼저 적힌 것을 쓴다(채점기준서의 '먼저 적힌 것' 규칙)
+            if k.strip() in ('max', 'pct', 'iqr', 'z', 'cap'):
+                v = v.split('|')[0]
+            elif k.strip() == 'regex':  # POSIX 문자 묶음은 파이썬 정규식에 없으므로 같은 뜻으로 바꿈
+                v = v.replace('[:alnum:]', 'A-Za-z0-9')
             out[k.strip()] = v.strip()
     return out
+
+
+PRODUCT_PATTERN = re.compile(r'^\^(\\d|\[0-9\])\{5\}')  # D41: 상품 코드 허용 패턴(숫자 5자리로 시작)
 
 
 class NotImplementable(Exception):
@@ -114,12 +122,22 @@ def apply_item(df, defect, treat, p):
         elif 'regex' in p:
             rx = re.compile(p['regex'])
             m = df.stock_code.map(lambda s: bool(rx.search(str(s))))
+            # D41: '^\d{5}[A-Z]{0,2}$'처럼 숫자 5자리로 시작하는 정규식은 응답에서 '정상 상품 코드 패턴'(허용 목록)으로 쓰였다.
+            # 이 패턴에 맞지 않는 코드가 비상품이므로 맞는 행이 아니라 맞지 않는 행을 지운다(전에는 반대로 적용해 행의 99.7%를 지웠음).
+            if PRODUCT_PATTERN.match(p['regex']):
+                m = ~m
         else:
             raise NotImplementable('no codes/regex')
         if treat in ('drop_list', 'drop_pattern', 'separate'):
             return df[~m], None
         raise NotImplementable(treat)
     if defect == 'large_qty':
+        for k in ('cap', 'max', 'pct', 'iqr', 'z'):  # D33: 'cap=상품별 99.9백분위'처럼 숫자가 아닌 기준은 code/30 형식으로 적용 불가 → 미적용으로 기록
+            if k in p:
+                try:
+                    float(p[k])
+                except ValueError:
+                    raise NotImplementable(f'{k}={p[k]}')
         q = df.quantity.abs()
         if treat == 'cap' and 'cap' in p:
             v = int(float(p['cap']))

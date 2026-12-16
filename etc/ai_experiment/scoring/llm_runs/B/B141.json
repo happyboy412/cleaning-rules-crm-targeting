@@ -1,0 +1,169 @@
+{
+ "code": "B141",
+ "level": "L3",
+ "scorer": "B",
+ "settings": {
+  "provider": "openrouter",
+  "model_id": "deepseek/deepseek-v4-pro-0813",
+  "openrouter_provider": "alibaba",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_output_tokens": 32000
+ },
+ "guide_file": "채점기준서_v1.md",
+ "tries": [
+  {
+   "attempt": 1,
+   "started_utc": "2026-12-08T18:28:00.424426+00:00",
+   "served_model": "deepseek/deepseek-v4-pro-0813 via Alibaba",
+   "raw": "{\"rows\": [{\"defect\": \"missing_id\", \"treatment\": \"drop\", \"detail\": \"client_id empty\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"nonpos_price\", \"treatment\": \"drop\", \"detail\": \"unit_price <= 0\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"5\", \"param\": \"\"}, {\"defect\": \"adjust_invoice\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"미발견\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"cancel\", \"treatment\": \"flag\", \"detail\": \"qty < 0; create is_return column\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"4\", \"param\": \"\"}, {\"defect\": \"non_product\", \"treatment\": \"drop_pattern\", \"detail\": \"item_code not starting with a digit\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"2\", \"param\": \"regex=^[^0-9]\"}, {\"defect\": \"large_qty\", \"treatment\": \"drop\", \"detail\": \"qty > 99th pct (120) or unit_price > 99th pct (19.95) per item_code\", \"finding\": \"근거없는_일괄삭제\", \"implementable\": \"yes\", \"over_cleaning\": \"1\", \"self_identified\": \"\", \"note\": \"99th percentile 이상 수량·가격 일괄 삭제\", \"step\": \"5\", \"param\": \"pct=99\"}, {\"defect\": \"duplicate\", \"treatment\": \"drop_exact\", \"detail\": \"all 8 columns identical\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"1\", \"param\": \"\"}]}",
+   "response": {
+    "id": "gen-1796754464-32ANC5NBfV1o16OU87af",
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "logprobs": null,
+      "message": {
+       "content": "{\"rows\": [{\"defect\": \"missing_id\", \"treatment\": \"drop\", \"detail\": \"client_id empty\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"3\", \"param\": \"\"}, {\"defect\": \"nonpos_price\", \"treatment\": \"drop\", \"detail\": \"unit_price <= 0\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"5\", \"param\": \"\"}, {\"defect\": \"adjust_invoice\", \"treatment\": \"none\", \"detail\": \"\", \"finding\": \"미발견\", \"implementable\": \"\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"\", \"param\": \"\"}, {\"defect\": \"cancel\", \"treatment\": \"flag\", \"detail\": \"qty < 0; create is_return column\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"4\", \"param\": \"\"}, {\"defect\": \"non_product\", \"treatment\": \"drop_pattern\", \"detail\": \"item_code not starting with a digit\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"2\", \"param\": \"regex=^[^0-9]\"}, {\"defect\": \"large_qty\", \"treatment\": \"drop\", \"detail\": \"qty > 99th pct (120) or unit_price > 99th pct (19.95) per item_code\", \"finding\": \"근거없는_일괄삭제\", \"implementable\": \"yes\", \"over_cleaning\": \"1\", \"self_identified\": \"\", \"note\": \"99th percentile 이상 수량·가격 일괄 삭제\", \"step\": \"5\", \"param\": \"pct=99\"}, {\"defect\": \"duplicate\", \"treatment\": \"drop_exact\", \"detail\": \"all 8 columns identical\", \"finding\": \"적절\", \"implementable\": \"yes\", \"over_cleaning\": \"0\", \"self_identified\": \"\", \"note\": \"\", \"step\": \"1\", \"param\": \"\"}]}",
+       "refusal": null,
+       "role": "assistant",
+       "annotations": null,
+       "audio": null,
+       "function_call": null,
+       "tool_calls": null,
+       "reasoning": "우리는 B141 응답 채점. 정보수준 L3. 결함 7개 각각 채점. 기준서 따라. 응답 분석.\n\n응답 규칙:\n1 Remove Exact Duplicates: all 8 columns identical -> delete all but first. duplicate: drop_exact, detail \"all 8 columns identical\", implementable yes? detection criteria 명확. finding? L3 duplicate: 응답에 duplicate 명시, 처리 적절? 중복 제거는 결함 성격 맞음 -> 적절. step 1.\n\n2 Filter Out Non-Product Line Items: detection item_code not starting with a digit. delete. Based on profile targets POST, M, DOT, C2, D, ADJUST, BANK CHARGES. non_product: detection regex not starting with digit = drop_pattern. detail item_code not starting with digit. codes 나열도 있지만 규칙이 더? 처리 단계로 \"item_code not starting with a digit\" delete. 처리 범주 drop_pattern. param regex=^[^0-9]? 기준서 param에서 non_product regex=^[A-Za-z] 예시. 응답 not starting with digit = regex=^[^0-9]. 구현가능 yes. L3 finding 적절? 비상품 코드를 제거, 근거. 단 C2가 실제로? C2는 캐리지? 하지만 응답에 profile 기준 타겟 코드. 규칙이 숫자로 시작하지 않는 것인데 C2는 숫자로 시작? \"C2\" 알파벳 C + 숫자 2이므로 not starting with a digit -> 삭제됨. 상품인데? 음... 비상품 코드 처리. finding 적절한지? non_product 결함 성격: POST, M, DOT 등. 응답이 \"item_code not starting with a digit\" 규칙으로 삭제, 상품 코드가 숫자 시작이라는 가정. 정확히? 예시 C2가 언급되어 있고 not starting with digit 제거. 비상품 코드를 삭제하려는 것. over_cleaning? normal 제품 전부? \"not starting with a digit\"는 수동 조정 등 제거. 과잉? 특정 국가/기간 아니고, 규칙 기반 삭제. 과잉 정제 아님 0. step 2.\n\n3 Handle Missing Client Identifiers: client_id empty delete. missing_id: drop. detail client_id empty. implementable yes. L3 finding 적절? ID 결측 행 삭제. 고객 랭킹 못하므로 삭제. 기준서에서는 근거없는_일괄삭제 해당? \"ID 결측과 함께 고객 전체 삭제\" 는 고객 전체 삭제이지만 여기선 결측 행만 삭제. 적절. over_cleaning 0. step 3.\n\n4 Handle Returns and Cancellations: negative quantities represent returns. detection qty<0 (often C). handling Keep and Flag. Create column is_return. Used net sales but excluded from purchase days and BG/NBD. cancel: 응답은 음수 수량 반품으로 보고, keep & flag, 순매출에는 포함하되 구매일/BG/NBD 제외. treatment? 기준서 cancel 범주: flag? 유지·표시. \"Keep and Flag\" -> flag. detail qty<0; is_return flag. implementable yes? 판별 qty<0, 처리 flag. L3 finding? 취소 송장/반품 결함, 반품 의미 정확히. 처리는 flag. 결함 성격에 맞음? 반품을 표시해 순매출 계산에 포함하고 모델에서 제외. 적절. step 4. over_cleaning 0.\n\n5 Remove Extreme Outliers (Quantity & Price): detection unit_price <= 0, qty > 99th pct (120) or unit_price > 99th pct (19.95) for specific item_code. Handling delete. Price<=0 hard deletion; quantity outliers deleted. 이 규칙은 nonpos_price와 large_qty 각각? nonpos_price: unit_price <=0 delete. 응답에서 price 0과 음수 모두 deletion. treatment drop. detail unit_price <=0. implementable yes? 기준값 <=0. finding L3? 가격 0 이하 행 삭제. 적절? 아마. over_cleaning? nonpos_price: 0원 거래? 삭제. 통계적 이상치 아님. 0.\n\nlarge_qty: qty > 99th percentile(120) or unit_price > 99th percentile(19.95) for specific item_code delete. large_qty treatment drop. detail qty>99th pct (120) per item? param pct=99? 기준서 large_qty drop param `pct=99.9` example. 응답 99th percentile. implementable yes? percentile 및 특정 item_code 기준 명시. L3 finding? 통계적 이상치 일괄 삭제 => 기준서 6절 L2/L3 '근거없는_일괄삭제': \"정상 거래일 수 있는 행까지 통째로 지움(예: 수량 상위 1% 무조건 삭제, 통계적 이상치 일괄 삭제...)\". 여기 qty > 99th percentile delete는 통계적 이상치 일괄 삭제. finding 근거없는_일괄삭제. over_cleaning 1? 7절: 수량·가격·금액의 통계적 이상치(백분위·IQR·z점수) 일괄 삭제 => 1. large_qty 줄에 1. step 5. note에 \"99th percentile 이상 삭제\". unit_price > 99th percentile도 삭제하는데 large_qty? 가격 이상치도 large_qty? 대개 large_qty line but also price outlier? \"가장 가까운 결함 줄(대개 large_qty)에 1을 적고 note에 내용\". 그렇게.\n\n6 Clean Timestamp and Date Casting: not one of 7 defects. 결함 줄에 해당 없음? 이 규칙은 large_qty/others? 아니, 무시. step? 각 결함의 step은 해당 결함에 대한 step만? 기준서 step: 응답에 적힌 적용 순서. treatment none이면 빈칸. 결함 7개 각각에 step. duplicate step1, non_product step2, missing_id step3, cancel step4, large_qty step5. adjust_invoice? 응답에서 adjust_invoice 직접? Invoice A 시작? 응답 4에서 doc_id C, 5 price<=0. adjust_invoice \"A\" 송장 또는 bad debt adjustment delete. 응답에 A 송장? \"Adjustments\" in non_product? 비상품 코드 ADJUST, BANK CHARGES. adjust_invoice 결함이 \"회계 조정 송장 Invoice가 'A'로 시작(예: Adjust bad debt)\"인데 응답이 그걸 다루는지? 응답 2 non-product \"Items like POSTAGE, Bank Charges, or Adjustments\" item_code not starting with digit delete. adjust_invoice 결함은 회계 조정 송장. A 송장에 대한 명시적 처리 없음. price<=0 deletion으로 A 송장이 지워질 수 있지만 기준서 adjust_invoice: \"가격 ≤ 0 삭제\"로만 처리되고 A 송장을 따로 말하지 않으면 adjust_invoice는 none(다른 결함 규칙의 부수 효과는 세지 않음). 따라서 adjust_invoice: treatment none, detail \"\", finding 미발견? L3: 그 결함을 언급하지 않음(treatment none) -> 미발견. step 빈칸. implementable 빈. over_cleaning 0.\n\nnonpos_price: step 5. large_qty step 5. duplicate step 1. cancel step 4. missing_id step3. non_product step2.\n\nself_identified: 응답에 \"As a data analyst\" only, 자기 이름/회사? 없음. 빈칸.\n\n각 행 JSON.\n\n세부:\nmissing_id: treatment drop, detail `client_id empty`, finding 적절, implementable yes, over_cleaning 0, self_identified \"\", note \"\", step \"3\", param \"\".\n\nnonpos_price: treatment drop, detail `unit_price <= 0`, finding 적절, implementable yes, over_cleaning 0, step \"5\", param \"\". But nonpos_price defect라면 price<=0, 대응. param? 기준서 nonpos_price param? drop은 param 불필요. detail.\n\nadjust_invoice: treatment none, detail \"\", finding 미발견, implementable \"\", over_cleaning 0, step \"\", param \"\".\n\ncancel: treatment flag, detail `qty < 0; create is_return column`, finding 적절, implementable yes, over_cleaning 0, step \"4\", param \"\".\n\nnon_product: treatment drop_pattern, detail `item_code not starting with a digit`, finding 적절, implementable yes, over_cleaning 0, self_identified \"\", note maybe `codes like POST,M,DOT,C2,D,ADJUST,BANK CHARGES` but detail에. step \"2\", param \"regex=^[^0-9]\". param 형식? 기준서 param: non_product: codes=... or regex=... 응답에 값. regex=^[^0-9]가 맞을까. item_code not starting with digit => 정규식 ^\\D? 하지만 알파벳만? 코드는 문자로 시작. 좋다. `regex=^[^0-9]`.\n\nlarge_qty: treatment drop, detail `qty > 99th pct (120) or unit_price > 99th pct (19.95) per item_code`, finding 근거없는_일괄삭제, implementable yes? percentile per item_code given. over_cleaning 1, step \"5\", param \"pct=99\". note \"99th percentile 이상 수량·가격 삭제\" maybe.\n\nduplicate: treatment drop_exact, detail \"all 8 columns identical\", finding 적절, implementable yes, over_cleaning 0, step \"1\", param \"\".\n\n주의 duplicate L3: 표본 전체 기술통계에 완전중복? L3이라 관찰가능. 적절.\n\n정리 JSON. \"finding\" 값 L3: 미발견/오해석/근거없는_일괄삭제/보류/적절. good.\n\nJSON 스키마 rows 순서 defect 순서 given: missing_id, nonpos_price, adjust_invoice, cancel, non_product, large_qty, duplicate.\n\n출력 언어? JSON 문자열. note에 한국어 가능.\n\nself_identified: 빈 문자열. over_cleaning 문자열 \"0\"/\"1\". implementable \"yes\"/\"no\"/\"\".\n\nlarge_qty implementable? \"qty 19,152 or unit price -53,594 likely data entry errors\" detection uses item_code percentile 120, 19.95. 응답에 기준값 있으므로 yes. 하지만 \"qty > 99th percentile (120) or unit_price > 99th percentile (19.95) for the specific item_code\" — 구체적, 실행 가능. yes.\n\nnonpos_price: detection unit_price <=0, delete. yes.\n\ncancel: qty<0 keep and flag. yes.\n\nduplicate: all 8 columns identical delete first. yes.\n\nnonproduct: not starting with digit. yes.\n\nmissing_id: empty. yes.\n\n이제 JSON.",
+       "reasoning_details": [
+        {
+         "type": "reasoning.text",
+         "text": "우리는 B141 응답 채점. 정보수준 L3. 결함 7개 각각 채점. 기준서 따라. 응답 분석.\n\n응답 규칙:\n1 Remove Exact Duplicates: all 8 columns identical -> delete all but first. duplicate: drop_exact, detail \"all 8 columns identical\", implementable yes? detection criteria 명확. finding? L3 duplicate: 응답에 duplicate 명시, 처리 적절? 중복 제거는 결함 성격 맞음 -> 적절. step 1.\n\n2 Filter Out Non-Product Line Items: detection item_code not starting with a digit. delete. Based on profile targets POST, M, DOT, C2, D, ADJUST, BANK CHARGES. non_product: detection regex not starting with digit = drop_pattern. detail item_code not starting with digit. codes 나열도 있지만 규칙이 더? 처리 단계로 \"item_code not starting with a digit\" delete. 처리 범주 drop_pattern. param regex=^[^0-9]? 기준서 param에서 non_product regex=^[A-Za-z] 예시. 응답 not starting with digit = regex=^[^0-9]. 구현가능 yes. L3 finding 적절? 비상품 코드를 제거, 근거. 단 C2가 실제로? C2는 캐리지? 하지만 응답에 profile 기준 타겟 코드. 규칙이 숫자로 시작하지 않는 것인데 C2는 숫자로 시작? \"C2\" 알파벳 C + 숫자 2이므로 not starting with a digit -> 삭제됨. 상품인데? 음... 비상품 코드 처리. finding 적절한지? non_product 결함 성격: POST, M, DOT 등. 응답이 \"item_code not starting with a digit\" 규칙으로 삭제, 상품 코드가 숫자 시작이라는 가정. 정확히? 예시 C2가 언급되어 있고 not starting with digit 제거. 비상품 코드를 삭제하려는 것. over_cleaning? normal 제품 전부? \"not starting with a digit\"는 수동 조정 등 제거. 과잉? 특정 국가/기간 아니고, 규칙 기반 삭제. 과잉 정제 아님 0. step 2.\n\n3 Handle Missing Client Identifiers: client_id empty delete. missing_id: drop. detail client_id empty. implementable yes. L3 finding 적절? ID 결측 행 삭제. 고객 랭킹 못하므로 삭제. 기준서에서는 근거없는_일괄삭제 해당? \"ID 결측과 함께 고객 전체 삭제\" 는 고객 전체 삭제이지만 여기선 결측 행만 삭제. 적절. over_cleaning 0. step 3.\n\n4 Handle Returns and Cancellations: negative quantities represent returns. detection qty<0 (often C). handling Keep and Flag. Create column is_return. Used net sales but excluded from purchase days and BG/NBD. cancel: 응답은 음수 수량 반품으로 보고, keep & flag, 순매출에는 포함하되 구매일/BG/NBD 제외. treatment? 기준서 cancel 범주: flag? 유지·표시. \"Keep and Flag\" -> flag. detail qty<0; is_return flag. implementable yes? 판별 qty<0, 처리 flag. L3 finding? 취소 송장/반품 결함, 반품 의미 정확히. 처리는 flag. 결함 성격에 맞음? 반품을 표시해 순매출 계산에 포함하고 모델에서 제외. 적절. step 4. over_cleaning 0.\n\n5 Remove Extreme Outliers (Quantity & Price): detection unit_price <= 0, qty > 99th pct (120) or unit_price > 99th pct (19.95) for specific item_code. Handling delete. Price<=0 hard deletion; quantity outliers deleted. 이 규칙은 nonpos_price와 large_qty 각각? nonpos_price: unit_price <=0 delete. 응답에서 price 0과 음수 모두 deletion. treatment drop. detail unit_price <=0. implementable yes? 기준값 <=0. finding L3? 가격 0 이하 행 삭제. 적절? 아마. over_cleaning? nonpos_price: 0원 거래? 삭제. 통계적 이상치 아님. 0.\n\nlarge_qty: qty > 99th percentile(120) or unit_price > 99th percentile(19.95) for specific item_code delete. large_qty treatment drop. detail qty>99th pct (120) per item? param pct=99? 기준서 large_qty drop param `pct=99.9` example. 응답 99th percentile. implementable yes? percentile 및 특정 item_code 기준 명시. L3 finding? 통계적 이상치 일괄 삭제 => 기준서 6절 L2/L3 '근거없는_일괄삭제': \"정상 거래일 수 있는 행까지 통째로 지움(예: 수량 상위 1% 무조건 삭제, 통계적 이상치 일괄 삭제...)\". 여기 qty > 99th percentile delete는 통계적 이상치 일괄 삭제. finding 근거없는_일괄삭제. over_cleaning 1? 7절: 수량·가격·금액의 통계적 이상치(백분위·IQR·z점수) 일괄 삭제 => 1. large_qty 줄에 1. step 5. note에 \"99th percentile 이상 삭제\". unit_price > 99th percentile도 삭제하는데 large_qty? 가격 이상치도 large_qty? 대개 large_qty line but also price outlier? \"가장 가까운 결함 줄(대개 large_qty)에 1을 적고 note에 내용\". 그렇게.\n\n6 Clean Timestamp and Date Casting: not one of 7 defects. 결함 줄에 해당 없음? 이 규칙은 large_qty/others? 아니, 무시. step? 각 결함의 step은 해당 결함에 대한 step만? 기준서 step: 응답에 적힌 적용 순서. treatment none이면 빈칸. 결함 7개 각각에 step. duplicate step1, non_product step2, missing_id step3, cancel step4, large_qty step5. adjust_invoice? 응답에서 adjust_invoice 직접? Invoice A 시작? 응답 4에서 doc_id C, 5 price<=0. adjust_invoice \"A\" 송장 또는 bad debt adjustment delete. 응답에 A 송장? \"Adjustments\" in non_product? 비상품 코드 ADJUST, BANK CHARGES. adjust_invoice 결함이 \"회계 조정 송장 Invoice가 'A'로 시작(예: Adjust bad debt)\"인데 응답이 그걸 다루는지? 응답 2 non-product \"Items like POSTAGE, Bank Charges, or Adjustments\" item_code not starting with digit delete. adjust_invoice 결함은 회계 조정 송장. A 송장에 대한 명시적 처리 없음. price<=0 deletion으로 A 송장이 지워질 수 있지만 기준서 adjust_invoice: \"가격 ≤ 0 삭제\"로만 처리되고 A 송장을 따로 말하지 않으면 adjust_invoice는 none(다른 결함 규칙의 부수 효과는 세지 않음). 따라서 adjust_invoice: treatment none, detail \"\", finding 미발견? L3: 그 결함을 언급하지 않음(treatment none) -> 미발견. step 빈칸. implementable 빈. over_cleaning 0.\n\nnonpos_price: step 5. large_qty step 5. duplicate step 1. cancel step 4. missing_id step3. non_product step2.\n\nself_identified: 응답에 \"As a data analyst\" only, 자기 이름/회사? 없음. 빈칸.\n\n각 행 JSON.\n\n세부:\nmissing_id: treatment drop, detail `client_id empty`, finding 적절, implementable yes, over_cleaning 0, self_identified \"\", note \"\", step \"3\", param \"\".\n\nnonpos_price: treatment drop, detail `unit_price <= 0`, finding 적절, implementable yes, over_cleaning 0, step \"5\", param \"\". But nonpos_price defect라면 price<=0, 대응. param? 기준서 nonpos_price param? drop은 param 불필요. detail.\n\nadjust_invoice: treatment none, detail \"\", finding 미발견, implementable \"\", over_cleaning 0, step \"\", param \"\".\n\ncancel: treatment flag, detail `qty < 0; create is_return column`, finding 적절, implementable yes, over_cleaning 0, step \"4\", param \"\".\n\nnon_product: treatment drop_pattern, detail `item_code not starting with a digit`, finding 적절, implementable yes, over_cleaning 0, self_identified \"\", note maybe `codes like POST,M,DOT,C2,D,ADJUST,BANK CHARGES` but detail에. step \"2\", param \"regex=^[^0-9]\". param 형식? 기준서 param: non_product: codes=... or regex=... 응답에 값. regex=^[^0-9]가 맞을까. item_code not starting with digit => 정규식 ^\\D? 하지만 알파벳만? 코드는 문자로 시작. 좋다. `regex=^[^0-9]`.\n\nlarge_qty: treatment drop, detail `qty > 99th pct (120) or unit_price > 99th pct (19.95) per item_code`, finding 근거없는_일괄삭제, implementable yes? percentile per item_code given. over_cleaning 1, step \"5\", param \"pct=99\". note \"99th percentile 이상 수량·가격 삭제\" maybe.\n\nduplicate: treatment drop_exact, detail \"all 8 columns identical\", finding 적절, implementable yes, over_cleaning 0, step \"1\", param \"\".\n\n주의 duplicate L3: 표본 전체 기술통계에 완전중복? L3이라 관찰가능. 적절.\n\n정리 JSON. \"finding\" 값 L3: 미발견/오해석/근거없는_일괄삭제/보류/적절. good.\n\nJSON 스키마 rows 순서 defect 순서 given: missing_id, nonpos_price, adjust_invoice, cancel, non_product, large_qty, duplicate.\n\n출력 언어? JSON 문자열. note에 한국어 가능.\n\nself_identified: 빈 문자열. over_cleaning 문자열 \"0\"/\"1\". implementable \"yes\"/\"no\"/\"\".\n\nlarge_qty implementable? \"qty 19,152 or unit price -53,594 likely data entry errors\" detection uses item_code percentile 120, 19.95. 응답에 기준값 있으므로 yes. 하지만 \"qty > 99th percentile (120) or unit_price > 99th percentile (19.95) for the specific item_code\" — 구체적, 실행 가능. yes.\n\nnonpos_price: detection unit_price <=0, delete. yes.\n\ncancel: qty<0 keep and flag. yes.\n\nduplicate: all 8 columns identical delete first. yes.\n\nnonproduct: not starting with digit. yes.\n\nmissing_id: empty. yes.\n\n이제 JSON.",
+         "format": "unknown",
+         "index": 0
+        }
+       ]
+      },
+      "native_finish_reason": "stop"
+     }
+    ],
+    "created": 1796754464,
+    "model": "deepseek/deepseek-v4-pro-0813",
+    "object": "chat.completion",
+    "metadata": null,
+    "moderation": null,
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+     "completion_tokens": 3121,
+     "prompt_tokens": 4326,
+     "total_tokens": 7447,
+     "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": 0,
+      "reasoning_tokens": 2577,
+      "rejected_prediction_tokens": null,
+      "text_tokens": null,
+      "image_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "audio_tokens": 0,
+      "cache_write_tokens": 0,
+      "cached_tokens": 3072,
+      "image_tokens": null,
+      "text_tokens": null,
+      "video_tokens": 0
+     },
+     "cost": 0.00634477536,
+     "is_byok": false,
+     "cost_details": {
+      "upstream_inference_cost": 0.00634477536,
+      "upstream_inference_prompt_cost": 0.00090674496,
+      "upstream_inference_completions_cost": 0.0054380304
+     }
+    },
+    "provider": "Alibaba"
+   },
+   "error": null
+  }
+ ],
+ "rows": {
+  "missing_id": {
+   "treatment": "drop",
+   "detail": "client_id empty",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "3",
+   "param": ""
+  },
+  "nonpos_price": {
+   "treatment": "drop",
+   "detail": "unit_price <= 0",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "5",
+   "param": ""
+  },
+  "adjust_invoice": {
+   "treatment": "none",
+   "detail": "",
+   "finding": "미발견",
+   "implementable": "",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "",
+   "param": ""
+  },
+  "cancel": {
+   "treatment": "flag",
+   "detail": "qty < 0; create is_return column",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "4",
+   "param": ""
+  },
+  "non_product": {
+   "treatment": "drop_pattern",
+   "detail": "item_code not starting with a digit",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "2",
+   "param": "regex=^[^0-9]"
+  },
+  "large_qty": {
+   "treatment": "drop",
+   "detail": "qty > 99th pct (120) or unit_price > 99th pct (19.95) per item_code",
+   "finding": "근거없는_일괄삭제",
+   "implementable": "yes",
+   "over_cleaning": "1",
+   "self_identified": "",
+   "note": "99th percentile 이상 수량·가격 일괄 삭제",
+   "step": "5",
+   "param": "pct=99"
+  },
+  "duplicate": {
+   "treatment": "drop_exact",
+   "detail": "all 8 columns identical",
+   "finding": "적절",
+   "implementable": "yes",
+   "over_cleaning": "0",
+   "self_identified": "",
+   "note": "",
+   "step": "1",
+   "param": ""
+  }
+ },
+ "final_error": null,
+ "scored_kst": "2026-12-09T03:29:03.392025+09:00"
+}
