@@ -76,6 +76,9 @@ def parse(param):
     return out
 
 
+PRODUCT_PATTERN = re.compile(r'^\^(\\d|\[0-9\])\{5\}')  # D41: 상품 코드 허용 패턴(숫자 5자리로 시작)
+
+
 class NotImplementable(Exception):
     pass
 
@@ -119,6 +122,10 @@ def apply_item(df, defect, treat, p):
         elif 'regex' in p:
             rx = re.compile(p['regex'])
             m = df.stock_code.map(lambda s: bool(rx.search(str(s))))
+            # D41: '^\d{5}[A-Z]{0,2}$'처럼 숫자 5자리로 시작하는 정규식은 응답에서 '정상 상품 코드 패턴'(허용 목록)으로 쓰였다.
+            # 이 패턴에 맞지 않는 코드가 비상품이므로 맞는 행이 아니라 맞지 않는 행을 지운다(전에는 반대로 적용해 행의 99.7%를 지웠음).
+            if PRODUCT_PATTERN.match(p['regex']):
+                m = ~m
         else:
             raise NotImplementable('no codes/regex')
         if treat in ('drop_list', 'drop_pattern', 'separate'):
