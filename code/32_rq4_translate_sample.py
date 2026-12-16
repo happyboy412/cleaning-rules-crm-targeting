@@ -53,7 +53,7 @@ def main():
     ap.add_argument('--set', choices=['human', 'adjudication', 'human_s2', 'adjudication_s2'], default='human')
     a = ap.parse_args()
     load_dotenv(); OUT.mkdir(exist_ok=True)
-    s2 = '_s2' if a.set.endswith('_s2') else ''; tag = '2단계_' if s2 else ''  # 2단계(D32)
+    s2 = '_s2' if a.set.endswith('_s2') else ''; tag = '2단계_' if s2 else ''  # 2단계(D33)
     if a.set.startswith('human'):
         rows = list(csv.DictReader((SC / f'human_sample_codes{s2}.csv').open(encoding='utf-8-sig')))
         combined = f'{tag}응답원문_한국어번역.md'
