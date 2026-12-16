@@ -2,6 +2,7 @@
 
   python code/38_rq4_stage2_human.py <사람채점 xlsx>   # 형식 검사 → score_sheet_human_s2.csv → agreement_human_by_stage.md
                                                       # → 추가판정_RQ4_사람표본.xlsx (두 LLM은 같고 사람만 다른 줄, 1·2단계)
+  python code/38_rq4_stage2_human.py cells           # → 추가판정2_RQ4_사람표본_칸.xlsx (불일치 줄 안에서 두 LLM은 같고 사람만 다른 칸, 2026-12-15)
 
 - 1단계 값은 locked/stage1의 사본을 쓴다(바꾸지 않음). 사람 값은 LLM 값과 비교하기 전에 locked/에 보관한다.
 - 두 LLM이 같은 값을 냈지만 사람 값이 다른 줄의 수도 센다(10절 마지막 항목: 준형이 다시 판정).
@@ -76,6 +77,29 @@ def extra(A, B, H):
     b36.add_text(wb, sorted({r[0][0] for r in rows}), lv); wb.save(SC / '추가판정_RQ4_사람표본.xlsx')
     print('추가 판정', len(rows), '줄, 빈칸', sum(v == '' for r in rows for v in r[0][14:18]))
 
+def cells():
+    """불일치 줄(두 LLM이 어느 열에서든 다름) 안에서도, 두 LLM이 같은 열인데 사람만 다른 칸은 10절 마지막 항목 대상이다.
+    extra()는 줄 단위로 걸러 이 칸을 빠뜨렸으므로(2026-12-15 판정 중 준형이 B781로 발견) 칸 단위로 따로 판정받는다."""
+    A, B = s31.read_sheet(SC / 'score_sheet_A.csv'), s31.read_sheet(SC / 'score_sheet_B.csv')
+    H = {1: s31.read_sheet(SC / 'score_sheet_human.csv'), 2: s31.read_sheet(SC / 'score_sheet_human_s2.csv')}
+    lv = {r['code']: r['level'] for r in b36.rd(SC / 'blind_level.csv')}
+    KO_F = {'treatment': '처리', 'finding': '평가', 'implementable': '구현가능', 'over_cleaning': '과잉정제'}
+    head = ['번호', '수준', '결함', '결함 뜻', '단계', '판정할 항목', '내 채점 값', 'AI 합의 값(두 AI 같음)', '이 줄 내 채점(처리/평가/구현/과잉)',
+            '내 기준값·메모', '최종 값', '판정 메모']
+    rows = []
+    for st, h in H.items():
+        for x in sorted(h, key=lambda x: (x[0], s31.DEFECTS.index(x[1]))):
+            if all(A[x][f] == B[x][f] for f in F4):
+                continue
+            for f in F4:
+                if A[x][f] == B[x][f] and h[x][f] != A[x][f]:
+                    opts = {'treatment': s31.TREAT[x[1]], 'finding': s31.FIND[lv[x[0]]], 'implementable': ['yes', 'no'], 'over_cleaning': ['0', '1']}[f]
+                    rows.append(([x[0], lv[x[0]], x[1], b36.KO[x[1]], st, KO_F[f], h[x][f], A[x][f], ' / '.join(h[x][g] or '-' for g in F4),
+                                  f"{h[x]['detail']} / {h[x]['note']}".strip(' /'), '', ''], {'K': opts}))
+    wb = b36.book('판정', head, rows, [7, 5, 13, 26, 6, 11, 11, 14, 28, 45, 13, 30], yellow_from='K')
+    b36.add_text(wb, sorted({r[0][0] for r in rows}), lv); wb.save(SC / '추가판정2_RQ4_사람표본_칸.xlsx')
+    print('칸 단위 추가 판정', len(rows), '칸', {st: sum(r[0][4] == st for r in rows) for st in H})
+
 
 if __name__ == '__main__':
-    main()
+    cells() if sys.argv[1:] == ['cells'] else main()
